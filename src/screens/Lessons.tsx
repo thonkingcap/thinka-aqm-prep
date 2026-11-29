@@ -1,12 +1,14 @@
 // Lesson by lesson review: the list (#/lessons) and one lesson (#/lesson/<n>[/example|/check|/practice]).
 import { useEffect, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, ClipboardCheck, FileSpreadsheet, Lightbulb, MessageSquare, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Brain, ClipboardCheck, FileSpreadsheet, Lightbulb, MessageSquare, TriangleAlert } from "lucide-react";
 import { LESSONS, lessonByN } from "../lib/lessons/index.ts";
 import { lessonBookId, VERSIONS, UNIT_INFO } from "../lib/lessons/books.ts";
 import { quizBest, markOpened } from "../lib/lessons/progress.ts";
 import type { Lesson, UnitId } from "../lib/lessons/types.ts";
 import { useSession } from "../session.tsx";
 import Quiz from "../components/Quiz.tsx";
+import RecallPanel from "../components/Recall.tsx";
+import { readRecall, recallNodes, recallSummary } from "../lib/lessons/recall.ts";
 import { PracticePanel, bookBest } from "../components/Books.tsx";
 import { Formula } from "../components/ui.tsx";
 import "./screens.css";
@@ -22,6 +24,7 @@ export function lessonPracticeBest(L: Lesson): number | null {
 export function LessonRow({ L }: { L: Lesson }) {
   const q = quizBest(`lesson:${L.n}`);
   const p = lessonPracticeBest(L);
+  const r = recallSummary(recallNodes(L), readRecall());
   return (
     <li>
       <a className="lrow lift" href={`#/lesson/${L.n}`}>
@@ -31,6 +34,7 @@ export function LessonRow({ L }: { L: Lesson }) {
           <span className="hint">{L.week}</span>
         </span>
         <span className="lrow-progress">
+          {r.tried ? <span className={`pill ${r.solid === r.total ? "pill-pos" : "pill-neutral"}`}>Recall {r.solid}/{r.total}</span> : null}
           {q ? <span className={`pill ${q.best === q.total ? "pill-pos" : "pill-neutral"}`}>Check {q.best}/{q.total}</span> : null}
           {p !== null ? <span className={`pill ${p === 1 ? "pill-pos" : "pill-neutral"}`}>Excel {Math.round(p * 100)}%</span> : null}
         </span>
@@ -70,6 +74,7 @@ export function LessonList() {
 const TABS = [
   { id: "learn", label: "Learn", icon: BookOpen },
   { id: "example", label: "Worked example", icon: Lightbulb },
+  { id: "recall", label: "Active recall", icon: Brain },
   { id: "check", label: "Quick check", icon: ClipboardCheck },
   { id: "practice", label: "Excel practice", icon: FileSpreadsheet },
 ] as const;
@@ -88,6 +93,7 @@ export default function LessonPage({ n, tab }: { n: number; tab?: string }) {
   let body: ReactNode;
   if (t === "learn") body = <Learn L={L} />;
   else if (t === "example") body = <Examples L={L} />;
+  else if (t === "recall") body = <RecallPanel L={L} />;
   else if (t === "check") body = (
     <section className="panel" aria-labelledby="qc-h">
       <div className="panel-head"><h2 id="qc-h">Quick check</h2><span className="hint">{L.quiz.length} questions</span></div>

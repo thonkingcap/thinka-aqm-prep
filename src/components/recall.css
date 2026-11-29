@@ -1,0 +1,79 @@
+/* Active recall: a brain map in ink, with the site's pill tints for how each term went. */
+.recall .rc-intro { margin: -4px 0 14px; color: var(--muted); max-width: 640px; }
+.recall .rc-meter { height: 4px; border-radius: 999px; background: var(--raised); overflow: hidden; margin-bottom: 20px; }
+.recall .rc-meter span { display: block; height: 100%; background: var(--positive); transition: width 300ms var(--ease); }
+
+/* The map: the lesson at the root, two branches hanging off it. */
+.rc-map { display: flex; flex-direction: column; align-items: center; }
+.rc-root {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
+  padding: 8px 16px; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 500; text-align: center;
+}
+.rc-branches { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; width: 100%; margin-top: 24px; }
+.rc-branches::before { content: ""; position: absolute; top: -24px; left: 50%; height: 12px; border-left: 1.5px solid var(--control); }
+/* Side by side: a crossbar joins the two branch stems (each branch's centre is a quarter in, past the 16px gap). */
+.rc-branches::after { content: ""; position: absolute; top: -13px; left: calc((100% - 16px) / 4); right: calc((100% - 16px) / 4); border-top: 1.5px solid var(--control); }
+@media (max-width: 760px) { .rc-branches::after { display: none; } }
+.rc-branch { position: relative; border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px 16px 16px; background: var(--ground); }
+.rc-branch::before { content: ""; position: absolute; top: -13px; left: 50%; height: 12px; border-left: 1.5px solid var(--control); }
+.rc-branch-name { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.rc-nodes { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 1.5px solid var(--control); display: flex; flex-direction: column; gap: 6px; }
+.rc-nodes li { position: relative; }
+.rc-nodes li::before { content: ""; position: absolute; left: -12px; top: 50%; width: 10px; border-top: 1.5px solid var(--control); }
+
+.rc-node {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  font: inherit; font-size: 13px; line-height: 1.35; text-align: left; color: var(--text);
+  padding: 5px 10px; border-radius: 999px; border: 1px solid var(--control); background: var(--surface); cursor: pointer;
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease), transform 120ms var(--ease);
+}
+.rc-node:hover { border-color: var(--text); }
+.rc-node:active { transform: scale(0.98); }
+.rc-node[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 1px; }
+.rc-node.rc-weak { background: var(--pill-negative-bg); border-color: #f6c6c1; color: var(--pill-negative-ink); }
+.rc-node.rc-partial { background: var(--pill-warning-bg); border-color: #fde68a; color: var(--pill-warning-ink); }
+.rc-node.rc-solid { background: var(--pill-positive-bg); border-color: #a7e3bb; color: var(--pill-positive-ink); }
+.rc-tick { flex: none; }
+.rc-fn { font-size: 12px; }
+.rc-red { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--negative); }
+
+.rc-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 16px; }
+.rc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.rc-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--control); background: var(--surface); }
+.rc-dot.rc-weak { background: var(--pill-negative-bg); border-color: #f6c6c1; }
+.rc-dot.rc-partial { background: var(--pill-warning-bg); border-color: #fde68a; }
+.rc-dot.rc-solid { background: var(--pill-positive-bg); border-color: #a7e3bb; }
+.recall .rc-actions { margin-top: 18px; }
+.rc-back { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; cursor: pointer; font: inherit; font-size: 13px; }
+
+/* The sheet. */
+.rc-score { margin: -4px 0 14px; font-size: 15px; }
+.rc-sheet { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rc-card { border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px 16px; background: var(--surface); transition: border-color 200ms var(--ease); }
+.rc-card-solid { border-color: #a7e3bb; }
+.rc-card-partial { border-color: #fde68a; }
+.rc-card-weak { border-color: #f6c6c1; }
+.rc-card-head { display: flex; gap: 10px; align-items: flex-start; }
+.rc-card-head h3 { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rc-card-head .hint { margin-top: 2px; }
+.rc-card-n { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--raised); font-size: 12px; font-weight: 600; }
+.rc-red-pill { font-family: var(--font); }
+.rc-text {
+  display: block; width: 100%; margin-top: 10px; resize: vertical; min-height: 72px;
+  font: inherit; font-size: 14px; line-height: 1.5; color: var(--text);
+  padding: 10px 12px; border: 1px solid var(--control); border-radius: var(--radius-control); background: var(--surface);
+}
+.rc-text:focus { outline: none; border-color: var(--text); box-shadow: 0 0 0 3px var(--raised); }
+.rc-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-top: 12px; }
+.rc-compare > .rc-feedback, .rc-compare > .rc-seg { grid-column: 1 / -1; }
+@media (max-width: 640px) { .rc-compare { grid-template-columns: 1fr; } }
+.rc-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.rc-wrote, .rc-his { white-space: pre-wrap; padding: 8px 10px; border-radius: var(--radius-control); background: var(--ground); border: 1px solid var(--rule); font-size: 14px; }
+.rc-src { margin-top: 4px; }
+.rc-feedback { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+.rc-feedback svg { flex: none; margin-top: 3px; color: var(--chart-3); }
+.rc-seg { justify-self: start; }
+.rc-seg .rc-seg-solid[aria-pressed="true"] { background: var(--pill-positive-bg); color: var(--pill-positive-ink); }
+.rc-seg .rc-seg-partial[aria-pressed="true"] { background: var(--pill-warning-bg); color: var(--pill-warning-ink); }
+.rc-seg .rc-seg-weak[aria-pressed="true"] { background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+.rc-error { flex-basis: 100%; }

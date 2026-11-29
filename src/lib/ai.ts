@@ -7,7 +7,7 @@ import { addUsage } from "./spend.ts";
 import { logClaude, type ClaudeFeature } from "./usage.ts";
 import type { CustomSpec } from "./sets.ts";
 import {
-  MARK_TOOL, MARK_SYSTEM, markPrompt, parseMarks, BLANK_MARK, isBlank,
+  MARK_TOOL, MARK_SYSTEM, markPrompt, parseMarks, BLANK_MARK, isBlank, RECALL_SYSTEM, recallPrompt,
   DESIGN_TOOL, DESIGN_SYSTEM, designPrompt, specFromDesign,
   COACH_TOOL, COACH_SYSTEM, coachPrompt, parseAdvice,
   type WrittenItem, type WrittenMark, type CoachAdvice,
@@ -71,6 +71,22 @@ export async function markWritten(apiKey: string, keyFp: string, items: WrittenI
   }
   const byId = new Map(marked.map((m) => [m.id, m]));
   return items.map((it) => byId.get(it.id) ?? BLANK_MARK(it.id));
+}
+
+/**
+ * Checks active-recall answers for one lesson against the professor's wording, in one call. Blank answers
+ * are 0 locally and never sent. Logged as "mark" (the usage table only knows the existing features).
+ */
+export async function checkRecall(apiKey: string, keyFp: string, lesson: string, items: WrittenItem[], signal?: AbortSignal): Promise<WrittenMark[]> {
+  const toSend = items.filter((it) => !isBlank(it.answer));
+  let marked: WrittenMark[] = [];
+  if (toSend.length) {
+    const maxTokens = Math.min(5000, 400 + 140 * toSend.length);
+    const input = await forcedToolCall("mark", apiKey, keyFp, RECALL_SYSTEM, recallPrompt(lesson, toSend), MARK_TOOL, Math.max(1500, maxTokens), signal);
+    marked = parseMarks(input, toSend.map((it) => it.id));
+  }
+  const byId = new Map(marked.map((m) => [m.id, m]));
+  return items.map((it) => byId.get(it.id) ?? { id: it.id, score: 0, feedback: "Nothing written." });
 }
 
 /**
