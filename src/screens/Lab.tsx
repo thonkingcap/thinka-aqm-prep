@@ -143,6 +143,7 @@ function TestMode() {
                 regions={regions}
                 markers={markers}
                 height={240}
+                axis={`Test statistic ${r.statName} (standard errors from μ₀)`}
                 ariaLabel={`${sigma === "known" ? "Standard normal" : `t distribution with ${r.df} degrees of freedom`}; test statistic ${r.stat.toFixed(3)}; p-value ${r.pValue.toFixed(4)}`}
               />
               <p className="hint lab-legend"><span className="sw sw-p" aria-hidden="true" /> p-value area <span className="sw sw-a" aria-hidden="true" /> rejection region, α {h0 === "eq" ? "split in two tails" : "in one tail"}</p>
@@ -231,7 +232,7 @@ function NormalMode() {
             <div className="lab-verdict">
               <p>{label} = <strong className="num lab-big">{isProb ? fmt(value, "prob") : fmt(value)}</strong></p>
             </div>
-            <Curve dist={{ kind: "normal", mean: m, sd: s }} regions={regions} markers={markers} height={240} ariaLabel={`Normal curve, mean ${m}, sd ${s}; ${label} = ${value}`} />
+            <Curve dist={{ kind: "normal", mean: m, sd: s }} regions={regions} markers={markers} height={240} axis="X (in the same units as the mean and sd)" ariaLabel={`Normal curve, mean ${m}, sd ${s}; ${label} = ${value}`} />
             <div className="lab-formula-line"><Formula f={formula} /></div>
             {Number.isFinite(av) && isProb && <p className="hint">Z-score of {av}: <code className="formula">=({av}-{m})/{s}</code> = {fmt((av - m) / s)}</p>}
           </div>
@@ -291,6 +292,7 @@ function CiMode() {
                 regions={[{ from: -Infinity, to: -crit, kind: "alpha" }, { from: crit, to: Infinity, kind: "alpha" }, { from: -crit, to: crit, kind: "fill" }]}
                 markers={[{ x: -crit, label: `−${crit.toFixed(3)}` }, { x: crit, label: `+${crit.toFixed(3)}` }]}
                 height={220}
+                axis={`${sigma === "known" ? "Z" : "T"} (standard errors from the mean)`}
                 ariaLabel={`Middle ${conf}% between ±${crit.toFixed(3)}`}
               />
             </div>

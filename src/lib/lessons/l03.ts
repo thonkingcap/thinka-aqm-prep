@@ -143,7 +143,7 @@ const pie: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        `Select ${T.cols[set.x].c}${TOP}:${Vc}${T.last} and insert the chart you chose. Give it a concise title (e.g. "${set.title}")${set.exhaustive ? " and data labels showing percentages" : " and axis titles"}. Self-check: ${set.exhaustive ? "the labelled percentages match your shares" : "the tallest bar is the largest value"}, and nothing distracting (no 3-D).`,
+        `Select ${T.cols[set.x].c}${TOP}:${Vc}${T.last} and insert the chart you chose. Give it a concise title (e.g. "${set.title}")${set.exhaustive ? " and data labels showing percentages" : ` and axis titles with units (e.g. "${set.y}")`}. Self-check: ${set.exhaustive ? "the labelled percentages match your shares" : "the tallest bar is the largest value"}, and nothing distracting (no 3-D).`,
       ],
       colWidths: [3, 20, 22, 3, 44, 14],
     };
@@ -209,8 +209,8 @@ const summary: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        `Chart the combined market cap of each industry: select G${h}:H${h + 4} and insert a bar chart with a title and axis titles. Self-check: the bar heights match your SUMIF column. (His Fall 2025 Exam 1 key shows both a bar and a pie chart for this kind of table.)`,
-        "Also produce a scatter chart of employees (Y) against market cap (X) for all the companies, with axis titles. Self-check: one dot per company, market cap along the bottom.",
+        `Chart the combined market cap of each industry: select G${h}:H${h + 4} and insert a bar chart with a title and axis titles with units (e.g. "Combined market cap ($ billions)"). Self-check: the bar heights match your SUMIF column. (His Fall 2025 Exam 1 key shows both a bar and a pie chart for this kind of table.)`,
+        "Also produce a scatter chart of employees (Y) against market cap (X) for all the companies, with axis titles that give the units. Self-check: one dot per company, market cap along the bottom.",
       ],
       colWidths: [3, 20, 16, 14, 14, 3, 30, 18, 18],
     };
@@ -273,7 +273,7 @@ const line: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        `Fill a percentage-change table next to the prices (one formula, filled down and across), then insert ONE line chart of the percentage change of all three stocks with a title, axis titles and a legend. Self-check: all three lines start at 0% in ${rows[0][0]}.`,
+        `Fill a percentage-change table next to the prices (one formula, filled down and across), then insert ONE line chart of the percentage change of all three stocks with a title, axis titles with units ("Percentage change (%)", "Date") and a legend. Self-check: all three lines start at 0% in ${rows[0][0]}.`,
         "If Excel puts the series the wrong way round, use Select Data to fix the series and the horizontal axis labels.",
       ],
       colWidths: [3, 12, 12, 12, 12, 3, 3, 52, 14],
@@ -288,7 +288,7 @@ export const LESSON_03: Lesson = {
   week: "Week 2 · Wed 9 Sep · Data visualization",
   sources: ["Lesson 3, notes.xlsx", "Homework 2, solutions.xlsx (Charts)", "F25_Exam1_solutions.xlsx", "S26_Exam1_solutions.xlsx", "Fall_2026_Exam1_solutions.xlsx"],
   summary:
-    "Every chart in the course is two-dimensional: the independent variable goes across, the dependent (always numeric) goes up, and the type of the independent variable decides the chart. Every exam has chart marks, for picking the right chart and presenting it properly (title, axis titles, nothing distracting, honest).",
+    "Every chart in the course is two-dimensional: the independent variable goes across, the dependent (always numeric) goes up, and the type of the independent variable decides the chart. Every exam has chart marks, for picking the right chart and presenting it properly (title, axis titles with units, nothing distracting, honest).",
   defs: [
     { term: "Two dimensions", text: "All charts we consider are 2 dimensional. Horizontal axis is X; vertical axis is Y.", source: "Lesson 3, notes › Charts B3:B7" },
     { term: "Independent and dependent variables", text: "These two variables are classified as either independent or dependent. A dependent variable depends on the independent variable. An independent variable doesn't depend on anything.", source: "Lesson 3, notes › Charts B9:B13" },
@@ -301,6 +301,7 @@ export const LESSON_03: Lesson = {
     { term: "Pie", text: "Use a pie chart when X is categorical and also exhaustive, meaning that all data is included (his example: World Cup wins by country).", source: "Lesson 3, notes › Charts K12:O14; Pie sheet" },
     { term: "Not exhaustive → no pie", text: "This list is not exhaustive: it's missing some countries. Therefore a pie chart is not appropriate.", source: "Lesson 3, notes › Bar C12:C16" },
     { term: "All charts must", text: "Have a concise title which briefly explains what the chart shows; axis titles if not obvious; avoid distracting features; be honest!", source: "Lesson 3, notes › Charts K15:L23" },
+    { term: "Axis titles carry units", text: "Graphs must be \"fool proof\": each axis title says what is measured and in what unit. A house-price chart with \"Price\" on the vertical axis is wrong; write \"Price ($ thousands)\", and \"Size (square feet)\" across.", source: "In class, Fall 2026 (his \"fool proof\" rule)" },
     { term: "The six charts (key fact)", text: "We have 6 charts: pie, bar, line, scatter, histogram, boxplot. Know which chart is appropriate from the context, present it properly, and edit it with the Select Data button. (Histograms and boxplots come in later lessons.)", source: "Midterm 1 announcement (Spring 2026)" },
   ],
   examples: [
@@ -324,7 +325,7 @@ export const LESSON_03: Lesson = {
       steps: [
         { say: "Dependent variable = number of Nobel prizes (it depends on population), so it goes on the vertical axis." },
         { say: "Independent variable = population, on the horizontal axis. It is numeric, so the choice is line or scatter; his table says scatter for a discrete numeric X." },
-        { say: "Select F10:G19 and insert a scatter chart; add the axis titles \"Population\" and \"Number of Nobel prizes\"." },
+        { say: "Select F10:G19 and insert a scatter chart; add the axis titles \"Population (millions)\" and \"Number of Nobel prizes\", so the units are on the chart." },
       ],
       takeaway: "Say which variable depends on which before you insert anything: that fixes the axes.",
       source: "Lesson 3, notes › Scatter",
@@ -350,11 +351,12 @@ export const LESSON_03: Lesson = {
     { q: "The closing price of gold each month for three years. Which chart?", options: ["Bar", "Pie", "Line", "Scatter"], answer: 2, why: "X is a date, numeric and continuous: line. His gold-price example." },
     { q: "For 120 countries you have population and number of Olympic medals, and want to show how medals depend on population. Which chart?", options: ["Line", "Scatter", "Pie", "Bar"], answer: 1, why: "A numeric X with one point per country: scatter, as in Spring 2026 Exam 1 Q3's key." },
     { q: "Crypto holdings: Bitcoin, Ethereum, Tether, XRP, BNB and Other. Why is a pie chart fine here?", options: ["There are fewer than ten coins", "The \"Other\" row makes the list exhaustive", "The values are in dollars", "Pie charts are always fine for money"], answer: 1, why: "A pie needs X categorical and exhaustive; \"Other\" includes everything else (Spring 2026 Exam 1 Q2)." },
+    { q: "A scatter chart shows house prices, in thousands of dollars, against size. Which vertical axis title is \"fool proof\"?", options: ["Price", "Price ($ thousands)", "Y", "Thousands"], answer: 1, why: "An axis title names what is measured and its unit. \"Price\" alone hides that 250 means $250,000." },
     { q: "Which is NOT one of his rules that all charts must follow?", options: ["Have a concise title", "Axis titles if not obvious", "Use 3-D effects so it stands out", "Be honest"], answer: 2, why: "All charts must avoid distracting features; 3-D effects are exactly that." },
   ],
   excel: [
     { fn: "Insert › Charts", use: "Select the X and Y columns (with headers) and insert a Pie, Bar (column), Line or Scatter chart." },
-    { fn: "Chart title and axis titles", use: "Chart Elements (+): a concise title always; axis titles unless obvious; legend when there are several series." },
+    { fn: "Chart title and axis titles", use: "Chart Elements (+): a concise title always; axis titles, each with its unit (\"Price ($ thousands)\", not \"Price\"); legend when there are several series." },
     { fn: "Select Data", use: "Fix which columns are the series and which are the horizontal axis labels (named in the Midterm 1 announcement (Spring 2026))." },
     { fn: "SUMIF / COUNTIF", use: "Build your own summary table first when the data are raw rows: =SUMIF($W$7:$W$26,AA21,$V$7:$V$26) (Fall 2025 Exam 1 Q1(d))." },
     { fn: "Shares and % change", use: "Share of a pie: =C5/SUM($C$3:$C$10). Percentage change: =(E9/E$8)-1, formatted as a percentage." },
@@ -364,7 +366,7 @@ export const LESSON_03: Lesson = {
     "Fall 2026 Exam 1: Q1 a chart with two separate lines for revenue and cost (0 to 4000 coffees), and Q3 \"a single chart which appropriately displays\" the men/women by video type table → his key is one clustered bar chart, not two charts.",
     "Fall 2025 Exam 1: Q1(b) line chart of the percentage change of three stocks (after Q1(a) =(E9/E$8)-1); Q1(c) scatter of employees against market cap; Q1(d) build an industry table with SUMIF, then chart it (his key shows a pie and a bar).",
     "Homework 2 Charts: commodity prices over time → line; earnings against IQ → scatter; percentage of grade by assessment → pie; top 20 college endowments → bar (color-coded private vs public).",
-    "Lost marks come from presentation: no title, no axis titles, a legend saying \"Series1\", 3-D or other distracting features. A pie for a non-exhaustive list is wrong.",
+    "Lost marks come from presentation: no title, no axis titles (or titles without units), a legend saying \"Series1\", 3-D or other distracting features. A pie for a non-exhaustive list is wrong.",
     "Time on the X axis (dates, months, years) → line, even though a year looks like a whole number; pairs of measurements for separate items (countries, companies, people) → scatter.",
   ],
   makers: [choose, pie, summary, line],

@@ -119,7 +119,7 @@ const diceSim: BlockMaker = {
       cells: S.cells, parts: S.parts,
       manual: [
         `Make your own 1000 rolls: Data > Data Analysis > Random Number Generation, Distribution "Discrete", with the value and probability input range E${t1}:F${tk}. Self-check: your frequencies are each near ${N / k}, and they add up to 1000.`,
-        "Insert a column chart of your frequency table. Self-check: the bars are roughly the same height (a uniform shape).",
+        "Insert a column chart of your frequency table, with a title and axis titles (\"Frequency\" up the side). Self-check: the bars are roughly the same height (a uniform shape).",
       ],
     };
   },

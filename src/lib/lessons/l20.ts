@@ -88,7 +88,7 @@ const residuals: BlockMaker = {
       cells: S.cells, parts: S.parts,
       manual: [
         "Run the Toolpak Regression with the 'Residuals' box ticked. Self-check: its RESIDUAL OUTPUT (Predicted and Residuals columns) matches yours, and the ANOVA Residual SS matches your residual sum of squares.",
-        "Insert a scatter chart of the residuals (vertical) against X (horizontal): the predictor-residual chart. Self-check: the points sit either side of 0.",
+        "Insert a scatter chart of the residuals (vertical) against X (horizontal): the predictor-residual chart. Title both axes with units: the residual is in Y's unit (e.g. \"Residual ($000)\"). Self-check: the points sit either side of 0.",
       ],
     };
   },
@@ -332,7 +332,7 @@ const lineCheck: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        "Scatter chart of Y against X with a linear trendline. Self-check: for a curved data set the points bend away from the line at the ends or in the middle.",
+        "Scatter chart of Y against X with a linear trendline, both axes titled with their units. Self-check: for a curved data set the points bend away from the line at the ends or in the middle.",
         "Predictor-residual chart (scatter of residuals against X). Self-check: random scatter about 0 supports equal variances; a funnel (spread growing with X) does not; a curve means linearity fails.",
         "Histogram of the residuals with the Toolpak (Data Analysis > Histogram). Self-check: roughly bell-shaped and centred at 0 supports normality.",
         "Ordered-residuals chart: the residuals plotted in observation order (Obs on the horizontal axis). Self-check: no runs or trend over the order supports independence.",
@@ -425,7 +425,7 @@ export const LESSON_20: Lesson = {
     { fn: "T.DIST", use: "Two-tailed p-value by the sign of t: =2*(1-T.DIST(t,n−2,TRUE)) if t > 0, =2*T.DIST(t,n−2,TRUE) if t < 0. Never T.DIST.2T." },
     { fn: "Toolpak Regression with Residuals", use: "Tick 'Residuals' (and optionally 'Residual Plots') to get a RESIDUAL OUTPUT table of predictions and residuals." },
     { fn: "Toolpak Histogram", use: "Histogram of the residuals to check normality (choose evenly spaced bins)." },
-    { fn: "Scatter charts", use: "Predictor-residual chart: X horizontal, residuals vertical. Ordered-residuals chart: observation number horizontal, residuals vertical." },
+    { fn: "Scatter charts", use: "Predictor-residual chart: X horizontal, residuals vertical. Ordered-residuals chart: observation number horizontal, residuals vertical. Title each axis with its unit: residuals are in Y's unit." },
   ],
   watch: [
     "BETA: this lesson has not been taught yet (Wed 2 Dec). It is built from last spring's final announcement, the Spring 2026 and Fall 2025 finals and the textbook, and will be replaced by Dr Arathoon's own notes once taught. Which of the two regression classes covers the t test is our guess.",

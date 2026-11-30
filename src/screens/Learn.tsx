@@ -21,6 +21,7 @@ function figureFor(id: string): (CurveProps & { caption: string }) | null {
     case "normal":
       return {
         dist: { kind: "normal", mean: 18, sd: 5 },
+        axis: "Time, X (seconds)",
         regions: [{ from: 16, to: 20, kind: "fill" }],
         markers: [{ x: 16, label: "16 s" }, { x: 20, label: "20 s" }],
         ariaLabel: "Normal curve with mean 18 and sd 5, the area between 16 and 20 seconds shaded",
@@ -30,6 +31,7 @@ function figureFor(id: string): (CurveProps & { caption: string }) | null {
       const se = 0.5 / Math.sqrt(5);
       return {
         dist: { kind: "normal", mean: 11, sd: se },
+        axis: "Mean weight of five boxes, X̄ (ounces)",
         regions: [{ from: -Infinity, to: 10.5, kind: "fill" }],
         markers: [{ x: 10.5, label: "10.5 oz" }, { x: 11, label: "μ = 11", tone: "muted", dashed: true }],
         ariaLabel: "Sampling distribution of the mean of five cereal boxes, the area below 10.5 ounces shaded",
@@ -40,6 +42,7 @@ function figureFor(id: string): (CurveProps & { caption: string }) | null {
       return {
         dist: { kind: "z" },
         regions: [{ from: -Infinity, to: -z975, kind: "alpha" }, { from: z975, to: Infinity, kind: "alpha" }],
+        axis: "Z (standard errors from the mean)",
         markers: [{ x: -z975, label: "−1.96" }, { x: z975, label: "+1.96" }],
         ariaLabel: "Standard normal with 2.5% hatched in each tail beyond ±1.96",
         caption: "95% in the middle, α/2 = 2.5% in each tail: Z_α/2 = NORM.S.INV(0.975) = 1.96.",
@@ -49,6 +52,7 @@ function figureFor(id: string): (CurveProps & { caption: string }) | null {
       return {
         dist: { kind: "t", df: 6 },
         regions: [{ from: -Infinity, to: -c, kind: "alpha" }, { from: c, to: Infinity, kind: "alpha" }],
+        axis: "T (standard errors from the mean)",
         markers: [{ x: -c, label: `−${c.toFixed(3)}` }, { x: c, label: `+${c.toFixed(3)}` }],
         ariaLabel: "t distribution with 6 degrees of freedom, 5% hatched in each tail",
         caption: "With ν = 6 the 90% critical value is T.INV(0.95, 6) = 1.943, wider than Z's 1.645.",
@@ -58,6 +62,7 @@ function figureFor(id: string): (CurveProps & { caption: string }) | null {
       return {
         dist: { kind: "z" },
         regions: [{ from: -Infinity, to: -2.5758, kind: "alpha" }, { from: 2.5758, to: Infinity, kind: "alpha" }, { from: -Infinity, to: -3.724, kind: "p" }, { from: 3.724, to: Infinity, kind: "p" }],
+        axis: "Test statistic Z (standard errors from μ₀)",
         markers: [{ x: -3.724, label: "Z = −3.72", tone: "accent" }, { x: -2.5758, label: "−2.576", tone: "muted", dashed: true }, { x: 2.5758, label: "+2.576", tone: "muted", dashed: true }],
         ariaLabel: "Standard normal: Z = −3.72 lies beyond the 1% two-tailed critical values ±2.576",
         caption: "Z = −3.72 lands beyond −2.576, deep in the hatched 1% region: reject H₀.",
@@ -66,6 +71,7 @@ function figureFor(id: string): (CurveProps & { caption: string }) | null {
       return {
         dist: { kind: "z" },
         regions: [{ from: -Infinity, to: -1.6398, kind: "p" }, { from: 1.6398, to: Infinity, kind: "p" }, { from: -Infinity, to: -z975, kind: "alpha" }, { from: z975, to: Infinity, kind: "alpha" }],
+        axis: "Test statistic Z (standard errors from μ₀)",
         markers: [{ x: -1.6398, label: "σ = 0.3: Z = −1.64", tone: "accent" }, { x: -0.246, label: "σ = 2: Z = −0.25", tone: "muted" }],
         ariaLabel: "Standard normal comparing Z = −1.64 with sigma 0.3 and Z = −0.25 with sigma 2",
         caption: "Same five boxes. σ = 0.3 puts Z at −1.64 (p ≈ 0.10); σ = 2 puts it at −0.25 (p ≈ 0.81).",

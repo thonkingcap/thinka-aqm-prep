@@ -14,6 +14,8 @@ export type CurveProps = {
   ticks?: number[];
   tickFormat?: (x: number) => string;
   height?: number;
+  /** What the horizontal axis measures, with its unit: "Weight of one box, X (ounces)". Printed under the axis. */
+  axis?: string;
   ariaLabel: string;
   compact?: boolean;
 };
@@ -74,7 +76,7 @@ function defaultFormat(x: number): string {
 const f = (n: number) => (Math.round(n * 100) / 100).toString();
 
 export default function Curve(props: CurveProps): JSX.Element {
-  const { dist, regions = [], markers = [], height = 220, ariaLabel, compact = false, tickFormat = defaultFormat } = props;
+  const { dist, regions = [], markers = [], height = 220, axis, ariaLabel, compact = false, tickFormat = defaultFormat } = props;
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
@@ -103,6 +105,7 @@ export default function Curve(props: CurveProps): JSX.Element {
   const [lo, hi] = domain;
   const fontSize = compact ? 11 : 12;
   const m = compact ? { top: 18, right: 10, bottom: 20, left: 10 } : { top: 24, right: 14, bottom: 24, left: 14 };
+  if (axis) m.bottom += fontSize + 8;
   const plotW = Math.max(40, width - m.left - m.right);
   const baseY = height - m.bottom;
   const plotH = Math.max(20, baseY - m.top);
@@ -167,7 +170,7 @@ export default function Curve(props: CurveProps): JSX.Element {
     <div ref={wrapRef} className={compact ? "curve curve-compact" : "curve"}>
       <svg
         role="img"
-        aria-label={ariaLabel}
+        aria-label={axis ? `${ariaLabel}. Horizontal axis: ${axis}` : ariaLabel}
         width="100%"
         height={height}
         viewBox={`0 0 ${width} ${height}`}
@@ -224,6 +227,12 @@ export default function Curve(props: CurveProps): JSX.Element {
             strokeDasharray={mk.dashed ? "4 3" : undefined}
           />
         ))}
+
+        {axis && (
+          <text x={m.left + plotW / 2} y={height - 4} textAnchor="middle" fontSize={fontSize} fill="var(--text)" className="curve-axis-title">
+            {axis}
+          </text>
+        )}
 
         {/* labels after all lines, so no marker line crosses a label */}
         {markerShapes.map(({ key, mk, cx, y }) => (

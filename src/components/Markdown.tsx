@@ -1,5 +1,6 @@
 import type { JSX, ReactNode } from "react";
 import "./components.css";
+import { prettyMath } from "../lib/symbols.ts";
 
 /*
  * Small, safe Markdown renderer for chat replies.
@@ -145,7 +146,7 @@ function inlineLines(lines: string[], keyBase: string): ReactNode[] {
   const out: ReactNode[] = [];
   lines.forEach((line, idx) => {
     if (idx > 0) out.push(<br key={`${keyBase}-br${idx}`} />);
-    out.push(...parseInline(line.trim(), `${keyBase}-l${idx}`));
+    out.push(...parseInline(prettyMath(line.trim()), `${keyBase}-l${idx}`));
   });
   return out;
 }
@@ -273,7 +274,7 @@ function parseBlocks(text: string): JSX.Element[] {
     const hm = HEADING.exec(line);
     if (hm) {
       const level = hm[1].length;
-      const content = parseInline(hm[2], `h${k}`);
+      const content = parseInline(prettyMath(hm[2]), `h${k}`);
       out.push(
         level <= 2 ? (
           <h3 key={key()} className="md-h">
@@ -322,7 +323,7 @@ function parseBlocks(text: string): JSX.Element[] {
               <tr>
                 {header.map((h, c) => (
                   <th key={c} style={{ textAlign: explicit[c] ?? (numericCol[c] ? "right" : "left") }}>
-                    {parseInline(h, `${kb}-h${c}`)}
+                    {parseInline(prettyMath(h), `${kb}-h${c}`)}
                   </th>
                 ))}
               </tr>
@@ -335,7 +336,7 @@ function parseBlocks(text: string): JSX.Element[] {
                     const num = isNumericCell(cell);
                     return (
                       <td key={c} className={num ? "md-num" : undefined} style={{ textAlign: explicit[c] ?? (num ? "right" : "left") }}>
-                        {parseInline(cell, `${kb}-${ri}-${c}`)}
+                        {parseInline(prettyMath(cell), `${kb}-${ri}-${c}`)}
                       </td>
                     );
                   })}

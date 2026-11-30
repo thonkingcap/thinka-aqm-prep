@@ -313,7 +313,7 @@ const line: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        "Insert a scatter chart with the independent variable (X) on the horizontal axis and Y on the vertical axis. Add a linear trendline and tick 'Display Equation on chart'. Self-check: the equation's slope and intercept match your cells.",
+        "Insert a scatter chart with the independent variable (X) on the horizontal axis and Y on the vertical axis. Give both axes titles with units, using the column headers (e.g. \"Sales ($000)\"). Add a linear trendline and tick 'Display Equation on chart'. Self-check: the equation's slope and intercept match your cells.",
         "Type =FORECAST.LINEAR(x, Y range, X range) next to your prediction. Self-check: it gives the same number.",
       ],
     };
@@ -501,7 +501,7 @@ export const LESSON_19: Lesson = {
       setup: "Table 13 shows a sample of 20 properties, their price and number of bedrooms. Produce a chart showing how property price depends on bedrooms with a trendline, find the y-intercept and slope of the line of best fit and predict the price of a 6-bedroom property.",
       table: { head: ["Property", "Value (D)", "Bedrooms (E)"], rows: [[1, 243492, 5], [2, 130794, 3], [3, 461745, 4], [4, 110216, 1], ["…", "…", "…"], [20, 79132, 1]] },
       steps: [
-        { say: "Price depends on bedrooms, so Value is Y and Bedrooms is X, even though the table lists Value first. Scatter chart: Bedrooms on the horizontal axis, Value on the vertical, with a linear trendline." },
+        { say: "Price depends on bedrooms, so Value is Y and Bedrooms is X, even though the table lists Value first. Scatter chart: Bedrooms on the horizontal axis, Value on the vertical, with a linear trendline. Axis titles with units: \"Number of bedrooms\" and \"Price ($)\" (or \"Price ($ thousands)\" if the values are in thousands)." },
         { say: "y-intercept (he copied it from the Toolpak report; the function gives the same)", formula: "=INTERCEPT(D4:D23,E4:E23)", result: "27008.0922" },
         { say: "slope", formula: "=SLOPE(D4:D23,E4:E23)", result: "87909.4757" },
         { say: "Predicted price of a 6-bedroom property, as in his solution", formula: "=E26+6*E28", result: "554464.9466" },
@@ -548,7 +548,7 @@ export const LESSON_19: Lesson = {
     { q: "The bedroom data run from 1 to 5 bedrooms. Why be careful predicting the price of a 12-bedroom house?", options: ["It is far outside the range of the data (extrapolation), so the line may not hold there", "The prediction formula only works for whole numbers", "You must use the Residual SS instead", "Excel cannot predict beyond 10"], answer: 0, why: "A fitted line describes the relationship inside the observed range of X; extrapolating beyond it is unreliable." },
   ],
   excel: [
-    { fn: "Scatter chart + trendline", use: "Select the X and Y columns, Insert > Scatter, X on the horizontal axis. Right-click a point > Add Trendline > Linear; tick Display Equation and Display R-squared value." },
+    { fn: "Scatter chart + trendline", use: "Select the X and Y columns, Insert > Scatter, X on the horizontal axis. Chart Elements (+) > Axis Titles, each with its unit (\"Price ($ thousands)\", not \"Price\"). Right-click a point > Add Trendline > Linear; tick Display Equation and Display R-squared value." },
     { fn: "SLOPE / INTERCEPT", use: "=SLOPE(Y range, X range) and =INTERCEPT(Y range, X range): the line of best fit. The Y range always goes first." },
     { fn: "FORECAST.LINEAR", use: "=FORECAST.LINEAR(x, Y range, X range) predicts Y at x on the line of best fit; same as intercept + x × slope." },
     { fn: "CORREL / RSQ", use: "=CORREL(X range, Y range) gives r (−1 to 1); =RSQ(Y range, X range) gives R² = r²." },
@@ -560,7 +560,7 @@ export const LESSON_19: Lesson = {
     "Spring 2026 Final Q39–Q40 (6 of the 10 regression points): a scatter chart with a trendline showing how price depends on bedrooms, the y-intercept and slope (marked correct to 3 d.p.) and a prediction for 6 bedrooms. The table listed the dependent variable (Value) before the independent one (Bedrooms).",
     "Fall 2025 Final, Residual Analysis Q1–Q2: a scatter chart with a trendline of exam score against hours studied, the slope and y-intercept (to 3 d.p.) and the R-squared score.",
     "The Spring 2026 announcement says you must find 'the squared sums (TSS/RSS/ESS)' from the Toolpak report and interpret R². The acronyms are not defined in any file we have: answer with the Toolpak's own Total / Regression / Residual rows and say which you mean.",
-    "Common slips: putting X first in SLOPE/INTERCEPT; X on the vertical axis; a line chart instead of a scatter chart; typing rounded coefficients (use the cells, he grades the exact value); reading Multiple R as R².",
+    "Common slips: putting X first in SLOPE/INTERCEPT; X on the vertical axis; axis titles without units (\"Price\" instead of \"Price ($ thousands)\"); a line chart instead of a scatter chart; typing rounded coefficients (use the cells, he grades the exact value); reading Multiple R as R².",
   ],
   makers: [line, sums, report],
 };

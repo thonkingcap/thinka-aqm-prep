@@ -217,7 +217,7 @@ const quartiles: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        "Insert a Box and Whisker chart of column B (Insert > Statistic chart > Box and Whisker). Self-check: the box runs from about Q1 to Q3 with a line at the median, and any points drawn beyond the whiskers are outside Q1 − 1.5·IQR or Q3 + 1.5·IQR. (Excel's box uses its own quartile method, so it can differ slightly from QUARTILE.INC.)",
+        "Insert a Box and Whisker chart of column B (Insert > Statistic chart > Box and Whisker), with a title and an axis title giving the unit. Self-check: the box runs from about Q1 to Q3 with a line at the median, and any points drawn beyond the whiskers are outside Q1 − 1.5·IQR or Q3 + 1.5·IQR. (Excel's box uses its own quartile method, so it can differ slightly from QUARTILE.INC.)",
       ],
     };
   },

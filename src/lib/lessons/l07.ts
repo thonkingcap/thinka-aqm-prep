@@ -198,7 +198,7 @@ const line: BlockMaker = {
         "Then read the slope and intercept of the TC line from your table.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: ["Chart R and TC against Q as two lines on one chart (Insert > Scatter with straight lines), with a title and axis titles. Self-check: the TC line starts at F on the vertical axis and the two lines cross where R = TC (Lesson 8 calls this the breakeven point)."],
+      manual: ["Chart R and TC against Q as two lines on one chart (Insert > Scatter with straight lines), with a title and axis titles with units (\"Quantity (units)\", \"Dollars ($)\"). Self-check: the TC line starts at F on the vertical axis and the two lines cross where R = TC (Lesson 8 calls this the breakeven point)."],
     };
   },
 };
@@ -276,7 +276,7 @@ export const LESSON_07: Lesson = {
     { fn: "AVERAGE, STDEV.S, MAX, MIN, MEDIAN", use: "The avg, std, max and min block on the Exam scores sheet (=AVERAGE(B4:B71), =MAX(B4:B71), =MIN(B4:B71)); the median to compare with the mean." },
     { fn: "Data Analysis Toolpak: Histogram", use: "Bins of width 3 (3, 6, …, 57) in a column, then Data > Data Analysis > Histogram with that Bin Range and Chart Output." },
     { fn: "Absolute references in a line", use: "=$H$6*B7+$H$7 for R and =$I$9*B7+$I$10 for TC, filled down: the constants stay fixed while Q moves." },
-    { fn: "Line chart of R and TC", use: "Plot both columns against Q on one chart with a title and axis titles (Fall 2026 Exam 1 Section 1 (Linear models) asked for exactly this)." },
+    { fn: "Line chart of R and TC", use: "Plot both columns against Q on one chart with a title and axis titles with units (Fall 2026 Exam 1 Section 1 (Linear models) asked for exactly this)." },
   ],
   watch: [
     "Spring 2026 Exam 1 quick questions 5–6: choose the adjectives for a pictured histogram (positive skew, negative skew, symmetric, bimodal, none of the above). Positive skew = right skew, negative skew = left skew.",

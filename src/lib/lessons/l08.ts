@@ -366,7 +366,7 @@ const empirical: BlockMaker = {
         "Fill the counts table with one COUNTIFS formula filled across and down, then the probabilities. Use the empirical probabilities implied by the sample; do not round.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: ["Chart the counts table with one clustered column (bar) chart: categories along the axis, one series per row. Self-check: two colours, three groups, axis titles and a legend."],
+      manual: ["Chart the counts table with one clustered column (bar) chart: categories along the axis, one series per row. Self-check: two colours, three groups, axis titles (the vertical one says what is counted, e.g. \"Number of people\") and a legend."],
     };
   },
 };

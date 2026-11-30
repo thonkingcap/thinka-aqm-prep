@@ -19,18 +19,18 @@ function CurvePic({ spec }: { spec: Extract<GraphicSpec, { type: "curve" }> }) {
   const dist: CurveDist = spec.dist === "t" ? { kind: "t", df: spec.df! } : spec.dist === "normal" ? { kind: "normal", mean: spec.mean!, sd: spec.sd! } : { kind: "z" };
   const regions: Region[] = spec.shade.map((s) => ({ from: s.from ?? -Infinity, to: s.to ?? Infinity, kind: "p" }));
   const markers = spec.markers.map((m, i) => ({ x: m.x, label: m.label || num(m.x), tone: i === 0 ? ("accent" as const) : ("ink" as const), dashed: i > 0 }));
-  return <Curve dist={dist} regions={regions} markers={markers} height={200} ariaLabel={`${spec.title}. ${spec.shade.map((s) => s.label).filter(Boolean).join(", ")}`} />;
+  return <Curve dist={dist} regions={regions} markers={markers} height={200} axis={spec.axis} ariaLabel={`${spec.title}. ${spec.shade.map((s) => s.label).filter(Boolean).join(", ")}`} />;
 }
 
 function IntervalPic({ spec }: { spec: Extract<GraphicSpec, { type: "interval" }> }) {
-  const W = 380, H = 104, pad = 30;
+  const W = 380, H = 124, pad = 30;
   const xs = [spec.lower, spec.upper, ...spec.points.map((p) => p.x)];
   const lo = Math.min(...xs), hi = Math.max(...xs), span = hi - lo || 1;
   const a = lo - span * 0.25, b = hi + span * 0.25;
   const X = (v: number) => pad + ((v - a) / (b - a)) * (W - 2 * pad);
   const y = 52;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="tutor-svg" role="img" aria-label={`${spec.title}: from ${num(spec.lower)} to ${num(spec.upper)}`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="tutor-svg" role="img" aria-label={`${spec.title}: from ${num(spec.lower)} to ${num(spec.upper)} ${spec.axis}`}>
       <line x1={pad - 12} x2={W - pad + 12} y1={y} y2={y} stroke="var(--control)" strokeWidth="1.5" />
       <rect x={X(spec.lower)} y={y - 7} width={X(spec.upper) - X(spec.lower)} height={14} rx={7} fill="var(--chart-3)" opacity="0.18" />
       <line x1={X(spec.lower)} x2={X(spec.upper)} y1={y} y2={y} stroke="var(--chart-3)" strokeWidth="3" />
@@ -40,6 +40,7 @@ function IntervalPic({ spec }: { spec: Extract<GraphicSpec, { type: "interval" }
           <text x={X(v)} y={y + 28} textAnchor="middle" className="tutor-svg-num">{num(v)}</text>
         </g>
       ))}
+      <text x={W / 2} y={H - 6} textAnchor="middle" className="tutor-svg-label tutor-svg-axis">{spec.axis}</text>
       {spec.points.map((p, i) => (
         <g key={`p${i}`}>
           <circle cx={X(p.x)} cy={y} r={5} fill="var(--text)" />
@@ -52,11 +53,11 @@ function IntervalPic({ spec }: { spec: Extract<GraphicSpec, { type: "interval" }
 
 function BarsPic({ spec }: { spec: Extract<GraphicSpec, { type: "bars" }> }) {
   const W = 380, rowH = 34, pad = 6, labelW = 110, valW = 60;
-  const H = spec.bars.length * rowH + pad * 2;
+  const H = spec.bars.length * rowH + pad * 2 + 22;
   const max = Math.max(...spec.bars.map((b) => Math.abs(b.value)), 1e-9);
   const barW = (v: number) => (Math.abs(v) / max) * (W - labelW - valW - 8);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="tutor-svg" role="img" aria-label={`${spec.title}: ${spec.bars.map((b) => `${b.label} ${num(b.value)}`).join(", ")}`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="tutor-svg" role="img" aria-label={`${spec.title} (${spec.axis}): ${spec.bars.map((b) => `${b.label} ${num(b.value)}`).join(", ")}`}>
       {spec.bars.map((b, i) => {
         const y = pad + i * rowH;
         return (
@@ -67,6 +68,7 @@ function BarsPic({ spec }: { spec: Extract<GraphicSpec, { type: "bars" }> }) {
           </g>
         );
       })}
+      <text x={labelW + (W - labelW - valW) / 2} y={H - 6} textAnchor="middle" className="tutor-svg-label tutor-svg-axis">{spec.axis}</text>
     </svg>
   );
 }

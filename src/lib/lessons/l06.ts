@@ -128,7 +128,7 @@ const bins: BlockMaker = {
       cells: S.cells, parts: S.parts,
       manual: [
         "Run Data > Data Analysis > Histogram with Input Range = column B and Bin Range = column D (tick Chart Output). Self-check: its Frequency column matches your answers.",
-        "Tidy the chart as in class: a concise title, axis titles, no distracting features (set the gap width to 0 so the bars touch, and delete the legend).",
+        "Tidy the chart as in class: a concise title, axis titles with units (\"Frequency\" up the side, the measured variable and its unit along the bottom), no distracting features (set the gap width to 0 so the bars touch, and delete the legend).",
       ],
     };
   },
@@ -375,7 +375,7 @@ export const LESSON_06: Lesson = {
     "Fall 2026 Exam 1 Section 2 (Random variables): \"Use the Data Analysis Toolpak to produce a histogram of total tip amounts … describe the shape\" (4 points). His key used bins 0, 1, 2, … and wrote \"Unimodal, right (positive) skew.\" Positive skew means right skew.",
     "Spring 2026 Exam 1 Excel skills Q9: a boxplot and a histogram \"with bins of width $5\"; Fall 2025 Exam 1 Q2(f): a histogram of speedrun times \"so that they have width 1\". Build the bin column first (start, start + width, … past the max).",
     "Spring 2026 Exam 1 quick questions 5–6: pick the adjectives for a pictured histogram from positive skew, negative skew, symmetric, bimodal (Q5's answer: negative skew).",
-    "Midterm 1 announcement (Spring 2026): \"Know how to produce professional looking histograms using the Data Analysis Toolpak.\" Give the chart a concise title and axis titles, and avoid distracting features (Lesson 3's chart rules).",
+    "Midterm 1 announcement (Spring 2026): \"Know how to produce professional looking histograms using the Data Analysis Toolpak.\" Give the chart a concise title and axis titles with units, and avoid distracting features (Lesson 3's chart rules).",
     "Quartiles: Homework 3 uses QUARTILE.INC but his Fall 2026 Exam 1 key used QUARTILE.EXC. This site accepts either for Q1, Q3, the IQR, the IQR-rule limits and the outlier count.",
     "Common slips: a value equal to a bin limit belongs in that bin (≤), not the next; forgetting the More row; mixing up the direction of skew (the tail's side names the skew, not the peak's); using |z| > 2 when the question says extreme outlier (|z| > 3).",
   ],

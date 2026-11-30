@@ -17,6 +17,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.curve-axis-title {
+  font-weight: 500;
+}
+
 .curve-marker-label {
   font-weight: 500;
   /* knock out any line behind the label with the card surface */
