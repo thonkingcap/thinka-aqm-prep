@@ -20,13 +20,16 @@ function markSeen() {
 /** True while the study group pop-up is still to be shown automatically. */
 export const studyGroupPending = () => studyGroupLive() && !seen();
 
-const SCHEDULE: [string, string, string?][] = [
-  ["Thu Dec 10", "5–7 PM", "Full course overview"],
-  ["Fri Dec 11", "No session"],
-  ["Sat Dec 12", "11 AM–1 PM\n6–8 PM", "Course review"],
-  ["Sun Dec 13", "11 AM–1 PM\n6–8 PM", "Course review"],
-  ["Mon Dec 14", "No session", "Dr. Phil holds his course review"],
-  ["Tue Dec 15", "11 AM–1 PM", "Light review and short quiz"],
+/** Rooms come from the booking confirmations; a session without one yet says TBD. */
+type Slot = { time: string; where?: string };
+const TBD = "Location TBD";
+const SCHEDULE: { day: string; slots: Slot[]; what?: string }[] = [
+  { day: "Thu Dec 10", slots: [{ time: "5–7 PM", where: "Olin Hall, Classroom 120" }], what: "Full course overview" },
+  { day: "Fri Dec 11", slots: [{ time: "No session" }] },
+  { day: "Sat Dec 12", slots: [{ time: "11 AM–1 PM", where: "Olin Hall, Classroom 202" }, { time: "6–8 PM", where: TBD }], what: "Course review" },
+  { day: "Sun Dec 13", slots: [{ time: "11 AM–1 PM", where: TBD }, { time: "6–8 PM", where: TBD }], what: "Course review" },
+  { day: "Mon Dec 14", slots: [{ time: "No session" }], what: "Dr. Phil holds his course review" },
+  { day: "Tue Dec 15", slots: [{ time: "11 AM–1 PM", where: TBD }], what: "Light review and short quiz" },
 ];
 
 export default function StudyGroup({ allowed }: { allowed: boolean }) {
@@ -83,10 +86,15 @@ export default function StudyGroup({ allowed }: { allowed: boolean }) {
           <aside className="sg-side">
             <h3>Schedule</h3>
             <ol className="sg-schedule">
-              {SCHEDULE.map(([day, time, what]) => (
-                <li key={day} className={time === "No session" ? "off" : undefined}>
+              {SCHEDULE.map(({ day, slots, what }) => (
+                <li key={day} className={slots[0].where ? undefined : "off"}>
                   <b>{day}</b>
-                  <span>{time}</span>
+                  {slots.map((s) => (
+                    <span key={s.time} className="sg-slot">
+                      {s.time}
+                      {s.where && <span className={s.where === TBD ? "sg-where tbd" : "sg-where"}>{s.where}</span>}
+                    </span>
+                  ))}
                   {what && <span className="sg-what">{what}</span>}
                 </li>
               ))}

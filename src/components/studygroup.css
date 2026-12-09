@@ -9,8 +9,11 @@
 .sg-schedule { list-style: none; margin: 0 0 8px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-card); }
 .sg-schedule li { display: grid; grid-template-columns: 88px 1fr; column-gap: 12px; padding: 10px 12px; font-size: 13.5px; }
 .sg-schedule li + li { border-top: 1px solid var(--border); }
-.sg-schedule b { font-weight: 600; grid-row: span 2; }
-.sg-schedule li > span:not(.sg-what) { white-space: pre-line; }
+.sg-schedule b { font-weight: 600; grid-row: span 9; }
+.sg-slot { grid-column: 2; display: flex; flex-direction: column; }
+.sg-slot + .sg-slot { margin-top: 6px; }
+.sg-where { font-size: 12.5px; color: var(--text, inherit); font-weight: 500; }
+.sg-where.tbd { color: var(--muted); font-weight: 400; font-style: italic; }
 .sg-what { grid-column: 2; font-size: 12.5px; color: var(--muted); }
 .sg-schedule li.off { color: var(--muted); }
 .sg-schedule li.off b { font-weight: 500; }
