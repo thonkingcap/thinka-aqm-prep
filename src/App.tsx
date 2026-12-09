@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type JSX, type ReactNode } from "react";
-import { BookOpen, CalendarClock, CircleHelp, House, KeyRound, Layers, LifeBuoy, Lightbulb, Rocket, Users } from "lucide-react";
+import { BookOpen, CalendarClock, CircleHelp, House, KeyRound, Layers, LifeBuoy, Lightbulb, TrendingUp, Users } from "lucide-react";
 import ProblemDialog from "./components/ProblemDialog.tsx";
 import { useSession, useRoute } from "./session.tsx";
 import Gate from "./screens/Gate.tsx";
@@ -33,14 +33,14 @@ import { startUsageClock } from "./lib/usage.ts";
 
 startUsageClock();
 
-/** Nav: Home, the four ways in (lessons, units, final, get ahead), the tutor. `tiny` is the phone label. */
+/** Nav: Home, the four ways in (lessons, units, final, regression), the tutor. `tiny` is the phone label. */
 type NavIcon = typeof House | ((p: { size?: number; strokeWidth?: number }) => JSX.Element);
 const NAV: { href: string; label: string; tiny: string; match: (r: string[]) => boolean; icon: NavIcon }[] = [
   { href: "#/home", label: "Home", tiny: "Home", icon: House, match: (r) => !r[0] || r[0] === "home" },
   { href: "#/lessons", label: "Lesson by lesson", tiny: "Lessons", icon: BookOpen, match: (r) => r[0] === "lessons" || r[0] === "lesson" || r[0] === "learn" },
   { href: "#/units", label: "Unit by unit", tiny: "Units", icon: Layers, match: (r) => r[0] === "units" || r[0] === "unit" || r[0] === "exam3" || r[0] === "area" },
   { href: "#/final", label: "Final review", tiny: "Final", icon: CalendarClock, match: (r) => r[0] === "final" },
-  { href: "#/ahead", label: "Get ahead (BETA)", tiny: "Ahead", icon: Rocket, match: (r) => r[0] === "ahead" },
+  { href: "#/ahead", label: "Regression", tiny: "Regression", icon: TrendingUp, match: (r) => r[0] === "ahead" },
   { href: "#/tutor", label: "Dr Phil (AI tutor)", tiny: "Dr Phil", icon: DrPhilIcon, match: (r) => r[0] === "tutor" },
 ];
 

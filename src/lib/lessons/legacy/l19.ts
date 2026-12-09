@@ -6,8 +6,8 @@
 //
 // This file also holds the small regression toolkit (least squares, t and F tails, a Toolpak-style report)
 // that l20.ts and l21.ts import.
-import { Sheet, int, pick, round, gauss, col, colNum, tolFor, TOP, type BlockMaker, type Block, type Part, type Rng } from "./kit.ts";
-import type { Lesson } from "./types.ts";
+import { Sheet, int, pick, round, gauss, col, colNum, tolFor, TOP, type BlockMaker, type Block, type Part, type Rng } from "../kit.ts";
+import type { Lesson } from "../types.ts";
 
 // =====================================================================================================
 // Regression toolkit (independent of the site's Excel engine, so the answers are computed separately

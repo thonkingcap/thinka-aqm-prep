@@ -60,7 +60,7 @@ function Prepare() {
         <div className="final-units">
           <UnitBar u={1} label="Unit 1" href="#/unit/1" />
           <UnitBar u={2} label="Unit 2" href="#/unit/2" />
-          <UnitBar u={3} label="Get Ahead (BETA)" href="#/ahead" />
+          <UnitBar u={3} label="Regression" href="#/ahead" />
         </div>
       </section>
     </div>

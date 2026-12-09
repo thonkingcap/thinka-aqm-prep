@@ -139,6 +139,11 @@ const FUNCS: Record<string, Fn> = {
   SQRT: (a) => { const x = num(a[0], "SQRT"); if (x < 0) throw new Error("#NUM! SQRT of a negative"); return Math.sqrt(x); },
   ABS: (a) => Math.abs(num(a[0], "ABS")),
   EXP: (a) => Math.exp(num(a[0], "EXP")),
+  LOG: (a) => {
+    const x = num(a[0], "LOG"), b = a.length > 1 ? num(a[1], "LOG") : 10;
+    if (x <= 0 || b <= 0 || b === 1) throw new Error("#NUM! LOG needs a positive number (and a positive base other than 1)");
+    return b === 10 ? Math.log10(x) : Math.log(x) / Math.log(b);
+  },
   LN: (a) => { const x = num(a[0], "LN"); if (x <= 0) throw new Error("#NUM! LN needs a positive number"); return Math.log(x); },
   POWER: (a) => Math.pow(num(a[0], "base"), num(a[1], "power")),
   ROUND: (a) => { const d = num(a[1] ?? 0, "digits"); const f = 10 ** d; const x = num(a[0], "ROUND"); return Math.sign(x) * Math.round(Math.abs(x) * f + 1e-9) / f; },

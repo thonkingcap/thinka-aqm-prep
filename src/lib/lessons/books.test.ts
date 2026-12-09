@@ -1,6 +1,6 @@
 // Every Lessons/Units/Final workbook builds, survives the .xlsx writer and reader (tab names, the id), and
 // marks correctly: a perfect copy scores full marks, a blank copy scores zero, a wrong answer is caught.
-import { allBookIds, bookById, gradeBook } from "./books.ts";
+import { allBookIds, bookById, gradeBook, legacyBookById } from "./books.ts";
 import { bookSheets, tabName } from "./kit.ts";
 import { buildXlsx } from "../xlsx.ts";
 import { readXlsx } from "../xlsxRead.ts";
@@ -36,6 +36,24 @@ for (const id of ids) {
     const p = b.blocks[x0].parts.find((q) => typeof q.answer === "number")!;
     wrong.sheets[names[x0]][p.cell] = (p.answer as number) * 1.37 + 11.3;
     ok(gradeBook(wrong).got === g.total - 1, `${id}: a wrong number loses exactly one mark`);
+  }
+}
+// Workbooks downloaded before Dec 9 (old regression lessons 19–21) still mark against their own numbers,
+// and today's workbooks with the same ids are not mistaken for them.
+const legacyIds = ["les:19:1", "les:20:2", "les:21:3", "unit:3:1", "unit:3:2", "unit:3:3", "final:1", "final:2", "final:3"];
+for (const id of legacyIds) {
+  const b = legacyBookById(id);
+  ok(!!b && b.blocks.length > 0, `${id}: old version builds`);
+  if (!b) continue;
+  const names = b.blocks.map((x, i) => tabName(i, x));
+  const wb = readXlsx(buildXlsx(bookSheets(b), { title: b.title, intro: b.intro, id }));
+  b.blocks.forEach((x, i) => { for (const p of x.parts) wb.sheets[names[i]][p.cell] = typeof p.answer === "number" ? p.answer : p.answer; });
+  const g = gradeBook(wb);
+  ok(g.got === g.total && g.title.includes("before Dec 9"), `${id}: old workbook marked against the old version (${g.got}/${g.total}, ${g.title})`);
+  const now = bookById(id);
+  if (now) {
+    const wn = readXlsx(buildXlsx(bookSheets(now), { title: now.title, intro: now.intro, id }));
+    ok(!gradeBook(wn).title.includes("before Dec 9"), `${id}: a new workbook is marked against the new version`);
   }
 }
 // Every lesson's makers turn up in some unit paper or the lesson set.

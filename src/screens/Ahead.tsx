@@ -1,6 +1,6 @@
-// Get Ahead (BETA): what's taught after Exam 2, before it's taught. #/ahead[/check|/papers]
+// Regression (Unit 3, Lessons 20–23): taught after Exam 2. #/ahead[/diagnostic|/check|/papers]
 import type { ReactNode } from "react";
-import { ClipboardCheck, FileSpreadsheet, Gauge, ListChecks, Rocket, TriangleAlert } from "lucide-react";
+import { ClipboardCheck, FileSpreadsheet, Gauge, ListChecks, TrendingUp } from "lucide-react";
 import Diagnostic from "../components/Diagnostic.tsx";
 import { lessonsInUnit } from "../lib/lessons/index.ts";
 import { unitBookId, VERSIONS } from "../lib/lessons/books.ts";
@@ -18,13 +18,6 @@ const TABS = [
   { id: "papers", label: "Practice paper", icon: FileSpreadsheet },
 ] as const;
 
-const COMING = [
-  { when: "Mon 30 Nov", what: "Introduction to regression" },
-  { when: "Wed 2 Dec", what: "Residual analysis" },
-  { when: "Mon 7 Dec", what: "Multiple linear regression" },
-  { when: "Wed 9 Dec", what: "Review" },
-];
-
 export default function Ahead({ tab }: { tab?: string }) {
   const t = TABS.find((x) => x.id === (tab ?? ""))?.id ?? "";
   const ls = lessonsInUnit(3);
@@ -40,25 +33,18 @@ export default function Ahead({ tab }: { tab?: string }) {
     <PracticePanel headId="ap-h" title="Practice paper" ids={Array.from({ length: VERSIONS }, (_, k) => unitBookId(3, k + 1))} />
   );
   else body = (
-    <div className="stack">
-      <section className="hub-sec" aria-labelledby="al-h">
-        <div className="hub-sec-head"><h2 id="al-h">The lessons</h2></div>
-        {ls.length ? <ol className="lrows stagger">{ls.map((L) => <LessonRow key={L.n} L={L} />)}</ol> : <p className="notice">These lessons are being written.</p>}
-      </section>
-      <section className="panel" aria-labelledby="sch-h">
-        <div className="panel-head"><h2 id="sch-h">Still to come in class</h2><span className="hint">From the syllabus</span></div>
-        <ul className="coming">{COMING.map((c) => <li key={c.when}><span className="num">{c.when}</span><span>{c.what}</span></li>)}</ul>
-      </section>
-    </div>
+    <section className="hub-sec" aria-labelledby="al-h">
+      <div className="hub-sec-head"><h2 id="al-h">The lessons</h2></div>
+      {ls.length ? <ol className="lrows stagger">{ls.map((L) => <LessonRow key={L.n} L={L} />)}</ol> : <p className="notice">These lessons are being written.</p>}
+    </section>
   );
   return (
     <div className="page hub">
       <header className="hub-head stagger">
-        <p className="hub-eyebrow"><Rocket size={14} aria-hidden="true" /> Get ahead <span className="beta-tag">BETA</span></p>
-        <h1>Learn it before it's taught</h1>
-        <p className="notice beta-note"><TriangleAlert size={14} aria-hidden="true" /> Not taught yet: built from the syllabus, last spring's final and the textbook, so details may differ from how he teaches it.</p>
+        <p className="hub-eyebrow"><TrendingUp size={14} aria-hidden="true" /> Unit 3 · Regression</p>
+        <h1>Regression, residuals and multiple regression</h1>
       </header>
-      <nav className="seg lesson-tabs" aria-label="Parts of Get Ahead">
+      <nav className="seg lesson-tabs" aria-label="Parts of Regression">
         {TABS.map(({ id, label, icon: Icon }) => (
           <a key={id || "lessons"} href={`#/ahead${id ? `/${id}` : ""}`} aria-current={t === id ? "page" : undefined} className="seg-link"><Icon size={14} aria-hidden="true" />{label}</a>
         ))}

@@ -2,7 +2,7 @@
 // his key "S26_Final, solutions.md"): the same eight sections, tabs, points, question types and order, with
 // new scenarios and numbers (some contexts varied after F25_Final.md). 2 hours, 90 points.
 //   1 Visualization [14]  2 Supply and demand [8]  3 Simulation [10]  4 The normal distribution [9]
-//   5 Probability [21]  6 Confidence intervals [6]  7 Hypothesis testing [12]  8 Regression [10] (not taught yet: paper flagged beta)
+//   5 Probability [21]  6 Confidence intervals [6]  7 Hypothesis testing [12]  8 Regression [10] (Lessons 20–22)
 import { qn, table, label, hint, data, col, DECISIONS, type DPaper, type DSection, type DPart, type Cell } from "./kit.ts";
 import { mulberry32, gauss, round } from "../lessons/kit.ts";
 
@@ -514,7 +514,7 @@ const ht: DSection = (() => {
 })();
 
 // =====================================================================================================
-// 8. Regression [10]  (S26 Final §8; Lessons 19–20 aren't taught yet, so the paper is flagged beta)
+// 8. Regression [10]  (S26 Final §8; Lesson 20 line of best fit, Lesson 22 slope test)
 // =====================================================================================================
 const HOTELS = (() => {
   const r = mulberry32(20261354);
@@ -547,13 +547,13 @@ const reg: DSection = (() => {
     ],
     cells: c, widths: { 2: 20 },
     questions: [
-      { n: 39, points: 3, lesson: 19, title: "Scatter chart with a trendline (BETA)", parts: [], unmarked: "A scatter chart with guest rating on the horizontal axis and room rate on the vertical axis, markers only, a linear trendline (optionally showing its equation), a title and axis titles. The trendline slopes up." },
-      { n: 40, points: 3, lesson: 19, title: "Line of best fit and a prediction (BETA)", parts: [
+      { n: 39, points: 3, lesson: 20, title: "Scatter chart with a trendline", parts: [], unmarked: "A scatter chart with guest rating on the horizontal axis and room rate on the vertical axis, markers only, a linear trendline (optionally showing its equation), a title and axis titles. The trendline slopes up." },
+      { n: 40, points: 3, lesson: 20, title: "Line of best fit and a prediction", parts: [
         { label: "y intercept", cell: "E26", tone: "pink", answer: b0, formula: `=INTERCEPT(${Y},${X})`, explain: "INTERCEPT(room rate, rating), or the Intercept coefficient in the Toolpak regression output." },
         { label: "slope", cell: "E28", tone: "pink", answer: b1, formula: `=SLOPE(${Y},${X})`, explain: "SLOPE(room rate, rating): the extra dollars per night for each extra rating point.", traps: [{ value: sxy / sum(y.map((v) => (v - my) ** 2)), why: "Swapped x and y: the rate depends on the rating, so y = room rate." }] },
         { label: "Predicted price", cell: "E30", tone: "blue", answer: b0 + 8.5 * b1, formula: "=E26+8.5*E28", explain: "intercept + 8.5 × slope." },
       ] },
-      { n: 41, points: 4, lesson: 20, title: "Slope test: no linear relationship (BETA)", parts: [
+      { n: 41, points: 4, lesson: 22, title: "Slope test: no linear relationship", parts: [
         { label: "alpha", cell: "D32", tone: "pink", answer: 0.05, formula: "=0.05", explain: "Given: α = 0.05." },
         { label: "degrees of freedom", cell: "D33", tone: "pink", answer: n - 2, tol: 0, formula: "=COUNT(E4:E23)-2", explain: "n − 2 = 18 for simple regression.", traps: [{ value: n - 1, why: "Used n − 1; a simple regression estimates two coefficients, so n − 2." }] },
         { label: "test statistic", cell: "D34", tone: "blue", answer: t, formula: `=SLOPE(${Y},${X})/(STEYX(${Y},${X})/SQRT(DEVSQ(${X})))`, explain: "t = slope ÷ its standard error (the Toolpak's t Stat for Rating, = coefficient / standard error)." },
@@ -584,7 +584,6 @@ export const DIAG_FINAL: DPaper = unwrapGates({
   header: "AQM1000, Fall 2026, Final practice test (AQM Prep)",
   file: "AQM-Final-practice-test",
   minutes: 120,
-  beta: true,
   instructions: [
     "This exam is 2 hours long.",
     "You are permitted to bring a double-sided handwritten note-sheet on standard letter size paper.",

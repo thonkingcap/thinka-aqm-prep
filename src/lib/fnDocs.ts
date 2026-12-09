@@ -66,6 +66,7 @@ const DOCS: FnDoc[] = [
   { name: "POWER", inClass: false, summary: "A number raised to a power", args: [{ name: "number", help: "the base" }, { name: "power", help: "the exponent" }] },
   { name: "ABS", inClass: false, summary: "Absolute value. Class uses the sign rule instead", args: [{ name: "number", help: "the number" }] },
   { name: "EXP", inClass: false, summary: "e raised to a power", args: [{ name: "number", help: "the exponent" }] },
+  { name: "LOG", inClass: true, summary: "Logarithm (base 10 unless you give a base)", args: [{ name: "number", help: "a positive number" }, { name: "base", help: "optional, 10 if left out", optional: true }] },
   { name: "LN", inClass: false, summary: "Natural logarithm", args: [{ name: "number", help: "a positive number" }] },
   { name: "STDEV.P", inClass: false, summary: "Population standard deviation (divides by n). Use STDEV.S for samples", variadic: true, args: [{ name: "number1", help: "a range" }, { name: "number2", help: "more", optional: true }] },
   { name: "T.DIST.2T", inClass: false, summary: "Two-tailed t probability. Class uses 2*T.DIST with the sign rule", args: [{ name: "x", help: "a non-negative t" }, { name: "deg_freedom", help: "ν = n − 1" }] },

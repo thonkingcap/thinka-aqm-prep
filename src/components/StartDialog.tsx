@@ -1,7 +1,7 @@
 // The pop-up people see when they arrive: "What do you want to do?" with the four ways in.
 // Shown once per visit (browser tab session) when landing on Home; reopened by the "aqm:start" event.
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, CalendarClock, Layers, Rocket, Users, X } from "lucide-react";
+import { BookOpen, CalendarClock, Layers, TrendingUp, Users, X } from "lucide-react";
 import { openStudyGroup, studyGroupLive, studyGroupPending } from "./StudyGroup.tsx";
 import { openHowTo } from "./Walkthrough.tsx";
 import { finalDate, daysTo } from "../lib/lessons/dates.ts";
@@ -58,7 +58,7 @@ export default function StartDialog({ allowed, landing }: { allowed: boolean; la
     { href: "#/lessons", icon: BookOpen, title: "Review a lesson", body: "Pick a class: his definitions, a worked example, a two-minute quick check and Excel practice." },
     { href: "#/units", icon: Layers, title: "Review a unit", body: "Unit 1 (Exam 1) or Unit 2 (Exam 2): a diagnostic in the real exam's format tells you which lessons to review." },
     { href: "#/final", icon: CalendarClock, title: "Prepare for the final", body: `${days > 0 ? `${days} day${days === 1 ? "" : "s"} to go (Wed 16 Dec).` : "Wed 16 Dec."} A full practice test in the final's format, and every definition in one place.` },
-    { href: "#/ahead", icon: Rocket, title: "Get ahead", beta: true, body: "Regression and the rest of the semester, before it's taught. Built from the syllabus and past finals." },
+    { href: "#/ahead", icon: TrendingUp, title: "Review regression", body: "Lessons 20–23: the line of best fit, SST/SSE/SSR and R², the slope test, residual analysis and multiple regression." },
   ];
   return (
     <div className="start-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
@@ -66,11 +66,11 @@ export default function StartDialog({ allowed, landing }: { allowed: boolean; la
         <button className="start-x" onClick={close} aria-label="Close"><X size={16} aria-hidden="true" /></button>
         <h2 id="start-title">What do you want to do?</h2>
         <div className="start-grid">
-          {CHOICES.map(({ href, icon: Icon, title, body, beta }) => (
+          {CHOICES.map(({ href, icon: Icon, title, body }) => (
             <a key={href} className="start-choice" href={href} onClick={close}>
               <span className="start-icon" aria-hidden="true"><Icon size={20} strokeWidth={1.6} /></span>
               <span className="start-text">
-                <b>{title}{beta && <span className="beta-tag">BETA</span>}</b>
+                <b>{title}</b>
                 <span>{body}</span>
               </span>
             </a>

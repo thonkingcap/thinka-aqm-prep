@@ -1,342 +1,152 @@
-// Lesson 20 (Get Ahead, BETA): residual analysis and the t test for a linear relationship.
-// Not taught yet in Fall 2026: built from the Spring 2026 "Final announcement", the Spring 2026 Final and its
-// solutions (Regression sheet, Q41: the critical-value test), the Fall 2025 Final (Residual Analysis sheet:
-// predictions, residuals, LINE charts) and the textbook. Anticipations say so in `source`.
-import { Sheet, int, pick, round, gauss, TOP, decide, DECISIONS, type BlockMaker, type Block, type Rng } from "./kit.ts";
+// Lesson 20: Introduction to regression (Week 14, Mon 30 Nov). Built from "Lesson 20, notes completed"
+// (sheets Two-samples, Regression, Squared sums, Quartet, LINE): predictor and response, the line
+// y = β₀ + β₁x, predictions ŷᵢ, residuals, the penalty score SSE and the least squares line.
+// The Quartet and LINE sheets are blank in this file; he worked them in Lesson 21, so they live there.
+import { Sheet, int, pick, round, TOP, type BlockMaker, type Block } from "./kit.ts";
 import type { Lesson } from "./types.ts";
-import {
-  ols, writeReport, put, lit, simpleData, plausible, noise, devsq, meanOf, tinv, pTwo, SIMPLE, UNITS, type SCtx,
-} from "./l19.ts";
+import { ols, put, lit, simpleData, pickX0, devsq, meanOf, correl, SIMPLE, UNITS } from "./regkit.ts";
 
-const ALPHAS = [0.01, 0.05, 0.1];
+// ---------- Q: which variable is which, the line of best fit and a prediction ----------
+const fit: BlockMaker = {
+  key: "l20.fit",
+  title: "Predictor and response, the line of best fit and a prediction",
+  make(rng): Block {
+    const ctx = pick(rng, SIMPLE);
+    const n = int(rng, 10, 16);
+    const { x, y } = simpleData(rng, ctx, n, 2.5 + 6 * rng());
+    const yFirst = rng() < 0.5;
+    const S = new Sheet();
+    const top = TOP + 1;
+    const T = S.table("B", top, yFirst ? ["Obs", ctx.y, ctx.x] : ["Obs", ctx.x, ctx.y], x.map((v, i) => (yFirst ? [i + 1, y[i], v] : [i + 1, v, y[i]])));
+    const xr = T.cols[ctx.x].range, yr = T.cols[ctx.y].range;
+    const o = ols([x], y);
+    const [b0, b1] = o.b;
+    const r = correl(x, y);
+    const swapSlope = r * Math.sqrt(devsq(x) / devsq(y)); // SLOPE with the ranges swapped regresses X on Y
+    const swapInt = meanOf(x) - swapSlope * meanOf(y);
+    const x0 = pickX0(rng, x, ctx.xd);
+    const L = "F", A = "I";
+    S.header(`${L}${top}`, "Question").header(`${A}${top}`, "Your answer");
+    const rY = top + 1, rX = top + 2, rB0 = top + 3, rB1 = top + 4, rDir = top + 5, rX0 = top + 7, rP = top + 8;
+    put(S, `${L}${rY}`, {
+      label: `The response (dependent variable y): ${ctx.xs} or ${ctx.ys}?`, cell: `${A}${rY}`, answer: ctx.ys, options: [ctx.xs, ctx.ys], formula: lit(ctx.ys),
+      explain: `${ctx.ys} depends on ${ctx.xs.toLowerCase()}, not the other way round, so ${ctx.ys} is the response y (vertical axis).`,
+    });
+    put(S, `${L}${rX}`, {
+      label: `The predictor (independent variable x): ${ctx.xs} or ${ctx.ys}?`, cell: `${A}${rX}`, answer: ctx.xs, options: [ctx.xs, ctx.ys], formula: lit(ctx.xs),
+      explain: `${ctx.xs} is what we use to predict, so it is the predictor x (horizontal axis). The column order on the sheet means nothing.`,
+    });
+    put(S, `${L}${rB0}`, {
+      label: "y-intercept β₀ of the line of best fit", cell: `${A}${rB0}`, answer: b0, formula: `=INTERCEPT(${yr},${xr})`,
+      explain: "The trendline's equation gives it; so does INTERCEPT(known_y's, known_x's), with the y column first.",
+      traps: [{ value: swapInt, why: "Put the x column first: INTERCEPT wants the y values first." }],
+    });
+    put(S, `${L}${rB1}`, {
+      label: "slope β₁ of the line of best fit", cell: `${A}${rB1}`, answer: b1, formula: `=SLOPE(${yr},${xr})`,
+      explain: "SLOPE(known_y's, known_x's): how much the predicted y changes for each extra unit of x.",
+      traps: [{ value: swapSlope, why: "Put the x column first: SLOPE wants the y values first." }],
+    });
+    put(S, `${L}${rDir}`, {
+      label: "Does y tend to go Up or Down as x goes up?", cell: `${A}${rDir}`, answer: b1 > 0 ? "Up" : "Down", options: ["Up", "Down"],
+      formula: `=IF(${A}${rB1}>0,"Up","Down")`,
+      explain: "A positive slope means y tends to go up with x; a negative slope means it tends to go down.",
+    });
+    S.label(`${L}${rX0}`, `${ctx.xs} to predict at`).given(`${A}${rX0}`, x0);
+    put(S, `${L}${rP}`, {
+      label: `Predicted ${ctx.ys.toLowerCase()} ŷ at that ${ctx.xs.toLowerCase()}`, cell: `${A}${rP}`, answer: b0 + b1 * x0, formula: `=${A}${rB0}+${A}${rB1}*${A}${rX0}`,
+      explain: "ŷ = β₀ + β₁x, the way he predicted the goals for 50 shots: =L20+L21*50 (y-intercept + slope × x).",
+      traps: [{ value: b1 * x0, why: "Forgot to add the y-intercept β₀." }, { value: swapInt + swapSlope * x0, why: "Used the line with x and y swapped." }],
+    });
+    return {
+      tab: "Predictor and response", title: "Predictor, response and the line of best fit",
+      text: [
+        `${ctx.who} ${n} ${UNITS[ctx.xs]}. The data are in B${top}:D${T.last}.`,
+        "First decide from the context which variable is the response y (it depends on the other) and which is the predictor x. The table does not always list x first.",
+        "Then find the line of best fit and use it to make a prediction. Formulas that point at the data, no rounding.",
+      ],
+      cells: S.cells, parts: S.parts,
+      manual: [
+        "Make a scatter chart with the predictor x on the horizontal axis and the response y on the vertical axis. Title both axes with their units (from the column headers). Add a linear trendline and tick 'Display Equation on chart'. Self-check: the equation's numbers match your β₀ and β₁.",
+      ],
+    };
+  },
+};
 
-/** |t| for a version that should be rejected (comfortably beyond the critical value) or not (comfortably inside). */
-function targetT(rng: Rng, reject: boolean, alpha: number, df: number): number {
-  const crit = tinv(1 - alpha / 2, df);
-  return reject ? crit * 1.35 + 4 * rng() : 0.1 + 0.6 * crit * rng();
-}
-/** Two-tailed p-value formula in the class convention, the branch chosen by the sign of t. */
-const pFormula = (tCell: string, dfCell: string, t: number) =>
-  t < 0 ? `=2*T.DIST(${tCell},${dfCell},TRUE)` : `=2*(1-T.DIST(${tCell},${dfCell},TRUE))`;
-
-// ---------- Q: predictions and residuals (Fall 2025 Final, Residual Analysis Q1–Q3) ----------
-const residuals: BlockMaker = {
-  key: "l20.residuals",
-  title: "Predictions, residuals and the residual sum of squares",
+// ---------- Q: the penalty score SSE of a guessed line vs the least squares line ----------
+const penalty: BlockMaker = {
+  key: "l20.penalty",
+  title: "Predictions, residuals and the penalty score SSE",
   make(rng): Block {
     const ctx = pick(rng, SIMPLE);
     const n = 10;
-    const { x, y } = simpleData(rng, ctx, n, 2 + 6 * rng());
+    const { x, y } = simpleData(rng, ctx, n, 3 + 5 * rng());
     const o = ols([x], y);
     const [b0, b1] = o.b;
+    // A guess like the one he asked for ("guess y-intercept and slope"): the best line, nudged.
+    const g1 = round(b1 * (rng() < 0.5 ? 0.75 + 0.15 * rng() : 1.1 + 0.15 * rng()), 3);
+    const g0 = round(meanOf(y) - g1 * meanOf(x) + (rng() < 0.5 ? -1 : 1) * (0.2 + 0.4 * rng()) * o.s, ctx.yd === 0 ? 1 : 2);
+    const gPred = x.map((v) => g0 + g1 * v);
+    const gRes = y.map((v, i) => v - gPred[i]);
+    const gSSE = gRes.reduce((s, e) => s + e * e, 0);
     const S = new Sheet();
     const top = TOP + 1;
-    const T = S.table("B", top, ["Obs", ctx.x, ctx.y, "Prediction", "Residual"], x.map((v, i) => [i + 1, v, y[i]]));
-    // The Prediction and Residual columns get headers only: their cells are answer cells.
+    const T = S.table("B", top, ["Obs", ctx.x, ctx.y, "prediction (ŷ)", "residual (ε)"], x.map((v, i) => [i + 1, v, y[i]]));
     const xr = T.cols[ctx.x].range, yr = T.cols[ctx.y].range;
-    const P = T.cols["Prediction"].c, E = T.cols["Residual"].c, X = T.cols[ctx.x].c, Y = T.cols[ctx.y].c;
+    const P = T.cols["prediction (ŷ)"].c, E = T.cols["residual (ε)"].c, X = T.cols[ctx.x].c, Y = T.cols[ctx.y].c;
     const L = "H", A = "K";
     S.header(`${L}${top}`, "Question").header(`${A}${top}`, "Your answer");
-    const rB0 = top + 1, rB1 = top + 2, rSum = top + 4, rSS = top + 5, rSE = top + 6, rR2 = top + 7;
-    put(S, `${L}${rB0}`, {
-      label: "y-intercept", cell: `${A}${rB0}`, answer: b0, formula: `=INTERCEPT(${yr},${xr})`,
-      explain: "INTERCEPT(Y range, X range): the y-intercept of the line of best fit.",
-    });
-    put(S, `${L}${rB1}`, {
-      label: "slope", cell: `${A}${rB1}`, answer: b1, formula: `=SLOPE(${yr},${xr})`,
-      explain: "SLOPE(Y range, X range): the slope of the line of best fit.",
-    });
+    S.label(`${L}${top + 1}`, "Your guess: y-intercept β₀").given(`${A}${top + 1}`, g0);
+    S.label(`${L}${top + 2}`, "Your guess: slope β₁").given(`${A}${top + 2}`, g1);
     for (let i = 0; i < n; i++) {
       const r = T.first + i;
       put(S, null, {
-        label: `Prediction, observation ${i + 1}`, cell: `${P}${r}`, answer: o.fitted[i], formula: `=$${A}$${rB0}+$${A}$${rB1}*${X}${r}`,
-        explain: "Prediction ŷ = y-intercept + slope × X. Lock the intercept and slope cells with $ so the formula fills down.",
-        traps: [{ value: b1 + b0 * x[i], why: "Swapped the intercept and slope." }],
+        label: `Prediction ŷ, observation ${i + 1}`, cell: `${P}${r}`, answer: gPred[i], formula: `=$${A}$${top + 1}+$${A}$${top + 2}*${X}${r}`,
+        explain: "ŷᵢ = β₀ + β₁xᵢ with the guessed numbers. Lock them with $ so the formula fills down, as in his =$L$20+$L$21*E4.",
+        traps: [{ value: g1 + g0 * x[i], why: "Swapped the y-intercept and the slope." }],
       });
       put(S, null, {
-        label: `Residual, observation ${i + 1}`, cell: `${E}${r}`, answer: o.resid[i], formula: `=${Y}${r}-${P}${r}`,
-        explain: "Residual = observed Y − predicted Y (actual minus prediction).",
-        traps: [{ value: -o.resid[i], why: "Did prediction − observed: the residual is observed − predicted." }],
+        label: `Residual ε, observation ${i + 1}`, cell: `${E}${r}`, answer: gRes[i], formula: `=${Y}${r}-${P}${r}`,
+        explain: "The residual is the true value minus the predicted value: yᵢ − ŷᵢ (his =D4-F4).",
+        traps: [{ value: -gRes[i], why: "Did predicted − true: the residual is true − predicted." }],
       });
     }
     const er = `${E}${T.first}:${E}${T.last}`;
-    put(S, `${L}${rSum}`, {
-      label: "Sum of the residuals", cell: `${A}${rSum}`, answer: o.resid.reduce((s, v) => s + v, 0), formula: `=SUM(${er})`,
-      explain: "For the least-squares line the residuals always add up to 0 (up to tiny rounding): the line goes through the middle of the data.",
+    const rSSE = top + 4, rB0 = top + 6, rB1 = top + 7, rBest = top + 8, rDiff = top + 9, rX0 = top + 11, rP = top + 12;
+    put(S, `${L}${rSSE}`, {
+      label: "Penalty score of your guess: SSE", cell: `${A}${rSSE}`, answer: gSSE, formula: `=SUMPRODUCT(${er},${er})`,
+      explain: "SSE = Σ(yᵢ − ŷᵢ)², the squared sum of the residuals. His way: SUMPRODUCT with the residual column highlighted twice (=SUMSQ of the column gives the same).",
+      traps: [{ value: gRes.reduce((s, e) => s + e, 0), why: "That is the plain sum of the residuals; SSE squares each one first." }, { value: devsq(y), why: "That is SST, the total variation of y." }],
     });
-    put(S, `${L}${rSS}`, {
-      label: "Residual sum of squares", cell: `${A}${rSS}`, answer: o.sse, formula: `=SUMSQ(${er})`,
-      explain: "Residual SS = Σ(y − ŷ)², the sum of the squared residuals: the Toolpak's ANOVA Residual SS.",
-      traps: [{ value: devsq(y), why: "That is the Total SS (DEVSQ of Y)." }],
+    put(S, `${L}${rB0}`, {
+      label: "Least squares line: y-intercept β₀", cell: `${A}${rB0}`, answer: b0, formula: `=INTERCEPT(${yr},${xr})`,
+      explain: "The line of best fit (the trendline) has the smallest SSE of all lines. INTERCEPT(y range, x range) gives its y-intercept.",
     });
-    put(S, `${L}${rSE}`, {
-      label: "Standard error of the estimate", cell: `${A}${rSE}`, answer: o.s, formula: `=SQRT(${A}${rSS}/(COUNT(${xr})-2))`,
-      explain: "S = √(Residual SS ÷ (n − 2)): the typical size of a residual. It is the Toolpak's 'Standard Error' (Regression Statistics) and STEYX(Y range, X range).",
-      traps: [{ value: Math.sqrt(o.sse / n), why: "Divided by n; the residual degrees of freedom are n − 2." }, { value: Math.sqrt(o.sse / (n - 1)), why: "Divided by n − 1; the residual degrees of freedom are n − 2." }],
+    put(S, `${L}${rB1}`, {
+      label: "Least squares line: slope β₁", cell: `${A}${rB1}`, answer: b1, formula: `=SLOPE(${yr},${xr})`,
+      explain: "SLOPE(y range, x range): the least squares line's slope.",
     });
-    put(S, `${L}${rR2}`, {
-      label: "R² = 1 − Residual SS ÷ Total SS", cell: `${A}${rR2}`, answer: o.r2, formula: `=1-${A}${rSS}/DEVSQ(${yr})`, format: "prob",
-      explain: "R² = 1 − Residual SS / Total SS. Self-check with =RSQ(Y range, X range).",
+    S.label(`${L}${rBest}`, "SSE of the least squares line (Toolpak: ANOVA Residual SS)").given(`${A}${rBest}`, o.sse);
+    put(S, `${L}${rDiff}`, {
+      label: "How much bigger is your guess's SSE than the least squares SSE?", cell: `${A}${rDiff}`, answer: gSSE - o.sse, formula: `=${A}${rSSE}-${A}${rBest}`,
+      explain: "Always zero or more: the least squares line minimizes the penalty score SSE, so any other line scores worse.",
     });
-    return {
-      tab: "Residuals", title: "Predictions and residuals",
-      text: [
-        `${ctx.who} ${n} ${UNITS[ctx.xs]}: ${ctx.x} (X) and ${ctx.y} (Y), in B${top}:D${T.last}.`,
-        `Find the line of best fit, then complete the Prediction and Residual columns (${P}${T.first}:${E}${T.last}) using your intercept and slope cells, as in the Fall 2025 Final.`,
-        "Then find the sum of the residuals, the residual sum of squares, the standard error of the estimate and R². Formulas only, no rounding.",
-      ],
-      cells: S.cells, parts: S.parts,
-      manual: [
-        "Run the Toolpak Regression with the 'Residuals' box ticked. Self-check: its RESIDUAL OUTPUT (Predicted and Residuals columns) matches yours, and the ANOVA Residual SS matches your residual sum of squares.",
-        "Insert a scatter chart of the residuals (vertical) against X (horizontal): the predictor-residual chart. Title both axes with units: the residual is in Y's unit (e.g. \"Residual ($000)\"). Self-check: the points sit either side of 0.",
-      ],
-    };
-  },
-};
-
-// ---------- Q: the t test from the raw data ----------
-const slopeTest: BlockMaker = {
-  key: "l20.slopetest",
-  title: "Testing for a linear relationship (t on n − 2 df)",
-  make(rng): Block {
-    const ctx = pick(rng, SIMPLE);
-    const n = int(rng, 12, 25);
-    const alpha = pick(rng, ALPHAS);
-    const want = rng() < 0.5;
-    const { x, y } = simpleData(rng, ctx, n, targetT(rng, want, alpha, n - 2));
-    const o = ols([x], y);
-    const b1 = o.b[1], se1 = o.se[1], t = o.t[1], df = n - 2;
-    const lower = tinv(alpha / 2, df), upper = tinv(1 - alpha / 2, df);
-    const p = pTwo(t, df);
-    const reject = t < lower || t > upper;
-    const S = new Sheet();
-    const top = TOP + 1;
-    const T = S.table("B", top, ["Obs", ctx.x, ctx.y], x.map((v, i) => [i + 1, v, y[i]]));
-    const xr = T.cols[ctx.x].range, yr = T.cols[ctx.y].range;
-    const L = "F", A = "I";
-    S.header(`${L}${top}`, "Question").header(`${A}${top}`, "Your answer");
-    S.label(`${L}${top + 1}`, "alpha").given(`${A}${top + 1}`, alpha);
-    const rB = top + 2, rSE = top + 3, rT = top + 4, rDf = top + 5, rLo = top + 6, rHi = top + 7, rP = top + 8, rD = top + 9;
-    put(S, `${L}${rB}`, { label: "slope b₁", cell: `${A}${rB}`, answer: b1, formula: `=SLOPE(${yr},${xr})`, explain: "SLOPE(Y range, X range)." });
-    put(S, `${L}${rSE}`, {
-      label: "standard error of the slope", cell: `${A}${rSE}`, answer: se1, formula: `=STEYX(${yr},${xr})/SQRT(DEVSQ(${xr}))`,
-      explain: "S_b₁ = S ÷ √Σ(x − x̄)², where S = STEYX is the standard error of the estimate. It is the Standard Error next to the X coefficient in the Toolpak report.",
-      traps: [{ value: o.s, why: "That is the standard error of the estimate S, not of the slope." }, { value: o.s / Math.sqrt(n), why: "Divided by √n: the slope's standard error divides by √DEVSQ(X)." }],
-    });
-    put(S, `${L}${rT}`, {
-      label: "test statistic t", cell: `${A}${rT}`, answer: t, formula: `=${A}${rB}/${A}${rSE}`,
-      explain: "t = (b₁ − 0) ÷ S_b₁: the null hypothesis says the true slope is 0. It is the Toolpak's t Stat for X.",
-    });
-    put(S, `${L}${rDf}`, {
-      label: "degrees of freedom", cell: `${A}${rDf}`, answer: df, tol: 0, formula: `=COUNT(${xr})-2`,
-      explain: "The slope's t statistic follows a t-distribution with n − 2 degrees of freedom (two estimated numbers: intercept and slope).",
-      traps: [{ value: n - 1, why: "n − 1 is for a one-sample test of a mean; regression uses n − 2." }],
-    });
-    put(S, `${L}${rLo}`, {
-      label: "lower critical value", cell: `${A}${rLo}`, answer: lower, formula: `=T.INV(${A}${top + 1}/2,${A}${rDf})`,
-      explain: "Two tails: lower critical value = T.INV(α/2, n − 2).",
-      traps: [{ value: tinv(alpha, df), why: "Used α instead of α/2: the test has two tails." }],
-    });
-    put(S, `${L}${rHi}`, {
-      label: "upper critical value", cell: `${A}${rHi}`, answer: upper, formula: `=T.INV(1-${A}${top + 1}/2,${A}${rDf})`,
-      explain: "Two tails: upper critical value = T.INV(1 − α/2, n − 2), as in the Spring 2026 Final solution.",
-      traps: [{ value: tinv(1 - alpha, df), why: "Used 1 − α instead of 1 − α/2: the test has two tails." }, { value: tinv(1 - alpha / 2, n - 1), why: "Used n − 1 degrees of freedom." }],
-    });
+    const x0 = pickX0(rng, x, ctx.xd);
+    S.label(`${L}${rX0}`, `${ctx.xs} to predict at`).given(`${A}${rX0}`, x0);
     put(S, `${L}${rP}`, {
-      label: "p-value", cell: `${A}${rP}`, answer: p, format: "prob", formula: pFormula(`${A}${rT}`, `${A}${rDf}`, t),
-      explain: t < 0 ? "t is negative, so p = 2 × T.DIST(t, n − 2, TRUE). It matches the Toolpak's P-value for X." : "t is positive, so p = 2 × (1 − T.DIST(t, n − 2, TRUE)), as in the Spring 2026 Final solution. It matches the Toolpak's P-value for X.",
-      traps: [{ value: p / 2, why: "Forgot to double: the test is two-tailed." }, { value: 2 - p, why: "Used the wrong tail for the sign of t." }],
-    });
-    put(S, `${L}${rD}`, {
-      label: "decision (R or DR)", cell: `${A}${rD}`, answer: decide(reject), options: DECISIONS,
-      formula: `=IF(OR(${A}${rT}<${A}${rLo},${A}${rT}>${A}${rHi}),"R","DR")`,
-      explain: reject
-        ? "t lies in a rejection tail (and p < α): reject H₀. The data show a linear relationship between X and Y."
-        : "t lies between the critical values (and p ≥ α): don't reject H₀. The data do not show a linear relationship.",
+      label: `Predicted ${ctx.ys.toLowerCase()} from the least squares line`, cell: `${A}${rP}`, answer: b0 + b1 * x0, formula: `=${A}${rB0}+${A}${rB1}*${A}${rX0}`,
+      explain: "ŷ = β₀ + β₁x with the line of best fit, as in his =L20+L21*50.",
+      traps: [{ value: g0 + g1 * x0, why: "Used the guessed line, not the line of best fit." }],
     });
     return {
-      tab: "Slope t test", title: "Is there a linear relationship?",
+      tab: "Penalty score SSE", title: "The penalty score SSE",
       text: [
-        `${ctx.who} ${n} ${UNITS[ctx.xs]}: ${ctx.x} (X) and ${ctx.y} (Y), in B${top}:D${T.last}.`,
-        `Test the null hypothesis that there is no linear relationship between ${ctx.xs.toLowerCase()} and ${ctx.ys.toLowerCase()} (H₀: β₁ = 0 against H₁: β₁ ≠ 0) at the significance in ${A}${top + 1}, by critical values and by the p-value.`,
-        "Use formulas that point at the data; one-tail functions only (T.DIST, T.INV). Write R or DR.",
+        `${ctx.who} ${n} ${UNITS[ctx.xs]}: ${ctx.x} (x) and ${ctx.y} (y), in B${top}:D${T.last}. Someone guessed a line: the y-intercept and slope in ${A}${top + 1}:${A}${top + 2}.`,
+        `Complete the prediction and residual columns (${P}${T.first}:${E}${T.last}) for the guessed line, then its penalty score SSE.`,
+        "Then find the least squares line and compare its SSE (given) with your guess's. Formulas only, no rounding.",
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        "Run the Toolpak Regression on the data. Self-check: the X row's Standard Error, t Stat and P-value match your standard error, t and p-value.",
-      ],
-    };
-  },
-};
-
-// ---------- Q: the Spring 2026 Final Q41 layout, from a Toolpak report ----------
-const reportTest: BlockMaker = {
-  key: "l20.reporttest",
-  title: "The slope test from a Toolpak report (Spring 2026 Final Q41)",
-  make(rng): Block {
-    const ctx = pick(rng, SIMPLE);
-    const n = int(rng, 15, 30);
-    const alpha = pick(rng, ALPHAS);
-    const want = rng() < 0.5;
-    const { x, y } = simpleData(rng, ctx, n, targetT(rng, want, alpha, n - 2));
-    const o = ols([x], y);
-    const t = o.t[1], df = n - 2;
-    const lower = tinv(alpha / 2, df), upper = tinv(1 - alpha / 2, df);
-    const reject = t < lower || t > upper;
-    const p = pTwo(t, df);
-    const S = new Sheet();
-    const top = TOP + 1;
-    const T = S.table("B", top, ["Obs", ctx.x, ctx.y], x.map((v, i) => [i + 1, v, y[i]]));
-    const xr = T.cols[ctx.x].range, yr = T.cols[ctx.y].range;
-    const R = writeReport(S, "F", top, [ctx.x], o);
-    const q = Math.max(T.last, R.bottom) + 2;
-    const A = "H";
-    S.header(`B${q}`, "Question").header(`${A}${q}`, "Your answer");
-    S.label(`B${q + 1}`, "alpha").given(`${A}${q + 1}`, alpha);
-    const rDf = q + 2, rT = q + 3, rLo = q + 4, rHi = q + 5, rD = q + 6, rP = q + 7, rSE = q + 8;
-    put(S, `B${rDf}`, {
-      label: "degrees of freedom", cell: `${A}${rDf}`, answer: df, tol: 0, formula: `=${R.obs}-2`,
-      explain: "n − 2 (Observations − 2); it is also the Residual df in the ANOVA table.",
-      traps: [{ value: n - 1, why: "n − 1 is the Total df; the slope test uses n − 2." }],
-    });
-    put(S, `B${rT}`, {
-      label: "test statistic", cell: `${A}${rT}`, answer: t, formula: `=${R.coef[1]}/${R.seC[1]}`,
-      explain: "Coefficient of X ÷ its Standard Error, exactly as the Spring 2026 Final solution (=L40/M40). It equals the report's t Stat.",
-      traps: [{ value: o.t[0], why: "Used the Intercept row; the test is about the slope (the X row)." }],
-    });
-    put(S, `B${rLo}`, {
-      label: "lower critical value", cell: `${A}${rLo}`, answer: lower, formula: `=T.INV(${A}${q + 1}/2,${A}${rDf})`,
-      explain: "T.INV(α/2, n − 2).", traps: [{ value: tinv(alpha, df), why: "Used α instead of α/2." }],
-    });
-    put(S, `B${rHi}`, {
-      label: "upper critical value", cell: `${A}${rHi}`, answer: upper, formula: `=T.INV(1-${A}${q + 1}/2,${A}${rDf})`,
-      explain: "T.INV(1 − α/2, n − 2), as in the Spring 2026 Final solution (=T.INV(1-D32/2,D33)).",
-      traps: [{ value: tinv(1 - alpha, df), why: "Used 1 − α instead of 1 − α/2." }],
-    });
-    put(S, `B${rD}`, {
-      label: "decision (R or DR)", cell: `${A}${rD}`, answer: decide(reject), options: DECISIONS,
-      formula: `=IF(OR(${A}${rT}<${A}${rLo},${A}${rT}>${A}${rHi}),"R","DR")`,
-      explain: reject ? "The test statistic is in a rejection tail: R. The data are linearly related." : "The test statistic is between the critical values: DR. No evidence of a linear relationship.",
-    });
-    put(S, `B${rP}`, {
-      label: "p-value (check against the report)", cell: `${A}${rP}`, answer: p, format: "prob", formula: pFormula(`${A}${rT}`, `${A}${rDf}`, t),
-      explain: `${t < 0 ? "Negative t: 2 × T.DIST(t, df, TRUE)." : "Positive t: 2 × (1 − T.DIST(t, df, TRUE))."} It matches the P-value in the X row, and in simple regression also Significance F.`,
-      traps: [{ value: p / 2, why: "Forgot to double: two tails." }],
-    });
-    put(S, `B${rSE}`, {
-      label: "standard error of the slope from the raw data (check)", cell: `${A}${rSE}`, answer: o.se[1], formula: `=STEYX(${yr},${xr})/SQRT(DEVSQ(${xr}))`,
-      explain: "S_b₁ = STEYX ÷ √DEVSQ(X): the same number as the report's Standard Error for X.",
-    });
-    return {
-      tab: "Slope test from report", title: "Slope test from the Regression report",
-      text: [
-        `${ctx.who} ${n} ${UNITS[ctx.xs]}: ${ctx.x} (X) and ${ctx.y} (Y), in B${top}:D${T.last}. The Toolpak's Regression report is in F${top}:L${R.bottom}.`,
-        `We test a null hypothesis which claims there is no linear relationship between ${ctx.xs.toLowerCase()} and ${ctx.ys.toLowerCase()}. For the significance in ${A}${q + 1}, decide whether to reject (R) or not reject (DR) by performing a critical value test.`,
-        "Use the report's cells (coefficient and standard error) and one-tail T functions.",
-      ],
-      cells: S.cells, parts: S.parts,
-      manual: ["Produce the report yourself from the data (Data Analysis > Regression, tick Labels). Self-check: it matches the one in the sheet."],
-    };
-  },
-};
-
-// ---------- Q: does the model fit? LINE checks with residual charts ----------
-type Scenario = "good" | "curved" | "funnel";
-function diagnose(x: number[], y: number[]) {
-  const o = ols([x], y);
-  const mx = meanOf(x);
-  const tq = ols([x, x.map((v) => (v - mx) ** 2)], y).t[2];
-  const idx = x.map((_, i) => i).sort((a, b) => x[a] - x[b]);
-  const third = Math.floor(x.length / 3);
-  const rms = (ids: number[]) => Math.sqrt(ids.reduce((s, i) => s + o.resid[i] ** 2, 0) / ids.length);
-  const ratio = rms(idx.slice(-third)) / rms(idx.slice(0, third));
-  return { o, tq, ratio };
-}
-function lineData(rng: Rng, ctx: SCtx, n: number, sc: Scenario): { x: number[]; y: number[] } {
-  for (let k = 0; k < 400; k++) {
-    let x: number[], y: number[];
-    if (sc === "good") ({ x, y } = simpleData(rng, ctx, n, 6 + 4 * rng()));
-    else {
-      x = ctx.gen(rng, n);
-      if (new Set(x).size < 4) continue;
-      const sigma = ctx.sigma * (0.8 + 0.45 * rng());
-      const b0 = ctx.b0 * (0.85 + 0.3 * rng());
-      const b1 = (ctx.sign * 6 * sigma) / Math.sqrt(devsq(x));
-      const mx = meanOf(x), half = (Math.max(...x) - Math.min(...x)) / 2;
-      if (sc === "curved") {
-        const c = ((rng() < 0.5 ? -1 : 1) * (3.5 + 2 * rng()) * sigma) / (half * half);
-        const e = noise(rng, [x], sigma);
-        y = x.map((v, i) => round(b0 + b1 * v + c * (v - mx) ** 2 + e[i], ctx.yd));
-      } else {
-        const lo = Math.min(...x);
-        const w = x.map((v) => 0.15 + (1.85 * (v - lo)) / (2 * half));
-        y = x.map((v, i) => round(b0 + b1 * v + 1.6 * sigma * w[i] * gauss(rng), ctx.yd));
-      }
-    }
-    if (!plausible(ctx, y)) continue;
-    const d = diagnose(x, y);
-    const aq = Math.abs(d.tq);
-    if (sc === "good" && aq < 1 && d.ratio > 0.75 && d.ratio < 1.33) return { x, y };
-    if (sc === "curved" && aq > 6 && d.ratio > 0.5 && d.ratio < 2) return { x, y };
-    if (sc === "funnel" && aq < 2 && d.ratio > 3) return { x, y };
-  }
-  throw new Error(`lineData: could not make a clear ${sc} data set`);
-}
-const PATTERNS = ["None", "Linearity", "Equal variances"];
-const lineCheck: BlockMaker = {
-  key: "l20.linecheck",
-  title: "Checking the LINE assumptions with residual charts",
-  make(rng): Block {
-    const ctx = pick(rng, SIMPLE);
-    const n = 30;
-    const sc = pick(rng, ["good", "curved", "funnel"] as const);
-    const { x, y } = lineData(rng, ctx, n, sc);
-    const o = ols([x], y);
-    const S = new Sheet();
-    const top = TOP + 1;
-    const T = S.table("B", top, ["Obs", ctx.x, ctx.y], x.map((v, i) => [i + 1, v, y[i]]));
-    const xr = T.cols[ctx.x].range, yr = T.cols[ctx.y].range;
-    const L = "F", A = "J";
-    S.header(`${L}${top}`, "Question").header(`${A}${top}`, "Your answer");
-    const rB0 = top + 1, rB1 = top + 2, rR2 = top + 3, rE1 = top + 4, rPat = top + 6, rOk = top + 7;
-    put(S, `${L}${rB0}`, { label: "y-intercept", cell: `${A}${rB0}`, answer: o.b[0], formula: `=INTERCEPT(${yr},${xr})`, explain: "INTERCEPT(Y range, X range)." });
-    put(S, `${L}${rB1}`, { label: "slope", cell: `${A}${rB1}`, answer: o.b[1], formula: `=SLOPE(${yr},${xr})`, explain: "SLOPE(Y range, X range)." });
-    put(S, `${L}${rR2}`, { label: "R²", cell: `${A}${rR2}`, answer: o.r2, format: "prob", formula: `=RSQ(${yr},${xr})`, explain: "RSQ(Y range, X range). A high R² does not by itself mean the linear model is appropriate: look at the residuals." });
-    put(S, `${L}${rE1}`, {
-      label: "residual of observation 1", cell: `${A}${rE1}`, answer: o.resid[0], formula: `=D${T.first}-(${A}${rB0}+${A}${rB1}*C${T.first})`,
-      explain: "Residual = observed − predicted = y − (b₀ + b₁x).", traps: [{ value: -o.resid[0], why: "Did predicted − observed." }],
-    });
-    const pat = sc === "good" ? "None" : sc === "curved" ? "Linearity" : "Equal variances";
-    put(S, `${L}${rPat}`, {
-      label: `Which assumption does the predictor-residual chart most clearly call into question? (${PATTERNS.join(" / ")})`, cell: `${A}${rPat}`,
-      answer: pat, options: PATTERNS, formula: lit(pat),
-      explain: sc === "good"
-        ? "The residuals scatter randomly around 0 with about the same spread for every X: no curve and no funnel, so the chart supports linearity and equal variances."
-        : sc === "curved"
-          ? "The residuals follow a curve (one sign at both ends, the other in the middle): the relationship is not a straight line, so linearity fails."
-          : "The spread of the residuals grows as X grows (a funnel shape): the residuals do not all have the same variance, so equal variances fails.",
-    });
-    put(S, `${L}${rOk}`, {
-      label: "Is a simple linear regression model appropriate for these data? (Yes / No)", cell: `${A}${rOk}`, answer: sc === "good" ? "Yes" : "No", options: ["Yes", "No"],
-      formula: lit(sc === "good" ? "Yes" : "No"),
-      explain: sc === "good"
-        ? "Yes: the scatter shows a straight-line pattern and the residuals look like random noise with constant spread."
-        : `No: ${sc === "curved" ? "the points bend away from the line, so a straight line misdescribes the relationship" : "the scatter fans out, so predictions are much less reliable for large X than for small X"}, whatever R² says.`,
-    });
-    return {
-      tab: "LINE checks", title: "Does the linear model fit?",
-      text: [
-        `${ctx.who} ${n} ${UNITS[ctx.xs]}: ${ctx.x} (X) and ${ctx.y} (Y), in B${top}:D${T.last}.`,
-        "Fit the line of best fit, then make a Prediction and a Residual column next to the data and draw the predictor-residual chart (X horizontal, residual vertical).",
-        "Use the charts to judge the LINE assumptions and whether a simple linear model is appropriate.",
-      ],
-      cells: S.cells, parts: S.parts,
-      manual: [
-        "Scatter chart of Y against X with a linear trendline, both axes titled with their units. Self-check: for a curved data set the points bend away from the line at the ends or in the middle.",
-        "Predictor-residual chart (scatter of residuals against X). Self-check: random scatter about 0 supports equal variances; a funnel (spread growing with X) does not; a curve means linearity fails.",
-        "Histogram of the residuals with the Toolpak (Data Analysis > Histogram). Self-check: roughly bell-shaped and centred at 0 supports normality.",
-        "Ordered-residuals chart: the residuals plotted in observation order (Obs on the horizontal axis). Self-check: no runs or trend over the order supports independence.",
-        "Write one or two sentences for each chart saying whether it supports the assumption and why, as the Fall 2025 Final asked.",
+        "Change the guessed y-intercept and slope a few times and watch the SSE. Self-check: it never goes below the least squares SSE, and it equals it when you type in the trendline's numbers.",
       ],
     };
   },
@@ -346,92 +156,73 @@ const lineCheck: BlockMaker = {
 
 export const LESSON_20: Lesson = {
   n: 20,
-  title: "Residual analysis and the test for a linear relationship",
+  title: "Introduction to regression",
   unit: 3,
-  week: "Week 14 · Wed 2 Dec · Residual analysis",
-  beta: true,
-  sources: [
-    "Final announcement.docx (Spring 2026: the simple linear regression syllabus)",
-    "Final.docx and S26_Final.xlsx (Spring 2026 Final, Q41)",
-    "S26_Final, solutions.xlsx (Regression sheet C32:D38 and the Toolpak report K23:S40)",
-    "F25_Final.xlsx (Residual Analysis sheet, Q1–Q5)",
-    "Textbook: Berenson, Levine, Szabat, Basic Business Statistics, 14th ed., simple linear regression chapter (residual analysis, inferences about the slope)",
-  ],
-  summary: "A residual is what the line of best fit gets wrong for each observation (observed minus predicted); the residuals let you check the LINE assumptions with three charts and measure how far the data scatter from the line. Using the slope's standard error you can test whether the data are linearly related at all, with a t statistic on n − 2 degrees of freedom.",
+  week: "Week 14 · Mon 30 Nov · Introduction to regression",
+  sources: ["Lesson 20, notes completed.xlsx (sheets Two-samples, Regression, Squared sums)"],
+  summary: "A linear regression fits a straight line y = β₀ + β₁x through paired data so we can predict the response y from the predictor x. The line of best fit is the one with the smallest penalty score SSE, the squared sum of the residuals (true value minus predicted value).",
   defs: [
-    { term: "Residual", text: "The residual of an observation is observed Y minus predicted Y: e = y − ŷ, where ŷ = b₀ + b₁x. Positive: the point is above the line; negative: below it. (The Fall 2025 Final's Table 12 had a Prediction column and then a Residuals column.)", source: "F25 Final › Residual Analysis F5:G5 and Q3; definition: anticipated · textbook, residual analysis" },
-    { term: "Residuals add to zero; Residual SS", text: "For the least-squares line the residuals always sum to 0. The sum of their squares Σ(y − ŷ)² is the residual sum of squares, the Toolpak's ANOVA Residual SS (=SUMSQ of the residual column).", source: "Anticipated · textbook, simple linear regression chapter" },
-    { term: "Standard error of the estimate", text: "S = √(Residual SS ÷ (n − 2)), the typical distance of a point from the line. The Toolpak prints it as 'Standard Error' under Regression Statistics; Excel's STEYX(Y range, X range) gives it directly.", source: "Anticipated · textbook, standard error of the estimate; Toolpak report layout from S26 Final, solutions › Regression K29" },
-    { term: "LINE assumptions", text: "The LINE acronym of assumptions for a linear regression model: Linearity; Independence; Normality; Equal variances. Equivalently, the residuals are independent and all normally distributed with mean zero and the same variance.", source: "Spring 2026 Final announcement (regression bullet 4)" },
-    { term: "Charts that check the assumptions", text: "Independence: ordered-residuals chart (residuals in observation order). Normality: histogram of residuals. Equal variances: predictor-residual chart (residuals against X). Linearity: the scatter plot with trendline (and no curve in the residual chart).", source: "F25 Final › Residual Analysis Q5 (a)–(c); Spring 2026 Final announcement (residual histogram and predictor-residual scatter)" },
-    { term: "Reading the residual charts", text: "Supports the assumption: residuals scattered randomly around 0 with the same spread everywhere (predictor-residual and ordered charts) and a roughly bell-shaped histogram centred at 0. Problems: a curve (linearity fails), a funnel where the spread grows or shrinks with X (equal variances fails), runs or trends over time (independence fails), a skewed histogram (normality fails).", source: "Anticipated · textbook, residual analysis" },
-    { term: "Is a simple linear model appropriate?", text: "Only if the scatter shows a straight-line pattern and the residual charts show no pattern. A high R² is not enough: in the Fall 2025 Final's hours-studied data many scores sit at the 100% ceiling, so the points bend and the residuals curve even though R² ≈ 0.79.", source: "F25 Final › Residual Analysis Q4 (our analysis of its data: no official solution available)" },
-    { term: "Testing for a linear relationship", text: "Null hypothesis: the data are not linearly related, H₀: β₁ = 0 (the true slope is zero); alternative H₁: β₁ ≠ 0. Two-tailed.", source: "Spring 2026 Final announcement (regression bullet 3); Spring 2026 Final Q41" },
-    { term: "Test statistic for the slope", text: "t = b₁ ÷ S_b₁: the X coefficient divided by its standard error, both read from the regression report (his solution: =L40/M40). It follows a t-distribution with n − 2 degrees of freedom.", source: "Spring 2026 Final, solutions › Regression D33:D34; Spring 2026 Final announcement" },
-    { term: "Standard error of the slope", text: "S_b₁ = S ÷ √Σ(x − x̄)², in Excel =STEYX(Y range, X range)/SQRT(DEVSQ(X range)): the Standard Error in the X row of the Toolpak report.", source: "Anticipated · textbook, inferences about the slope (checked against S26 Final, solutions › Regression M40)" },
-    { term: "Critical values, p-value and decision", text: "Critical values ±T.INV(1 − α/2, n − 2) (his solution: =T.INV(1-D32/2,D33)); reject if t is beyond them. p-value: 2*(1-T.DIST(t,n−2,TRUE)) for t > 0 (his solution), 2*T.DIST(t,n−2,TRUE) for t < 0; reject if p < α. The Toolpak's P-value for X (and, in simple regression, Significance F) is this same p-value.", source: "Spring 2026 Final, solutions › Regression D36, D38, O40, P34" },
+    { term: "Predictor and response", text: "Sometimes the independent variable x is referred to as a predictor and the dependent variable y as the response.", source: "Lesson 20, notes › Regression F5:F7" },
+    { term: "Sample points", text: "Sample points are denoted xᵢ and yᵢ: the i-th observation's predictor and response.", source: "Lesson 20, notes › Squared sums J8" },
+    { term: "A linear model: y-intercept β₀ and slope β₁", text: "A linear model is determined by the y-intercept β₀ and the slope β₁: y = β₀ + β₁x.", source: "Lesson 20, notes › Squared sums J9:K11" },
+    { term: "Prediction ŷᵢ", text: "The model's prediction for y based on xᵢ is ŷᵢ (y-hat) = β₀ + β₁xᵢ. In Excel: =$L$20+$L$21*E4 with the y-intercept and slope cells locked, filled down.", source: "Lesson 20, notes › Squared sums J12:J13, F4" },
+    { term: "Residual", text: "The residual is the difference between a true value and the predicted value at a given xᵢ: εᵢ = yᵢ − ŷᵢ (his =D4-F4). Positive: the point is above the line; negative: below it.", source: "Lesson 20, notes › Squared sums J15:J16, G4" },
+    { term: "Penalty score SSE", text: "Big idea: create a penalty score for each line that measures how badly it fits the data. Our penalty score is the squared sum of residuals/errors (SSE): SSE = Σ(yᵢ − ŷᵢ)². His formula: =SUMPRODUCT(G4:G51,G4:G51), the residual column highlighted twice.", source: "Lesson 20, notes › Squared sums J5:J6, J23:J24, O20" },
+    { term: "Line of best fit (least squares)", text: "We are looking for the line of best fit. This is the line which minimizes the penalty score SSE. This is called the least squares line of fit. Excel's linear trendline, SLOPE and INTERCEPT all give it.", source: "Lesson 20, notes › Squared sums J26:J28" },
+    { term: "Predicting with the line", text: "Use the line of best fit to predict: plug x into y = β₀ + β₁x. With 50 shots: =L20+L21*50 = 5.89, about 6 goals.", source: "Lesson 20, notes › Squared sums J31:N34" },
+    { term: "Paired and unpaired samples", text: "Two samples taken from different populations are UNPAIRED, and the data in each row is independent. When the results in each row are dependent (quiz 1 and quiz 2 scores of the same class), the data are PAIRED: form the pairwise differences and treat them as a single sample.", source: "Lesson 20, notes › Two-samples G4:G26 (a recap of Lesson 18)" },
   ],
   examples: [
     {
-      title: "Property prices: is there a linear relationship? (Spring 2026 Final Q41)",
-      setup: "We test a null hypothesis which claims there is no linear relationship between bedrooms and price (20 properties). For α = 0.01, decide R or DR by a critical value test. His Toolpak report has the Bedrooms coefficient in L40 and its standard error in M40.",
-      table: { head: ["", "Coefficients", "Standard Error", "t Stat", "P-value"], rows: [["Intercept", 27008.09, 110713.93, 0.2439, 0.8100], ["Bedrooms", 87909.48, 27255.89, 3.2253, 0.004693]] },
+      title: "World Cup goals and shots",
+      setup: "His Squared sums sheet lists 48 national teams with goals_scored (y) and shots (x). Make a scatter chart, fit the line of best fit, find the residuals and the penalty score, and predict the goals for a team with 50 shots.",
+      table: { head: ["common_name", "goals_scored (y)", "shots (x)"], rows: [["Switzerland", 10, 74], ["Austria", 6, 32], ["Spain", 14, 140], ["Portugal", 8, 62], ["…", "…", "…"], ["Congo DR", 5, 41]] },
       steps: [
-        { say: "alpha (D32)", result: "0.01" },
-        { say: "degrees of freedom = n − 2 (D33; he typed it)", result: "18" },
-        { say: "test statistic = coefficient ÷ standard error", formula: "=L40/M40", result: "3.2253" },
-        { say: "upper critical value (lower is its negative, =T.INV(D32/2,D33) = −2.8784)", formula: "=T.INV(1-D32/2,D33)", result: "2.8784" },
-        { say: "3.2253 > 2.8784, so the statistic is in the upper rejection tail", result: "R" },
-        { say: "His p-value check (t > 0)", formula: "=2*(1-T.DIST(D34,18,TRUE))", result: "0.004693 (< 0.01, and equal to the report's P-value)" },
-        { say: "The slope's standard error from the raw data, to see where M40 comes from", formula: "=STEYX(D4:D23,E4:E23)/SQRT(DEVSQ(E4:E23))", result: "27255.8855" },
+        { say: "Goals depend on shots, so goals_scored is the response y and shots is the predictor x. Scatter chart: shots across, goals up, with a linear trendline showing its equation." },
+        { say: "y-intercept β₀ (he typed it from the trendline into L20)", formula: "=INTERCEPT(D4:D51,E4:E51)", result: "−1.2412" },
+        { say: "slope β₁ (L21)", formula: "=SLOPE(D4:D51,E4:E51)", result: "0.1427" },
+        { say: "prediction ŷ in F4, filled down", formula: "=$L$20+$L$21*E4", result: "9.3186 for Switzerland" },
+        { say: "residual in G4, filled down: true − predicted", formula: "=D4-F4", result: "0.6814 for Switzerland (scored a little more than predicted)" },
+        { say: "penalty score SSE", formula: "=SUMPRODUCT(G4:G51,G4:G51)", result: "327.4886" },
+        { say: "goals predicted for 50 shots", formula: "=L20+L21*50", result: "5.8938 (6 goals rounded)" },
       ],
-      takeaway: "t = coefficient ÷ standard error on n − 2 df; two tails, so the critical values use α/2.",
-      source: "Spring 2026 Final, solutions › Regression C32:D38 and K38:Q40",
+      takeaway: "The line of best fit is the one with the smallest SSE; predictions come from y = β₀ + β₁x.",
+      source: "Lesson 20, notes › Squared sums C3:O34",
     },
     {
-      title: "Hours studied and exam scores: residual analysis (Fall 2025 Final)",
-      setup: "Table 12 shows the percentage score of students in an exam and the hours they studied (the sheet says 64 students; the table has 68 rows, D6:E73). Find the line, complete the Prediction and Residuals columns, and judge whether a simple regression model is appropriate.",
+      title: "House prices and square feet",
+      setup: "His Regression sheet gives 10 houses: House Price in $1000s (y) and Square Feet (x). Make a chart, find the line and predict the price of a 2,000 square foot house.",
+      table: { head: ["House Price in $1000s (y)", "Square Feet (x)"], rows: [[245, 1400], [312, 1600], [279, 1700], [308, 1875], [199, 1100], [219, 1550], [405, 2350], [324, 2450], [319, 1425], [255, 1700]] },
       steps: [
-        { say: "y-intercept (he asked for it in K20)", formula: "=INTERCEPT(E6:E73,D6:D73)", result: "19.2307" },
-        { say: "slope (K22)", formula: "=SLOPE(E6:E73,D6:D73)", result: "4.4627" },
-        { say: "R²", formula: "=RSQ(E6:E73,D6:D73)", result: "0.7922" },
-        { say: "Prediction in F6, filled down", formula: "=$K$20+$K$22*D6" },
-        { say: "Residual in G6, filled down", formula: "=E6-F6" },
-        { say: "How many scores are at the 100% ceiling?", formula: "=COUNTIF(E6:E73,100)", result: "23" },
-        { say: "Average residual by quarter of hours studied (lowest to highest): about −0.2, −14.1, +19.1, −4.8. The residuals curve (negative, then positive, then negative) because scores cannot go past 100." },
-        { say: "Conclusion: despite R² ≈ 0.79 the relationship is not a straight line, so the linearity assumption fails and a simple linear model is not really appropriate." },
+        { say: "Price is the response y, square feet the predictor x. Axis titles with units: \"Square feet\" across, \"House price ($1000s)\" up." },
+        { say: "y-intercept β₀", formula: "=INTERCEPT(C5:C14,D5:D14)", result: "98.2483" },
+        { say: "slope β₁: each extra square foot adds about $110 to the predicted price", formula: "=SLOPE(C5:C14,D5:D14)", result: "0.109768" },
+        { say: "prediction for 2,000 square feet", formula: "=INTERCEPT(C5:C14,D5:D14)+SLOPE(C5:C14,D5:D14)*2000", result: "317.78, about $317,800" },
       ],
-      takeaway: "Judge the fit from the residual charts, not from R² alone.",
-      source: "F25 Final › Residual Analysis (data and questions are his; there is no official solution, the numbers and judgement are ours)",
+      takeaway: "Price is in $1000s, so a prediction of 317.78 means $317,780.",
+      source: "Lesson 20, notes › Regression C4:D14 (his task was the chart; the numbers are ours)",
     },
   ],
   quiz: [
-    { q: "A house is predicted to sell for $310,000 and actually sells for $295,000. What is its residual?", options: ["−$15,000", "$15,000", "$295,000", "$605,000"], answer: 0, why: "Residual = observed − predicted = 295,000 − 310,000." },
-    { q: "For a least-squares line, the residuals always…", options: ["add up to 0", "are all positive", "add up to the Total SS", "equal the predictions"], answer: 0, why: "The best-fit line passes through the middle of the data, so the positive and negative residuals cancel." },
-    { q: "What does LINE stand for?", options: ["Linearity, Independence, Normality, Equal variances", "Least squares, Intercept, Normality, Error", "Linearity, Intercept, No outliers, Equal means", "Line, Independence, Null, Estimate"], answer: 0, why: "His four assumptions: linearity; independence; normality; equal variances." },
-    { q: "Which chart did the Fall 2025 Final use to assess equal variances?", options: ["The predictor-residual chart", "The histogram of residuals", "The ordered-residuals chart", "A pie chart of the residuals"], answer: 0, why: "Equal variances: predictor-residual chart. Normality: histogram. Independence: ordered residuals." },
-    { q: "The predictor-residual chart shows the residuals spreading out more and more as X increases (a funnel). Which assumption is in doubt?", options: ["Equal variances", "Normality", "Independence", "None, this is expected"], answer: 0, why: "A funnel means the residuals do not all have the same variance." },
-    { q: "The residuals form a U-shape against X. What does that suggest?", options: ["The relationship is not linear", "The residuals are not independent of each other in time", "The sample size is too small", "The model is perfect"], answer: 0, why: "A systematic curve means a straight line is the wrong shape for the data: linearity fails." },
-    { q: "In the test that the data are not linearly related, what is the null hypothesis?", options: ["The true slope is 0", "The true intercept is 0", "R² = 1", "The residuals are normal"], answer: 0, why: "No linear relationship means β₁ = 0; the Toolpak's X-row t Stat and P-value test exactly this." },
-    { q: "A simple regression uses 20 observations. How many degrees of freedom does the slope's t statistic have?", options: ["18", "19", "20", "1"], answer: 0, why: "n − 2 = 18, as in the Spring 2026 Final." },
-    { q: "The report shows coefficient 87909.48 and standard error 27255.89 for X, n = 20, α = 0.01 (critical values ±2.878). Decision?", options: ["R, since t = 3.23 is beyond 2.878", "DR, since t = 3.23 is below 87909", "DR, since 0.0047 > 0.01", "R, since the coefficient is positive"], answer: 0, why: "t = 87909.48/27255.89 = 3.2253 > 2.8784, so reject (p = 0.0047 < 0.01 agrees)." },
-    { q: "Which Excel formula gives the standard error of the estimate directly?", options: ["=STEYX(Y range, X range)", "=STDEV.S(Y range)", "=DEVSQ(Y range)", "=CORREL(X range, Y range)"], answer: 0, why: "STEYX = √(Residual SS ÷ (n − 2)), the Toolpak's Standard Error. STDEV.S of Y ignores the line." },
+    { q: "In his notes, what is another name for the independent variable x?", options: ["The predictor", "The response", "The residual", "The penalty"], answer: 0, why: "x is the predictor and y is the response." },
+    { q: "A linear model is determined by…", options: ["the y-intercept β₀ and the slope β₁", "the mean and the standard deviation", "SSE and SST", "the first and last data points"], answer: 0, why: "y = β₀ + β₁x: two numbers fix the line." },
+    { q: "Spain had 140 shots and 14 goals; the model predicts 18.74 goals. What is Spain's residual?", options: ["−4.74", "4.74", "18.74", "126"], answer: 0, why: "Residual = true − predicted = 14 − 18.74." },
+    { q: "What is the penalty score SSE?", options: ["The squared sum of the residuals", "The sum of the residuals", "The sum of the squared y values", "The slope squared"], answer: 0, why: "SSE = Σ(yᵢ − ŷᵢ)², how badly a line fits the data." },
+    { q: "Which formula did he use for the SSE with the residuals in G4:G51?", options: ["=SUMPRODUCT(G4:G51,G4:G51)", "=SUM(G4:G51)", "=SUMPRODUCT(G4:G51)", "=COUNT(G4:G51)^2"], answer: 0, why: "SUMPRODUCT with the residual column highlighted twice multiplies each residual by itself and adds them up. =SUM gives about 0." },
+    { q: "The least squares line of fit is the line that…", options: ["minimizes the penalty score SSE", "goes through the first and last points", "has a slope of 1", "makes every residual zero"], answer: 0, why: "His definition: the line of best fit minimizes SSE." },
+    { q: "With β₀ in L20 and β₁ in L21, which formula predicts the goals for 50 shots?", options: ["=L20+L21*50", "=L21+L20*50", "=L20*L21*50", "=50/L21-L20"], answer: 0, why: "ŷ = β₀ + β₁x." },
+    { q: "Quiz 1 and quiz 2 scores of the same students are in two columns. How should they be treated?", options: ["As paired data: take the differences and treat them as one sample", "As two independent samples", "As a regression of quiz 1 on quiz 2", "As one sample of all the scores together"], answer: 0, why: "His Two-samples sheet: the rows are dependent, so form the pairwise differences." },
   ],
   excel: [
-    { fn: "Prediction and residual columns", use: "Prediction =$K$20+$K$22*D6 (intercept and slope cells locked with $), Residual =E6-F6 (observed − predicted), then fill down." },
-    { fn: "SUMSQ / STEYX", use: "=SUMSQ(residual column) is the Residual SS; =STEYX(Y range, X range) is the standard error of the estimate √(Residual SS/(n − 2))." },
-    { fn: "STEYX/SQRT(DEVSQ(X))", use: "The standard error of the slope, the same as the Toolpak's Standard Error in the X row." },
-    { fn: "T.INV", use: "Critical values for the slope test: =T.INV(α/2, n−2) and =T.INV(1−α/2, n−2)." },
-    { fn: "T.DIST", use: "Two-tailed p-value by the sign of t: =2*(1-T.DIST(t,n−2,TRUE)) if t > 0, =2*T.DIST(t,n−2,TRUE) if t < 0. Never T.DIST.2T." },
-    { fn: "Toolpak Regression with Residuals", use: "Tick 'Residuals' (and optionally 'Residual Plots') to get a RESIDUAL OUTPUT table of predictions and residuals." },
-    { fn: "Toolpak Histogram", use: "Histogram of the residuals to check normality (choose evenly spaced bins)." },
-    { fn: "Scatter charts", use: "Predictor-residual chart: X horizontal, residuals vertical. Ordered-residuals chart: observation number horizontal, residuals vertical. Title each axis with its unit: residuals are in Y's unit." },
+    { fn: "Scatter chart + trendline", use: "Select the two columns, Insert > Scatter, the predictor x across. Add axis titles with units, then right-click a point > Add Trendline > Linear, tick Display Equation on chart." },
+    { fn: "SLOPE / INTERCEPT", use: "=SLOPE(y range, x range) and =INTERCEPT(y range, x range): the line of best fit. The y range always goes first." },
+    { fn: "Prediction column", use: "=$L$20+$L$21*E4: y-intercept + slope × x, with the two parameter cells locked by $, filled down." },
+    { fn: "Residual column", use: "=D4-F4: true value − prediction, filled down." },
+    { fn: "SUMPRODUCT", use: "=SUMPRODUCT(G4:G51,G4:G51): the residual column highlighted twice gives the SSE (=SUMSQ(G4:G51) is the same number)." },
   ],
   watch: [
-    "BETA: this lesson has not been taught yet (Wed 2 Dec). It is built from last spring's final announcement, the Spring 2026 and Fall 2025 finals and the textbook, and will be replaced by Dr Arathoon's own notes once taught. Which of the two regression classes covers the t test is our guess.",
-    "Spring 2026 Final Q41 [4 points]: test the null hypothesis that there is no linear relationship between bedrooms and price at α = 0.01 by a critical value test. His answer cells: alpha, degrees of freedom (18), test statistic (=L40/M40), lower and upper critical values (=T.INV(1-D32/2,D33)), decision (R).",
-    "Fall 2025 Final, Residual Analysis Q3–Q5: complete the Prediction and Residuals columns from your intercept and slope; say whether a simple regression model is appropriate (2 points, written); for the I, N and E assumptions produce the ordered-residuals chart, the histogram of residuals and the predictor-residual chart, and write whether each chart supports the assumption and why ('in good English', 3 points each).",
-    "Common slips: residual as predicted − observed; n − 1 instead of n − 2 degrees of freedom; one-tailed critical values (α instead of α/2); testing the Intercept row instead of the X row; trusting a high R² without looking at the residual charts.",
+    "Last spring's final (Q39–Q40) asked for a scatter chart with a trendline, the y-intercept and slope, and a prediction. The table listed the response (Value) before the predictor (Bedrooms): decide from the context, not the column order.",
+    "Common slips: putting x first in SLOPE/INTERCEPT; x on the vertical axis; axis titles without units; residual as predicted − true; forgetting the $ locks so the prediction column breaks when filled down; typing rounded β values (use the cells: he marks the exact value).",
   ],
-  makers: [residuals, slopeTest, reportTest, lineCheck],
+  makers: [fit, penalty],
 };

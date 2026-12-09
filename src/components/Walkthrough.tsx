@@ -1,7 +1,7 @@
 // "How to use this site": four short steps, opened from the start pop-up, the "?" button in the nav,
 // or anything that dispatches the "aqm:howto" event. (The start pop-up greets first-time visitors now.)
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, FileSpreadsheet, Layers, Rocket, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, FileSpreadsheet, Layers, TrendingUp, X } from "lucide-react";
 import "./walkthrough.css";
 
 const SEEN = "aqm.howto.seen";
@@ -27,10 +27,10 @@ const STEPS = [
     cta: { label: "See the units", href: "#/units" },
   },
   {
-    icon: Rocket,
-    title: "Get ahead (BETA)",
-    body: "Regression and the rest of the term, before it's taught: built from the syllabus and last spring's final, and rebuilt from the professor's notes once the classes happen.",
-    cta: { label: "Get ahead", href: "#/ahead" },
+    icon: TrendingUp,
+    title: "Regression",
+    body: "Lessons 20–23, rebuilt from the professor's class notes: the line of best fit, SST/SSE/SSR and R², the slope test, residual analysis and multiple regression.",
+    cta: { label: "Review regression", href: "#/ahead" },
   },
 ] as const;
 

@@ -1,4 +1,4 @@
-/* Lessons, Units, Final, Get Ahead and the new Home. Same achromatic ledger as the rest of the site. */
+/* Lessons, Units, Final, Regression and the new Home. Same achromatic ledger as the rest of the site. */
 .hub { display: flex; flex-direction: column; gap: 20px; }
 .hub-head { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
 .hub-head h1 { font-size: 30px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-wrap: balance; }

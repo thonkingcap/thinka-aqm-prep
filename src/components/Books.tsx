@@ -1,4 +1,4 @@
-// Practice workbooks for the Lessons / Units / Final / Get Ahead pages: a card per version (download,
+// Practice workbooks for the Lessons / Units / Final / Regression pages: a card per version (download,
 // answer key, best score), and one upload box that marks any of them.
 import { useState } from "react";
 import { Download, KeyRound } from "lucide-react";

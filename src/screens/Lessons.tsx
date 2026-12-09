@@ -48,7 +48,7 @@ export function LessonList() {
   const groups: { u: UnitId; title: string; sub: string }[] = [
     { u: 1, title: "Unit 1", sub: `On ${UNIT_INFO[1].exam}` },
     { u: 2, title: "Unit 2", sub: `On ${UNIT_INFO[2].exam}` },
-    { u: 3, title: "After Exam 2", sub: "Get Ahead (BETA): not taught yet" },
+    { u: 3, title: "Unit 3", sub: "Regression" },
   ];
   return (
     <div className="page hub">
@@ -107,7 +107,7 @@ export default function LessonPage({ n, tab }: { n: number; tab?: string }) {
   return (
     <div className="page hub lesson">
       <header className="hub-head stagger">
-        <p className="hub-eyebrow"><a href="#/lessons" className="linkish">Lessons</a> <span aria-hidden="true">/</span> Lesson {L.n} · {L.unit === 3 ? "Get Ahead" : `Unit ${L.unit}`}</p>
+        <p className="hub-eyebrow"><a href="#/lessons" className="linkish">Lessons</a> <span aria-hidden="true">/</span> Lesson {L.n} · {L.unit === 3 ? "Regression" : `Unit ${L.unit}`}</p>
         <h1>{L.title}{L.beta && <span className="beta-tag big">BETA</span>}</h1>
         <p className="hint">{L.week}</p>
         <p className="lesson-summary">{L.summary}</p>

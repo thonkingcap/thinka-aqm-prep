@@ -1,5 +1,6 @@
-// Unit 3 diagnostic (BETA): regression. Unit 3 is taught after Thanksgiving (Mon 30 Nov introduction to
-// regression, Wed 2 Dec residual analysis, Mon 7 Dec multiple linear regression) and has no midterm, so this paper
+// Unit 3 diagnostic: regression. Unit 3 was taught after Thanksgiving (Lesson 20 Mon 30 Nov introduction to
+// regression, Lesson 21 Wed 2 Dec SST/SSE/SSR and R², Lesson 22 Mon 7 Dec a full regression analysis and the slope
+// test, Lesson 23 Wed 9 Dec multiple regression and logarithms) and has no midterm, so this paper
 // is modelled on the regression parts of his finals, which is where students will meet it:
 //   • "Regression" tab   ← Spring 2026 Final, section 8 (Final.txt; S26_Final, solutions › Regression):
 //                          scatter chart with trendline [3], intercept/slope/prediction [3], critical value test of
@@ -9,13 +10,13 @@
 //                          appropriate?", the residual charts. Fewer points than his 18 (a 45-minute paper).
 //   • "Multiple regression" ← Fall 2025 Final, Regression sheet: a 0/1 dummy column, a Toolpak multiple regression,
 //                          a prediction. The coefficient cells and the dummy t test (Q10, Q12) are our anticipation
-//                          (l21's "dummy" block), not a past question.
+//                          (Lesson 23's dummy block), not a past question.
 // New scenarios and numbers throughout; one fixed seed per section, so the paper is identical every build.
-// Values read from the Toolpak / trendline are pink (fixed by the data, computed here by least squares in l19.ts);
+// Values read from the Toolpak / trendline are pink (fixed by the data, computed here by least squares in regkit.ts);
 // computed answers are blue formulas.
 import { qn, table, label, hint, col, DECISIONS, decide, type DPaper, type DSection, type DPart, type Cell } from "./kit.ts";
 import { mulberry32, gauss, int, round, tolFor } from "../lessons/kit.ts";
-import { ols, tinv, pTwo, meanOf } from "../lessons/l19.ts";
+import { ols, tinv, pTwo, meanOf } from "../lessons/regkit.ts";
 
 /** A part, dropping any trap that sits too close to the answer (checkPaper rejects those). */
 function part(p: DPart): DPart {
@@ -89,11 +90,11 @@ const regression: DSection = (() => {
     cells: c,
     questions: [
       {
-        n: 1, points: 3, lesson: 19, title: "Scatter chart with trendline", parts: [],
+        n: 1, points: 3, lesson: 20, title: "Scatter chart with trendline", parts: [],
         unmarked: `A scatter (XY) chart with Temperature on the horizontal axis and Hot drinks sold on the vertical axis (sales depend on temperature), a linear trendline, a title and axis titles. The trendline equation should read y = ${round(b1, 3)}x + ${round(b0, 3)}: a downward line.`,
       },
       {
-        n: 2, points: 3, lesson: 19, title: "Line of best fit and a prediction", parts: [
+        n: 2, points: 3, lesson: 20, title: "Line of best fit and a prediction", parts: [
           part({
             label: "y intercept", cell: `E${rB0}`, tone: "pink", answer: b0, formula: `=INTERCEPT(${Y},${X})`,
             explain: "Read it from the trendline equation or the Toolpak's Intercept coefficient (the Spring 2026 key typed it, correct to 3 d.p.). =INTERCEPT(Y range, X range) gives it too: Hot drinks sold is Y, Temperature is X.",
@@ -112,7 +113,7 @@ const regression: DSection = (() => {
         ],
       },
       {
-        n: 3, points: 4, lesson: 20, title: "Is there a linear relationship? (critical values)", parts: [
+        n: 3, points: 4, lesson: 22, title: "Is there a linear relationship? (critical values)", parts: [
           part({ label: "alpha", cell: D(0), tone: "pink", answer: ALPHA1, tol: 0, formula: num(ALPHA1), explain: "The significance given in the question." }),
           part({
             label: "degrees of freedom", cell: D(1), tone: "pink", answer: df, tol: 0, formula: num(df),
@@ -223,13 +224,13 @@ const residual: DSection = (() => {
     cells: c,
     questions: [
       {
-        n: 4, points: 2, lesson: 19, title: "Intercept and slope", parts: [
+        n: 4, points: 2, lesson: 20, title: "Intercept and slope", parts: [
           part({ label: "y-intercept", cell: "E2", tone: "pink", answer: b0, formula: `=INTERCEPT(${Yr},${Xr})`, explain: "From a trendline, the Toolpak's Intercept coefficient, or =INTERCEPT(Y range, X range) with Orders packed as Y." }),
           part({ label: "slope", cell: "E3", tone: "pink", answer: b1, formula: `=SLOPE(${Yr},${Xr})`, explain: "From a trendline, the Toolpak's coefficient for hours, or =SLOPE(Y range, X range)." }),
         ],
       },
       {
-        n: 5, points: 1, lesson: 19, title: "R-squared", parts: [
+        n: 5, points: 1, lesson: 21, title: "R-squared", parts: [
           part({
             label: "R-squared", cell: "E5", tone: "pink", answer: o.r2, format: "prob", formula: `=RSQ(${Yr},${Xr})`,
             explain: "The Toolpak's R Square (or =RSQ(Y range, X range)): the share of the variation in orders packed explained by the line. High, yet the next questions show a straight line is the wrong shape.",
@@ -239,7 +240,7 @@ const residual: DSection = (() => {
       },
       { n: 6, points: 3, lesson: 20, title: "Predictions and residuals", parts: [...preds, ...res] },
       {
-        n: 7, points: 2, lesson: 20, title: "Is a simple model appropriate?", parts: [
+        n: 7, points: 2, lesson: 22, title: "Is a simple model appropriate?", parts: [
           part({
             label: "Appropriate? (Yes/No)", cell: `E${rOk}`, tone: "pink", answer: "No", options: ["Yes", "No"], formula: `"No"`,
             explain: `No. Despite R² = ${round(o.r2, 3)}, orders packed rise quickly with the first hours of training and then level off: the points bend away from the trendline. The residuals are negative for few and for many hours and positive in the middle, a curve, not random noise. On the real exam (Fall 2025 Final, Residual Analysis Q4) this answer is a written justification worth 2 points, not a Yes/No: practise writing two or three sentences that name the pattern and the assumption it breaks.`,
@@ -251,7 +252,7 @@ const residual: DSection = (() => {
         ],
       },
       {
-        n: 8, points: 2, lesson: 20, title: "Residual charts", parts: [],
+        n: 8, points: 2, lesson: 22, title: "Residual charts", parts: [],
         unmarked: "Predictor-residual chart: a scatter chart with hours of training on the horizontal axis and the residuals (G column) on the vertical axis; it should show an upside-down U (negative, then positive, then negative), not a random band around 0. Histogram: Data Analysis > Histogram on the Residuals column with evenly spaced bins; roughly centred at 0 and not far from bell-shaped for 25 points (normality is not the clear problem here: the curve is). On the real exam (Fall 2025 Final, Residual Analysis Q4–Q5) the \"is a simple model appropriate?\" answer is a written justification, and there are three residual charts, each with a written comment on whether it supports its assumption: the ordered-residuals chart (independence), the histogram of residuals (normality) and the predictor-residual scatter (equal variances), 3 points each. Practise all three charts and the written comments too, in good English.",
       },
     ],
@@ -319,25 +320,25 @@ const multiple: DSection = (() => {
     ],
     cells: c,
     questions: [
-      { n: 9, points: 1, lesson: 21, title: "Dummy variable", parts: dummies },
+      { n: 9, points: 1, lesson: 23, title: "Dummy variable", parts: dummies },
       {
-        n: 10, points: 3, lesson: 21, title: "Toolpak multiple regression", parts: [
+        n: 10, points: 3, lesson: 23, title: "Toolpak multiple regression", parts: [
           part({ label: "Intercept", cell: E(r10), tone: "pink", answer: b0, formula: num(b0), explain: "The Intercept row of the Coefficients column. Input Y Range = Sales (E4:E34), Input X Range = Experience and Dummy together (F4:G34, side by side), Labels ticked." }),
           part({ label: "Experience coefficient", cell: E(r10 + 1), tone: "pink", answer: b1, formula: num(b1), explain: "Extra predicted monthly sales (thousands of USD) for each extra year of experience, holding the work arrangement fixed." }),
           part({ label: "Dummy coefficient", cell: E(r10 + 2), tone: "pink", answer: b2, formula: num(b2), explain: "The difference in predicted sales between a remote and an office rep with the same experience." }),
         ],
       },
       {
-        n: 11, points: 2, lesson: 21, title: "Prediction with a dummy", parts: [
+        n: 11, points: 2, lesson: 23, title: "Prediction with a dummy", parts: [
           part({
             label: "Predicted sales", cell: E(r11), tone: "blue", answer: pred, formula: `=${E(r10)}+${E(r10 + 1)}*${EXP0}+${E(r10 + 2)}*1`,
-            explain: `Remote means dummy = 1: ŷ = b₀ + b₁ × ${EXP0} + b₂ × 1 (the Fall 2025 Final asked this for a white wine with 7% alcohol).`,
+            explain: `Remote means dummy = 1: ŷ = β₀ + β₁ × ${EXP0} + β₂ × 1 (the Fall 2025 Final asked this for a white wine with 7% alcohol).`,
             traps: [{ value: b0 + b1 * EXP0, why: "Left out the dummy term: for a remote rep the dummy is 1." }, { value: b1 * EXP0 + b2, why: "Forgot the intercept." }],
           }),
         ],
       },
       {
-        n: 12, points: 3, lesson: 21, title: "Is the dummy significant?", parts: [
+        n: 12, points: 3, lesson: 23, title: "Is the dummy significant?", parts: [
           part({ label: "alpha", cell: E(r12), tone: "pink", answer: ALPHA3, tol: 0, formula: num(ALPHA3), explain: "The significance given in the question." }),
           part({
             label: "degrees of freedom", cell: E(r12 + 1), tone: "pink", answer: df, tol: 0, formula: num(df),
@@ -373,11 +374,10 @@ const multiple: DSection = (() => {
 
 export const DIAG_U3: DPaper = {
   id: "dx:u3",
-  title: "Unit 3 diagnostic (BETA)",
-  header: "AQM1000, Fall 2026, Unit 3 diagnostic (AQM Prep, BETA)",
+  title: "Unit 3 diagnostic",
+  header: "AQM1000, Fall 2026, Unit 3 diagnostic (AQM Prep)",
   file: "AQM-Unit-3-diagnostic",
   minutes: 45,
-  beta: true,
   instructions: [
     "This exam is 45 minutes long.",
     "You are permitted to bring a double-sided handwritten note-sheet on standard letter size paper.",
@@ -389,7 +389,7 @@ export const DIAG_U3: DPaper = {
     "Do not round numerical answers, leave them as exact as possible.",
     "Blue answer cells need to contain an Excel formula to receive credit. Pink cells just require the answer.",
     "For hypothesis testing simply write R for reject and DR for don't reject.",
-    "BETA: regression (Unit 3) is taught after Thanksgiving and has no midterm. This paper is modelled on the regression sections of the Spring 2026 and Fall 2025 finals.",
+    "Regression (Unit 3) has no midterm. This paper is modelled on the regression sections of the Spring 2026 and Fall 2025 finals.",
   ],
   sections: [regression, residual, multiple],
 };

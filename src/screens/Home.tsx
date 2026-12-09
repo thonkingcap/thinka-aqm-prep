@@ -1,5 +1,5 @@
 // Home: the four ways in (the same as the start pop-up), how long until the final, and where you left off.
-import { ArrowRight, BookOpen, CalendarClock, Layers, MessageSquare, Rocket } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarClock, Layers, MessageSquare, TrendingUp } from "lucide-react";
 import { lastLesson } from "../lib/lessons/progress.ts";
 import { finalDate, daysTo } from "../lib/lessons/dates.ts";
 import PhilCorner from "../components/PhilCorner.tsx";
@@ -12,7 +12,7 @@ const WAYS = [
   { href: "#/lessons", icon: BookOpen, title: "Lesson by lesson", body: "His definitions, a worked example, a quick check and marked Excel practice for every class." },
   { href: "#/units", icon: Layers, title: "Unit by unit", body: "A diagnostic for each unit, laid out like the real exam, then the lessons it says to review." },
   { href: "#/final", icon: CalendarClock, title: "Final review", body: "A two-hour practice test laid out like last spring's final, and every definition in one place." },
-  { href: "#/ahead", icon: Rocket, title: "Get ahead", beta: true, body: "Regression and the rest of the term, before it's taught." },
+  { href: "#/ahead", icon: TrendingUp, title: "Regression", body: "Lessons 20–23: the line of best fit, SST/SSE/SSR and R², the slope test, residual analysis and multiple regression." },
 ];
 
 export default function Home() {
@@ -38,10 +38,10 @@ export default function Home() {
       )}
 
       <div className="ways stagger">
-        {WAYS.map(({ href, icon: Icon, title, body, beta }) => (
+        {WAYS.map(({ href, icon: Icon, title, body }) => (
           <a key={href} className="way lift" href={href}>
             <span className="way-icon" aria-hidden="true"><Icon size={20} strokeWidth={1.6} /></span>
-            <b>{title}{beta && <span className="beta-tag">BETA</span>}</b>
+            <b>{title}</b>
             <span className="way-body">{body}</span>
             <span className="way-go" aria-hidden="true">Open <ArrowRight size={14} /></span>
           </a>

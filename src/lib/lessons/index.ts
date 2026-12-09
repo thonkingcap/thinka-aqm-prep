@@ -19,11 +19,12 @@ import { LESSON_15 } from "./l15.ts";
 import { LESSON_16 } from "./l16.ts";
 import { LESSON_17 } from "./l17.ts";
 import { LESSON_18 } from "./l18.ts";
-import { LESSON_19 } from "./l19.ts";
 import { LESSON_20 } from "./l20.ts";
 import { LESSON_21 } from "./l21.ts";
+import { LESSON_22 } from "./l22.ts";
+import { LESSON_23 } from "./l23.ts";
 
-const ALL: Lesson[] = [LESSON_01, LESSON_02, LESSON_03, LESSON_04, LESSON_06, LESSON_07, LESSON_08, LESSON_09, LESSON_10, LESSON_11, LESSON_12, LESSON_13, LESSON_14, LESSON_15, LESSON_16, LESSON_17, LESSON_18, LESSON_19, LESSON_20, LESSON_21].sort((a, b) => a.n - b.n);
+const ALL: Lesson[] = [LESSON_01, LESSON_02, LESSON_03, LESSON_04, LESSON_06, LESSON_07, LESSON_08, LESSON_09, LESSON_10, LESSON_11, LESSON_12, LESSON_13, LESSON_14, LESSON_15, LESSON_16, LESSON_17, LESSON_18, LESSON_20, LESSON_21, LESSON_22, LESSON_23].sort((a, b) => a.n - b.n);
 
 /** Lessons with his red-highlighted definitions tagged (see red.ts). */
 export const LESSONS: Lesson[] = ALL.map((L) => shown({ ...L, defs: L.defs.map((d) => ({ ...d, red: RED_DEFS.has(`${L.n}|${d.term}`) })) }));

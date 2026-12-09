@@ -1,7 +1,7 @@
-// What one lesson page holds. Each lesson lives in its own file (l02.ts … l21.ts) and is registered in index.ts.
+// What one lesson page holds. Each lesson lives in its own file (l02.ts … l23.ts) and is registered in index.ts.
 import type { BlockMaker } from "./kit.ts";
 
-/** 1 = Exam 1 material, 2 = Exam 2 material, 3 = after Exam 2 (on the final only; Get Ahead while untaught). */
+/** 1 = Exam 1 material, 2 = Exam 2 material, 3 = after Exam 2: regression (on the final only). */
 export type UnitId = 1 | 2 | 3;
 
 /** A definition or key fact from the professor's notes, in his words where possible. */
@@ -31,13 +31,13 @@ export type Example = {
 export type QuizQ = { q: string; options: string[]; answer: number; why: string };
 
 export type Lesson = {
-  /** The professor's lesson number (the notes file's number); Get Ahead lessons continue at 19. */
+  /** The professor's lesson number (the notes file's number). There is no Lesson 5 or 19 (no notes file). */
   n: number;
   title: string;
   unit: UnitId;
   /** The syllabus line(s) it matches, e.g. "Week 4 · Wed 23 Sep · Linear models in business". */
   week: string;
-  /** Not taught yet: built from the syllabus and past exams (Get Ahead). */
+  /** Not taught yet: built from the syllabus and past exams. */
   beta?: boolean;
   /** Canvas files it is built from. */
   sources: string[];

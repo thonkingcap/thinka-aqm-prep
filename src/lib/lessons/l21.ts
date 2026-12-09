@@ -1,341 +1,235 @@
-// Lesson 21 (Get Ahead, BETA): multiple linear regression.
-// Not taught yet in Fall 2026, and there are no notes for it. The one past-exam appearance is the Fall 2025 Final's
-// Regression sheet (a 0/1 dummy variable for wine type, a Toolpak multiple regression, a prediction). Everything else
-// is anticipated from the textbook in the style he examines simple regression; `source` says which is which.
-//
-// The engine has no LINEST, so each tab computes the regression in TypeScript (normal equations, see l19.ts) and puts
-// a Toolpak-style SUMMARY OUTPUT in the sheet as given values; students run the Toolpak themselves to confirm it.
-import { Sheet, int, pick, round, TOP, decide, DECISIONS, type BlockMaker, type Block, type Rng } from "./kit.ts";
+// Lesson 21: Squared sums, the standard error and R², and when a linear model is appropriate (Week 14, Wed 2 Dec).
+// Built from "Lesson 21, notes completed" (sheets Squared sums, Quartet, LINE, MOORE): SST, SSE and SSR with his
+// equations, SST = SSE + SSR, the standard error √(SSE/(n − 2)), R² = SSR/SST, Anscombe's quartet, and the Toolpak's
+// residual output for the LINE assumptions (judged in Lesson 22).
+import { Sheet, int, pick, round, shuffle, gauss, TOP, type BlockMaker, type Block, type Rng } from "./kit.ts";
 import type { Lesson } from "./types.ts";
-import { ols, writeReport, put, lit, fmt, noise, meanOf, pTwo, type Ols } from "./l19.ts";
+import { ols, writeReport, put, simpleData, pickX0, meanOf, correl, noise, SIMPLE, UNITS } from "./regkit.ts";
 
-const ALPHAS = [0.01, 0.05, 0.1];
-const pFormula = (tCell: string, dfCell: string, t: number) =>
-  t < 0 ? `=2*T.DIST(${tCell},${dfCell},TRUE)` : `=2*(1-T.DIST(${tCell},${dfCell},TRUE))`;
-
-type XV = { name: string; short: string; gen: (rng: Rng, n: number) => number[]; sign: 1 | -1 };
-type MCtx = { who: string; unit: string; y: string; ys: string; ymean: number; sigma: number; yd: number; xs: XV[] };
-const U = (lo: number, hi: number, d: number) => (rng: Rng, n: number) => Array.from({ length: n }, () => round(lo + (hi - lo) * rng(), d));
-const I = (lo: number, hi: number) => (rng: Rng, n: number) => Array.from({ length: n }, () => int(rng, lo, hi));
-
-const MULTI: MCtx[] = [
-  {
-    who: "An estate agent records the sale price of", unit: "houses", y: "Price ($000)", ys: "Price", ymean: 420, sigma: 30, yd: 1, xs: [
-      { name: "Size (00 sq ft)", short: "Size", gen: U(10, 40, 1), sign: 1 },
-      { name: "Age (years)", short: "Age", gen: I(0, 60), sign: -1 },
-      { name: "Distance (miles)", short: "Distance", gen: U(1, 25, 1), sign: -1 },
-    ],
-  },
-  {
-    who: "A retailer records the weekly sales of", unit: "stores", y: "Sales ($000)", ys: "Sales", ymean: 120, sigma: 8, yd: 1, xs: [
-      { name: "TV ads ($000)", short: "TV", gen: U(0, 20, 1), sign: 1 },
-      { name: "Online ads ($000)", short: "Online", gen: U(0, 15, 1), sign: 1 },
-      { name: "Price ($)", short: "Price", gen: U(8, 14, 2), sign: -1 },
-    ],
-  },
-  {
-    who: "An HR team records the salary of", unit: "employees", y: "Salary ($000)", ys: "Salary", ymean: 75, sigma: 6, yd: 1, xs: [
-      { name: "Experience (years)", short: "Experience", gen: I(0, 25), sign: 1 },
-      { name: "Education (years)", short: "Education", gen: I(12, 20), sign: 1 },
-      { name: "Hours per week", short: "Hours", gen: I(30, 60), sign: 1 },
-    ],
-  },
-  {
-    who: "A tutor records the exam score of", unit: "students", y: "Score", ys: "Score", ymean: 68, sigma: 5, yd: 0, xs: [
-      { name: "Hours studied", short: "Studied", gen: U(0, 20, 1), sign: 1 },
-      { name: "Hours slept", short: "Slept", gen: U(4, 9, 1), sign: 1 },
-      { name: "Hours worked", short: "Worked", gen: U(0, 20, 1), sign: -1 },
-    ],
-  },
-  {
-    who: "A courier records the delivery time of", unit: "deliveries", y: "Time (min)", ys: "Time", ymean: 45, sigma: 3, yd: 1, xs: [
-      { name: "Distance (miles)", short: "Distance", gen: U(1, 15, 1), sign: 1 },
-      { name: "Items", short: "Items", gen: I(1, 12), sign: 1 },
-      { name: "Traffic index", short: "Traffic", gen: U(1, 10, 1), sign: 1 },
-    ],
-  },
-];
-
-/**
- * Data whose fitted coefficients have (before y is rounded) exactly the t statistics asked for: |t| between 4 and 8
- * for a significant variable, between 0.05 and 1.45 (p > 0.15 for the sizes used) for one that is not.
- */
-function multiData(rng: Rng, xs: number[][], ymean: number, sigma0: number, yd: number, signif: boolean[], signs: (1 | -1)[]): number[] {
-  const n = xs[0].length;
-  const sigma = sigma0 * (0.8 + 0.45 * rng());
-  const e = noise(rng, xs, sigma);
-  const inv = ols(xs, e).inv;
-  const beta = xs.map((_, j) => {
-    const t = signif[j] ? 4 + 4 * rng() : 0.05 + 1.4 * rng();
-    const s = signif[j] ? signs[j] : rng() < 0.5 ? -1 : 1;
-    return s * t * sigma * Math.sqrt(inv[j + 1][j + 1]);
-  });
-  const b0 = ymean - beta.reduce((s, b, j) => s + b * meanOf(xs[j]), 0);
-  return Array.from({ length: n }, (_, i) => round(b0 + beta.reduce((s, b, j) => s + b * xs[j][i], 0) + e[i], yd));
-}
-/** Which of k variables are significant: always at least one of each kind. */
-function roles(rng: Rng, k: number): boolean[] {
-  const nIns = k > 2 && rng() < 0.3 ? 2 : 1;
-  const out = Array(k).fill(true) as boolean[];
-  const ids = Array.from({ length: k }, (_, i) => ({ i, r: rng() })).sort((a, b) => a.r - b.r);
-  for (let j = 0; j < nIns; j++) out[ids[j].i] = false;
-  return out;
-}
-function multiSet(rng: Rng, ctx: MCtx, n: number) {
-  const X = ctx.xs.map((v) => v.gen(rng, n));
-  const sig = roles(rng, X.length);
-  const y = multiData(rng, X, ctx.ymean, ctx.sigma, ctx.yd, sig, ctx.xs.map((v) => v.sign));
-  return { X, y, o: ols(X, y) };
-}
-/** The most decimal places among a column's values (so a new case looks like the data). */
-const decs = (c: number[]) => Math.max(...c.map((v) => String(v).split(".")[1]?.length ?? 0));
-/** Data columns Obs | Y | X1 | X2 | X3 from (B, top), X columns side by side as the Toolpak needs. */
-function dataTable(S: Sheet, top: number, ctx: MCtx, X: number[][], y: number[]) {
-  const T = S.table("B", top, ["Obs", ctx.y, ...ctx.xs.map((v) => v.name)], y.map((v, i) => [i + 1, v, ...X.map((c) => c[i])]));
-  return { T, yr: T.cols[ctx.y].range, xr: `${T.cols[ctx.xs[0].name].c}${T.first}:${T.cols[ctx.xs[ctx.xs.length - 1].name].c}${T.last}` };
+/** Data with R² inside [lo, hi). */
+function dataWithR2(rng: Rng, ctx: (typeof SIMPLE)[number], n: number, lo: number, hi: number) {
+  let x: number[] = [], y: number[] = [], r2 = 0;
+  for (let k = 0; k < 60; k++) {
+    const target = lo + 0.03 + (hi - lo - 0.06) * rng();
+    ({ x, y } = simpleData(rng, ctx, n, Math.sqrt((target * (n - 2)) / (1 - target))));
+    r2 = correl(x, y) ** 2;
+    if (r2 > lo + 0.02 && r2 < hi - 0.02) break;
+  }
+  return { x, y, r2 };
 }
 
-// ---------- Q: predictions, interpretation, R², adjusted R², F ----------
-const predict: BlockMaker = {
-  key: "l21.predict",
-  title: "Multiple regression report: predictions, adjusted R² and the F test",
+// ---------- Q: his Squared sums task: four columns, SST = SSE + SSR, standard error, R² ----------
+const sums: BlockMaker = {
+  key: "l21.sums",
+  title: "SST, SSE and SSR from the four columns",
   make(rng): Block {
-    const ctx = pick(rng, MULTI);
-    const n = int(rng, 20, 30);
-    const { X, y, o } = multiSet(rng, ctx, n);
-    const k = X.length;
+    const ctx = pick(rng, SIMPLE);
+    const n = 8;
+    const band = rng() < 0.5;
+    const { x, y } = dataWithR2(rng, ctx, n, band ? 0.6 : 0.15, band ? 0.95 : 0.5);
+    const o = ols([x], y);
+    const [b0, b1] = o.b;
+    const ybar = meanOf(y);
     const S = new Sheet();
     const top = TOP + 1;
-    const { T, yr, xr } = dataTable(S, top, ctx, X, y);
-    const R = writeReport(S, "H", top, ctx.xs.map((v) => v.name), o);
-    const q = Math.max(T.last, R.bottom) + 2;
-    const A = "J";
-    const alpha = pick(rng, ALPHAS);
-    const v = X.map((c) => round(Math.min(...c) + (Math.max(...c) - Math.min(...c)) * (0.25 + 0.5 * rng()), decs(c)));
-    const jx = int(rng, 0, k - 1);
-    const delta = pick(rng, [2, 3, 5, 10]);
-    S.header(`B${q}`, "Question").header(`${A}${q}`, "Your answer");
-    ctx.xs.forEach((xv, j) => S.label(`B${q + 1 + j}`, `New case: ${xv.name}`).given(`${A}${q + 1 + j}`, v[j]));
-    const rD = q + 1 + k, rAl = rD + 1;
-    S.label(`B${rD}`, `Increase in ${ctx.xs[jx].name} (others unchanged)`).given(`${A}${rD}`, delta);
-    S.label(`B${rAl}`, "alpha").given(`${A}${rAl}`, alpha);
-    const rP = rAl + 1, rC = rAl + 2, rQ = rAl + 3, rAdj = rAl + 4, rF = rAl + 5, rDec = rAl + 6;
-    const pred = o.b[0] + o.b.slice(1).reduce((s, b, j) => s + b * v[j], 0);
-    put(S, `B${rP}`, {
-      label: `Predicted ${ctx.ys.toLowerCase()} for the new case`, cell: `${A}${rP}`, answer: pred,
-      formula: `=${R.coef[0]}+${ctx.xs.map((_, j) => `${R.coef[j + 1]}*${A}${q + 1 + j}`).join("+")}`,
-      explain: "ŷ = b₀ + b₁x₁ + b₂x₂ + b₃x₃: plug every X of the new case into the fitted equation, as the Fall 2025 Final asked for the wine.",
-      traps: [{ value: pred - o.b[0], why: "Forgot the intercept." }, ...ctx.xs.map((_, j) => ({ value: pred - o.b[j + 1] * v[j], why: `Left out the ${ctx.xs[j].short} term.` }))],
-    });
-    put(S, `B${rC}`, {
-      label: `Change in predicted ${ctx.ys.toLowerCase()} for that increase in ${ctx.xs[jx].short}`, cell: `${A}${rC}`, answer: delta * o.b[jx + 1],
-      formula: `=${A}${rD}*${R.coef[jx + 1]}`,
-      explain: `The coefficient of ${ctx.xs[jx].short} is the change in predicted Y for one more unit of it, holding the other X variables fixed; for ${delta} units multiply by ${delta}.`,
-      traps: [{ value: delta * o.t[jx + 1], why: "Used the t Stat, not the coefficient." }],
-    });
-    put(S, `B${rQ}`, {
-      label: "R² from the ANOVA table", cell: `${A}${rQ}`, answer: o.r2, format: "prob", formula: `=${R.ssR}/${R.ssT}`,
-      explain: "R² = Regression SS ÷ Total SS: the share of the variation in Y explained by all the X variables together.",
-      traps: [{ value: o.multR, why: "Multiple R is √R², not R²." }],
-    });
-    put(S, `B${rAdj}`, {
-      label: "Adjusted R² from R² (check against the report)", cell: `${A}${rAdj}`, answer: o.adj, format: "prob",
-      formula: `=1-(1-${R.r2})*(${R.obs}-1)/(${R.obs}-${k}-1)`,
-      explain: `Adjusted R² = 1 − (1 − R²)(n − 1)/(n − k − 1) with k = ${k} X variables. It penalises extra variables, so it is a little below R².`,
-      traps: [{ value: 1 - ((1 - o.r2) * (n - 1)) / (n - 2), why: "Used n − 2 (simple regression); with k X variables it is n − k − 1." }],
-    });
-    put(S, `B${rF}`, {
-      label: "F statistic = Regression MS ÷ Residual MS", cell: `${A}${rF}`, answer: o.F, formula: `=${R.msR}/${R.msE}`,
-      explain: "MS = SS ÷ df; F = MS Regression ÷ MS Residual, with k and n − k − 1 degrees of freedom.",
-      traps: [{ value: o.ssr / o.sse, why: "Divided the SS, not the MS (each SS must be divided by its df)." }],
-    });
-    const rej = o.sigF < alpha;
-    put(S, `B${rDec}`, {
-      label: "Overall F test: H₀ all slopes are 0 (R or DR)", cell: `${A}${rDec}`, answer: decide(rej), options: DECISIONS,
-      formula: `=IF(${R.sigF}<${A}${rAl},"R","DR")`,
-      explain: rej
-        ? "Significance F is the p-value of the overall test; it is below α, so reject: at least one X variable helps predict Y."
-        : "Significance F is not below α: don't reject; the X variables together do not significantly predict Y.",
-    });
-    return {
-      tab: "Multiple regression", title: "Reading a multiple regression report",
-      text: [
-        `${ctx.who} ${n} ${ctx.unit} with ${k} possible explanatory variables, in B${top}:${T.cols[ctx.xs[k - 1].name].c}${T.last}.`,
-        `The Toolpak's Regression report (Input Y Range = ${yr}, Input X Range = ${xr}) is in H${top}:N${R.bottom}.`,
-        "Answer with formulas that point at the report's cells. Do not round.",
-      ],
-      cells: S.cells, parts: S.parts,
-      manual: [
-        `Run Data Analysis > Regression yourself: Input Y Range = the ${ctx.y} column, Input X Range = all ${k} X columns at once (they must sit side by side), tick Labels. Self-check: your output matches the report in the sheet.`,
-      ],
-    };
-  },
-};
-
-// ---------- Q: which variables matter? t Stat, P-value, dropping one ----------
-const signif: BlockMaker = {
-  key: "l21.signif",
-  title: "Significance of each variable and dropping the weakest",
-  make(rng): Block {
-    const ctx = pick(rng, MULTI);
-    const n = int(rng, 20, 30);
-    const { X, y, o } = multiSet(rng, ctx, n);
-    const k = X.length, df = n - k - 1;
-    const alpha = pick(rng, ALPHAS);
-    const S = new Sheet();
-    const top = TOP + 1;
-    const { T, yr } = dataTable(S, top, ctx, X, y);
-    const R = writeReport(S, "H", top, ctx.xs.map((v) => v.name), o);
-    // The variable to drop first: the largest P-value, when it is above alpha.
-    let jd = 0;
-    for (let j = 1; j < k; j++) if (o.p[j + 1] > o.p[jd + 1]) jd = j;
-    const red: Ols = ols(X.filter((_, j) => j !== jd), y);
-    const rr = R.bottom + 2;
-    S.header(`H${rr}`, "Regression Statistics after dropping the variable with the largest P-value");
-    S.label(`H${rr + 1}`, "R Square").given(`I${rr + 1}`, red.r2);
-    S.label(`H${rr + 2}`, "Adjusted R Square").given(`I${rr + 2}`, red.adj);
-    const q = Math.max(T.last, rr + 2) + 2;
-    const A = "J";
-    S.header(`B${q}`, "Question").header(`${A}${q}`, "Your answer");
-    S.label(`B${q + 1}`, "alpha").given(`${A}${q + 1}`, alpha);
-    const rDf = q + 2;
-    put(S, `B${rDf}`, {
-      label: "degrees of freedom for the coefficient t tests", cell: `${A}${rDf}`, answer: df, tol: 0, formula: `=COUNT(${yr})-${k}-1`,
-      explain: `n − k − 1 = ${n} − ${k} − 1: the Residual df in the ANOVA table.`,
-      traps: [{ value: n - 2, why: "n − 2 is for simple regression (one X)." }, { value: n - 1, why: "n − 1 is the Total df." }],
-    });
-    let r = rDf + 1;
-    ctx.xs.forEach((xv, j) => {
-      const t = o.t[j + 1], p = o.p[j + 1];
-      const rt = r++, rp = r++, rd = r++;
-      put(S, `B${rt}`, {
-        label: `t Stat for ${xv.name}`, cell: `${A}${rt}`, answer: t, formula: `=${R.coef[j + 1]}/${R.seC[j + 1]}`,
-        explain: "t = coefficient ÷ its standard error (H₀: this variable's true coefficient is 0, holding the others fixed).",
-      });
-      put(S, `B${rp}`, {
-        label: `P-value for ${xv.name}`, cell: `${A}${rp}`, answer: p, format: "prob", formula: pFormula(`${A}${rt}`, `${A}${rDf}`, t),
-        explain: `${t < 0 ? "t < 0: 2 × T.DIST(t, n − k − 1, TRUE)." : "t > 0: 2 × (1 − T.DIST(t, n − k − 1, TRUE))."} It matches the report's P-value.`,
-        traps: [{ value: pTwo(t, n - 2), why: "Used n − 2 degrees of freedom; with k X variables use n − k − 1." }, { value: p / 2, why: "Forgot to double: the test is two-tailed." }],
-      });
-      put(S, `B${rd}`, {
-        label: `Is ${xv.short} significant? H₀: its coefficient is 0 (R or DR)`, cell: `${A}${rd}`, answer: decide(p < alpha), options: DECISIONS,
-        formula: `=IF(${A}${rp}<${A}${q + 1},"R","DR")`,
-        explain: p < alpha ? `p < α: R. ${xv.short} helps predict ${ctx.ys} even after allowing for the other variables.` : `p ≥ α: DR. Once the other variables are in the model, ${xv.short} adds nothing significant.`,
-      });
-    });
-    const rDrop = r, rChg = r + 1, rWhich = r + 2;
-    const shorts = ctx.xs.map((v) => v.short);
-    put(S, `B${rDrop}`, {
-      label: `Which variable would you drop first? (${shorts.join(" / ")})`, cell: `${A}${rDrop}`, answer: shorts[jd], options: shorts, formula: lit(shorts[jd]),
-      explain: `Drop the variable with the largest P-value above α (here ${ctx.xs[jd].short}, p = ${fmt(round(o.p[jd + 1], 4))}), then re-run the regression without it and check again.`,
-    });
-    put(S, `B${rChg}`, {
-      label: "Change in R² from dropping it (after − before)", cell: `${A}${rChg}`, answer: red.r2 - o.r2, formula: `=I${rr + 1}-${R.r2}`, tol: 1e-5,
-      explain: "R² can only go down (or stay the same) when a variable is removed: fewer variables never explain more. That is why adjusted R² is used to compare models.",
-    });
-    const better = red.adj > o.adj ? "Reduced" : "Full";
-    put(S, `B${rWhich}`, {
-      label: "Which model has the higher adjusted R²? (Full / Reduced)", cell: `${A}${rWhich}`, answer: better, options: ["Full", "Reduced"],
-      formula: `=IF(I${rr + 2}>${R.adj},"Reduced","Full")`,
-      explain: better === "Reduced"
-        ? "Adjusted R² went up after dropping the variable: it was not pulling its weight."
-        : "Adjusted R² went down slightly (the dropped variable's |t| was above 1), even though it was not significant: the simpler model is still usually preferred.",
-    });
-    return {
-      tab: "Variable significance", title: "Which variables matter?",
-      text: [
-        `${ctx.who} ${n} ${ctx.unit}, with ${k} possible explanatory variables, in B${top}:${T.cols[ctx.xs[k - 1].name].c}${T.last}. The Toolpak's Regression report is in H${top}:N${R.bottom}.`,
-        `Test each coefficient at the significance in ${A}${q + 1} (one-tail T functions, the sign of t picks the formula), then decide which variable to drop first.`,
-        "Write R or DR. Formulas that point at the report, no rounding.",
-      ],
-      cells: S.cells, parts: S.parts,
-      manual: [
-        "Run the Toolpak Regression on all X columns. Self-check: it matches the report in the sheet.",
-        "Delete the column of the variable you chose to drop (in a copy), re-run the Regression on the remaining X columns. Self-check: R Square and Adjusted R Square match the second block in the sheet.",
-      ],
-    };
-  },
-};
-
-// ---------- Q: a dummy variable (Fall 2025 Final, Regression sheet) ----------
-type DCtx = { who: string; unit: string; cats: [string, string]; y: string; ys: string; x: string; xs: string; gen: (rng: Rng, n: number) => number[]; xd: number; sign: 1 | -1; ymean: number; sigma: number; yd: number };
-const DUMMY: DCtx[] = [
-  { who: "A wine shop rates the quality of", unit: "wines", cats: ["White", "Red"], y: "Quality (Y)", ys: "quality", x: "Alcohol % (X1)", xs: "alcohol %", gen: U(8.5, 14, 1), xd: 1, sign: 1, ymean: 5.8, sigma: 0.7, yd: 0 },
-  { who: "A store records the spend of", unit: "customers", cats: ["Online", "In-store"], y: "Spend ($) (Y)", ys: "spend", x: "Browsing (min) (X1)", xs: "browsing time", gen: U(2, 40, 1), xd: 0, sign: 1, ymean: 60, sigma: 7, yd: 2 },
-  { who: "A dealer records the price of", unit: "used cars", cats: ["Automatic", "Manual"], y: "Price ($) (Y)", ys: "price", x: "Mileage (000) (X1)", xs: "mileage", gen: U(10, 120, 1), xd: 0, sign: -1, ymean: 15000, sigma: 1300, yd: 0 },
-  { who: "A letting agent records the monthly rent of", unit: "flats", cats: ["Urban", "Rural"], y: "Rent ($) (Y)", ys: "rent", x: "Size (sq ft) (X1)", xs: "size", gen: I(400, 1500), xd: 0, sign: 1, ymean: 1500, sigma: 110, yd: 0 },
-];
-const dummy: BlockMaker = {
-  key: "l21.dummy",
-  title: "A dummy variable for a category (Fall 2025 Final)",
-  make(rng): Block {
-    const ctx = pick(rng, DUMMY);
-    const n = int(rng, 16, 22);
-    const [cA, cB] = ctx.cats;
-    let types: string[] = [];
-    do types = Array.from({ length: n }, () => (rng() < 0.5 ? cA : cB)); while (types.filter((t) => t === cA).length < 5 || types.filter((t) => t === cB).length < 5);
-    const d = types.map((t) => (t === cA ? 1 : 0));
-    const x1 = ctx.gen(rng, n);
-    const dSig = rng() < 0.5;
-    const y = multiData(rng, [x1, d], ctx.ymean, ctx.sigma, ctx.yd, [true, dSig], [ctx.sign, rng() < 0.5 ? -1 : 1]);
-    const o = ols([x1, d], y);
-    const alpha = pick(rng, ALPHAS);
-    const S = new Sheet();
-    const top = TOP + 1;
-    const T = S.table("B", top, ["Obs", "Type", ctx.y, ctx.x, "Dummy (X2)"], types.map((t, i) => [i + 1, t, y[i], x1[i]]));
-    const R = writeReport(S, "H", top, [ctx.x, "Dummy (X2)"], o);
+    const H = ["Obs", ctx.x, ctx.y, "prediction (ŷ)", "residual (ε)", "total variation", "explainable variation"];
+    const T = S.table("B", top, H, x.map((v, i) => [i + 1, v, y[i]]));
+    const xr = T.cols[ctx.x].range, yr = T.cols[ctx.y].range;
+    const X = T.cols[ctx.x].c, Y = T.cols[ctx.y].c, P = T.cols[H[3]].c, E = T.cols[H[4]].c, V = T.cols[H[5]].c, W = T.cols[H[6]].c;
+    const L = "J", A = "M";
+    S.header(`${L}${top}`, "Question").header(`${A}${top}`, "Your answer");
+    const rB0 = top + 1, rB1 = top + 2, rM = top + 3;
+    put(S, `${L}${rB0}`, { label: "y-intercept β₀", cell: `${A}${rB0}`, answer: b0, formula: `=INTERCEPT(${yr},${xr})`, explain: "INTERCEPT(y range, x range), the least squares line." });
+    put(S, `${L}${rB1}`, { label: "slope β₁", cell: `${A}${rB1}`, answer: b1, formula: `=SLOPE(${yr},${xr})`, explain: "SLOPE(y range, x range)." });
+    put(S, `${L}${rM}`, { label: "sample mean ȳ", cell: `${A}${rM}`, answer: ybar, formula: `=AVERAGE(${yr})`, explain: "ȳ, his =AVERAGE(D7:D54)." });
     for (let i = 0; i < n; i++) {
       const r = T.first + i;
       put(S, null, {
-        label: `Dummy, observation ${i + 1}`, cell: `F${r}`, answer: d[i], tol: 0, formula: `=IF(C${r}="${cA}",1,0)`,
-        explain: `The dummy records the category as a number: 1 for ${cA}, 0 for ${cB}.`,
-        traps: [{ value: 1 - d[i], why: `Coded it the other way round: the question says 1 for ${cA}.` }],
+        label: `Prediction ŷ, observation ${i + 1}`, cell: `${P}${r}`, answer: o.fitted[i], formula: `=$${A}$${rB0}+$${A}$${rB1}*${X}${r}`,
+        explain: "ŷᵢ = β₀ + β₁xᵢ, parameters locked with $.",
+      });
+      put(S, null, {
+        label: `Residual, observation ${i + 1}`, cell: `${E}${r}`, answer: o.resid[i], formula: `=${Y}${r}-${P}${r}`,
+        explain: "Residual (error) = yᵢ − ŷᵢ.", traps: [{ value: -o.resid[i], why: "Did ŷ − y." }],
+      });
+      put(S, null, {
+        label: `Total variation, observation ${i + 1}`, cell: `${V}${r}`, answer: y[i] - ybar, formula: `=${Y}${r}-$${A}$${rM}`,
+        explain: "Total variation = yᵢ − ȳ: how far the point is from the mean (his =D7-$L$21).", traps: [{ value: ybar - y[i], why: "Did ȳ − y." }],
+      });
+      put(S, null, {
+        label: `Explainable variation, observation ${i + 1}`, cell: `${W}${r}`, answer: o.fitted[i] - ybar, formula: `=${P}${r}-$${A}$${rM}`,
+        explain: "Explainable variation = ŷᵢ − ȳ: how far the line's prediction is from the mean (his =F7-$L$21).", traps: [{ value: y[i] - ybar, why: "Used y, not the prediction ŷ." }],
       });
     }
-    const q = Math.max(T.last, R.bottom) + 2;
-    const A = "J";
-    const x0 = round(Math.min(...x1) + (Math.max(...x1) - Math.min(...x1)) * (0.25 + 0.5 * rng()), ctx.xd);
-    S.header(`B${q}`, "Question").header(`${A}${q}`, "Your answer");
-    S.label(`B${q + 1}`, `${ctx.x.replace(" (X1)", "")} to predict at`).given(`${A}${q + 1}`, x0);
-    S.label(`B${q + 2}`, "alpha").given(`${A}${q + 2}`, alpha);
-    const [b0, b1, b2] = o.b;
-    const rA = q + 3, rB = q + 4, rDiff = q + 5, rDec = q + 6;
-    put(S, `B${rA}`, {
-      label: `Predicted ${ctx.ys} for a ${cA} case at that ${ctx.xs}`, cell: `${A}${rA}`, answer: b0 + b1 * x0 + b2,
-      formula: `=${R.coef[0]}+${R.coef[1]}*${A}${q + 1}+${R.coef[2]}*1`,
-      explain: `${cA} means dummy = 1, so ŷ = b₀ + b₁x₁ + b₂ × 1 (the Fall 2025 Final asked this for a white wine with 7% alcohol).`,
-      traps: [{ value: b0 + b1 * x0, why: "Left out the dummy term: for this category the dummy is 1." }],
+    const rg = (c: string) => `${c}${T.first}:${c}${T.last}`;
+    const rSST = top + 5, rSSE = top + 6, rSSR = top + 7, rSum = top + 8, rSE = top + 9, rR2 = top + 10;
+    put(S, `${L}${rSST}`, {
+      label: "SST (squared sum of total variation)", cell: `${A}${rSST}`, answer: o.sst, formula: `=SUMSQ(${rg(V)})`,
+      explain: "SST = Σ(yᵢ − ȳ)²: his =SUMSQ(H7:H54) of the total-variation column. (=DEVSQ of the y column is the same number.)",
+      traps: [{ value: o.sst / (n - 1), why: "That is the variance (divided by n − 1), not the squared sum." }],
     });
-    put(S, `B${rB}`, {
-      label: `Predicted ${ctx.ys} for a ${cB} case at that ${ctx.xs}`, cell: `${A}${rB}`, answer: b0 + b1 * x0,
-      formula: `=${R.coef[0]}+${R.coef[1]}*${A}${q + 1}`,
-      explain: `${cB} means dummy = 0, so the dummy term drops out: ŷ = b₀ + b₁x₁.`,
-      traps: [{ value: b0 + b1 * x0 + b2, why: "Added the dummy coefficient: for this category the dummy is 0." }],
+    put(S, `${L}${rSSE}`, {
+      label: "SSE (squared sum of errors / residuals)", cell: `${A}${rSSE}`, answer: o.sse, formula: `=SUMSQ(${rg(E)})`,
+      explain: "SSE = Σ(yᵢ − ŷᵢ)², the penalty score: his =SUMSQ(G7:G54) (in Lesson 20, =SUMPRODUCT(G4:G51,G4:G51), the same).",
+      traps: [{ value: o.ssr, why: "That is SSR, the explainable part." }],
     });
-    put(S, `B${rDiff}`, {
-      label: `Difference ${cA} − ${cB} at the same ${ctx.xs}`, cell: `${A}${rDiff}`, answer: b2, formula: `=${A}${rA}-${A}${rB}`,
-      explain: `The difference is always the dummy's coefficient b₂, whatever the ${ctx.xs}: the two categories get parallel lines.`,
+    put(S, `${L}${rSSR}`, {
+      label: "SSR (squared sum of explainable variation)", cell: `${A}${rSSR}`, answer: o.ssr, formula: `=SUMSQ(${rg(W)})`,
+      explain: "SSR = Σ(ŷᵢ − ȳ)²: his =SUMSQ(I7:I54).", traps: [{ value: o.sse, why: "That is SSE, the errors." }],
     });
-    const rej = o.p[2] < alpha;
-    put(S, `B${rDec}`, {
-      label: "Is the type significant? H₀: the dummy's coefficient is 0 (R or DR)", cell: `${A}${rDec}`, answer: decide(rej), options: DECISIONS,
-      formula: `=IF(${R.pC[2]}<${A}${q + 2},"R","DR")`,
-      explain: rej
-        ? `The dummy's P-value is below α: R. ${cA} and ${cB} cases with the same ${ctx.xs} differ significantly in ${ctx.ys}.`
-        : `The dummy's P-value is not below α: DR. Once ${ctx.xs} is allowed for, the type makes no significant difference (like the wine type in the Fall 2025 data).`,
+    put(S, `${L}${rSum}`, {
+      label: "SSE + SSR (check it equals SST)", cell: `${A}${rSum}`, answer: o.sse + o.ssr, formula: `=${A}${rSSE}+${A}${rSSR}`,
+      explain: "For the least squares line SST = SSE + SSR exactly. (In his sheet it came out 1253.75 against 1253.67 only because he typed β₀ and β₁ rounded.)",
+    });
+    put(S, `${L}${rSE}`, {
+      label: "Standard error (of the estimate)", cell: `${A}${rSE}`, answer: o.s, formula: `=SQRT(${A}${rSSE}/(COUNT(${xr})-2))`,
+      explain: "Standard error = √(SSE/(n − 2)), his =SQRT(O20/(COUNT(E7:E54)-2)): how far away on average you expect a data point to be from the trend line.",
+      traps: [{ value: Math.sqrt(o.sse / n), why: "Divided by n instead of n − 2." }, { value: Math.sqrt(o.sse / (n - 1)), why: "Divided by n − 1 instead of n − 2." }],
+    });
+    put(S, `${L}${rR2}`, {
+      label: "R² (coefficient of determination)", cell: `${A}${rR2}`, answer: o.r2, format: "prob", formula: `=${A}${rSSR}/${A}${rSST}`,
+      explain: "R² = SSR/SST, his =O19/O18: the fraction of variation explained by the linear model.",
+      traps: [{ value: o.sse / o.sst, why: "SSE/SST is the unexplained fraction (1 − R²)." }],
     });
     return {
-      tab: "Dummy variable", title: "Including a dummy variable",
+      tab: "Squared sums", title: "SST = SSE + SSR",
       text: [
-        `${ctx.who} ${n} ${ctx.unit} (B${top}:E${T.last}), each of type ${cA} or ${cB}. We include a dummy variable to record the type.`,
-        `Complete the Dummy (X2) column F${T.first}:F${T.last}: 1 for ${cA}, 0 for ${cB}. Use =IF(...) and fill down.`,
-        `The Toolpak's Regression report of ${ctx.y.replace(" (Y)", "")} on X1 and the dummy is in H${top}:N${R.bottom}. Answer the questions below it with formulas.`,
+        `${ctx.who} ${n} ${UNITS[ctx.xs]}: ${ctx.x} (x) and ${ctx.y} (y), in B${top}:D${T.last}.`,
+        `Find the least squares line and ȳ, then complete the prediction, residual, total variation and explainable variation columns (${P}${T.first}:${W}${T.last}), as in his Squared sums sheet.`,
+        "Use them to find SST, SSE and SSR, verify SST = SSE + SSR, then the standard error and R². Formulas only, no rounding.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: [
-        `Run the Toolpak Regression: Input Y Range = D${top}:D${T.last}, Input X Range = E${top}:F${T.last} (X1 and the dummy side by side), tick Labels. Self-check: it matches the report in the sheet.`,
-        "Recode the dummy the other way round (1 for the second type) and re-run. Self-check: the dummy's coefficient changes sign, the intercept changes, but both predictions stay the same.",
+      manual: ["Run Data Analysis > Regression on the data. Self-check: the ANOVA SS column shows Regression = SSR, Residual = SSE, Total = SST; Standard Error and R Square match yours."],
+    };
+  },
+};
+
+// ---------- Q: the same numbers read off a Toolpak report, with his interpretations ----------
+const QUALITY = ["Good (close to 1)", "Bad (far from 1)"];
+const report: BlockMaker = {
+  key: "l21.report",
+  title: "SST, SSE, SSR, the standard error and R² from the Toolpak",
+  make(rng): Block {
+    const ctx = pick(rng, SIMPLE);
+    const n = int(rng, 12, 20);
+    const good = rng() < 0.5;
+    const { x, y } = dataWithR2(rng, ctx, n, good ? 0.72 : 0.12, good ? 0.97 : 0.48);
+    const o = ols([x], y);
+    const S = new Sheet();
+    const top = TOP + 1;
+    const T = S.table("B", top, ["Obs", ctx.x, ctx.y], x.map((v, i) => [i + 1, v, y[i]]));
+    const R = writeReport(S, "F", top, [ctx.x], o);
+    const q = Math.max(T.last, R.bottom) + 2;
+    const A = "H";
+    S.header(`B${q}`, "Question").header(`${A}${q}`, "Your answer");
+    const rT = q + 1, rE = q + 2, rR = q + 3, rQ = q + 4, rSE = q + 5, rG = q + 6, rX0 = q + 7, rP = q + 8;
+    put(S, `B${rT}`, { label: "SST (total variation)", cell: `${A}${rT}`, answer: o.sst, formula: `=${R.ssT}`, explain: "The ANOVA table's Total SS is SST (his Lesson 22: SST = K59).", traps: [{ value: o.sse, why: "That is the Residual row: SSE." }] });
+    put(S, `B${rE}`, { label: "SSE (variation from errors away from the trend line)", cell: `${A}${rE}`, answer: o.sse, formula: `=${R.ssE}`, explain: "The Residual SS is SSE, the squared sum of the residuals.", traps: [{ value: o.ssr, why: "That is the Regression row: SSR." }] });
+    put(S, `B${rR}`, { label: "SSR (explainable variation, from the regression model)", cell: `${A}${rR}`, answer: o.ssr, formula: `=${R.ssR}`, explain: "The Regression SS is SSR.", traps: [{ value: o.sse, why: "That is the Residual row: SSE." }] });
+    put(S, `B${rQ}`, {
+      label: "R² = SSR/SST", cell: `${A}${rQ}`, answer: o.r2, format: "prob", formula: `=${A}${rR}/${A}${rT}`,
+      explain: "SSR ÷ SST, the same number the report prints as R Square.", traps: [{ value: o.multR, why: "Multiple R is not R² (it is its square root)." }, { value: o.sse / o.sst, why: "SSE/SST is the unexplained fraction." }],
+    });
+    put(S, `B${rSE}`, {
+      label: "Standard error = √(SSE/(n − 2))", cell: `${A}${rSE}`, answer: o.s, formula: `=SQRT(${A}${rE}/(${R.obs}-2))`,
+      explain: "√(SSE/(n − 2)) with n = Observations: the report's Standard Error. On average, a data point is about this far from the trend line, in y's units.",
+      traps: [{ value: Math.sqrt(o.sse / (n - 1)), why: "Divided by n − 1 instead of n − 2." }, { value: o.se[1], why: "That is the slope's standard error from the coefficients table." }],
+    });
+    put(S, `B${rG}`, {
+      label: `Is this a good linear model? (${QUALITY.join(" / ")})`, cell: `${A}${rG}`, answer: QUALITY[good ? 0 : 1], options: QUALITY, formula: `=IF(${A}${rQ}>0.7,"${QUALITY[0]}","${QUALITY[1]}")`,
+      explain: good
+        ? "R² is close to 1: most of the variation in y is explained by the linear model."
+        : `Only about ${Math.round(o.r2 * 100)}% of total variation is explained by the model (BAD), as he wrote for the college data.`,
+    });
+    const x0 = pickX0(rng, x, ctx.xd);
+    S.label(`B${rX0}`, `${ctx.xs} to predict at`).given(`${A}${rX0}`, x0);
+    put(S, `B${rP}`, {
+      label: `Predicted ${ctx.ys.toLowerCase()} (use the Coefficients column)`, cell: `${A}${rP}`, answer: o.b[0] + o.b[1] * x0, formula: `=${R.coef[0]}+${R.coef[1]}*${A}${rX0}`,
+      explain: "The Intercept and x coefficients are β₀ and β₁: ŷ = β₀ + β₁x.", traps: [{ value: o.b[1] + o.b[0] * x0, why: "Swapped the intercept and slope." }],
+    });
+    return {
+      tab: "Toolpak squared sums", title: "Squared sums from the Toolpak report",
+      text: [
+        `${ctx.who} ${n} ${UNITS[ctx.xs]}: ${ctx.x} (x) and ${ctx.y} (y), in B${top}:D${T.last}.`,
+        `The Toolpak's Regression report for these data is in F${top}:L${R.bottom}. Answer using cells of the report.`,
+        "Formulas only, no rounding.",
       ],
+      cells: S.cells, parts: S.parts,
+      manual: ["Produce the report yourself: Data > Data Analysis > Regression, Input Y Range = the y column with its header, Input X Range = the x column with its header, tick Labels. Self-check: it matches the sheet."],
+    };
+  },
+};
+
+// ---------- Q: his Quartet task: same-looking statistics, four very different data sets ----------
+type Kind = "conventional" | "curve" | "outlier" | "leverage";
+const KIND_TEXT: Record<Kind, string> = {
+  conventional: "Conventional: a linear model fits",
+  curve: "Linear model is not appropriate: a curve suggests a non-linear model",
+  outlier: "Influential outlier changing the trendline",
+  leverage: "Loaded on a single independent value (highly leveraged point)",
+};
+function quartetSet(rng: Rng, kind: Kind, b0: number, b1: number): { x: number[]; y: number[] } {
+  const xs = shuffle(rng, [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  if (kind === "conventional") {
+    const e = noise(rng, [xs], 1.2);
+    return { x: xs, y: xs.map((v, i) => round(b0 + b1 * v + e[i], 2)) };
+  }
+  if (kind === "curve") {
+    const c = -(0.11 + 0.05 * rng());
+    return { x: xs, y: xs.map((v) => round(b0 + b1 * v + c * (v - 9) ** 2 + 1.1 + 0.05 * gauss(rng), 2)) };
+  }
+  if (kind === "outlier") {
+    const k = xs.indexOf(13);
+    return { x: xs, y: xs.map((v, i) => round(b0 * 0.9 + b1 * 0.8 * v + (i === k ? 4 + 1.5 * rng() : 0.04 * gauss(rng)), 2)) };
+  }
+  const x = xs.map(() => 8);
+  const k = int(rng, 0, 10);
+  x[k] = 19;
+  return { x, y: x.map((v, i) => round(i === k ? b0 + b1 * 19 + 0.3 * gauss(rng) : b0 + b1 * 8 + 1.2 * gauss(rng), 2)) };
+}
+const quartet: BlockMaker = {
+  key: "l21.quartet",
+  title: "Four data sets, one trendline (his Quartet)",
+  make(rng): Block {
+    const b0 = round(2 + 2 * rng(), 1), b1 = round(0.4 + 0.3 * rng(), 2);
+    const kinds = shuffle(rng, ["conventional", "curve", "outlier", "leverage"] as Kind[]);
+    const sets = kinds.map((k) => quartetSet(rng, k, b0, b1));
+    const S = new Sheet();
+    const top = TOP + 1;
+    const head = sets.flatMap((_, j) => [`X${j + 1}`, `Y${j + 1}`]);
+    const T = S.table("B", top, head, Array.from({ length: 11 }, (_, i) => sets.flatMap((s) => [s.x[i], s.y[i]])));
+    const r0 = T.last + 2;
+    S.header(`B${r0}`, "Data set").header(`C${r0}`, "y-intercept β₀").header(`D${r0}`, "slope β₁").header(`E${r0}`, "R²");
+    sets.forEach((s, j) => {
+      const r = r0 + 1 + j;
+      const xr = T.cols[`X${j + 1}`].range, yr = T.cols[`Y${j + 1}`].range;
+      const o = ols([s.x], s.y);
+      S.label(`B${r}`, `Set ${j + 1}`);
+      put(S, null, { label: `Set ${j + 1}: y-intercept`, cell: `C${r}`, answer: o.b[0], formula: `=INTERCEPT(${yr},${xr})`, explain: "INTERCEPT(y range, x range)." });
+      put(S, null, { label: `Set ${j + 1}: slope`, cell: `D${r}`, answer: o.b[1], formula: `=SLOPE(${yr},${xr})`, explain: "SLOPE(y range, x range)." });
+      put(S, null, { label: `Set ${j + 1}: R²`, cell: `E${r}`, answer: o.r2, format: "prob", formula: `=RSQ(${yr},${xr})`, explain: "RSQ(y range, x range), the R² the trendline displays." });
+    });
+    const OPTS = sets.map((_, j) => `Set ${j + 1}`);
+    const q0 = r0 + 6;
+    S.header(`B${q0}`, "Which set is…").header(`H${q0}`, "Your answer");
+    (["curve", "outlier", "leverage"] as Kind[]).forEach((k, i) => {
+      const j = kinds.indexOf(k);
+      put(S, `B${q0 + 1 + i}`, {
+        label: `${KIND_TEXT[k]}? (Set 1–4)`, cell: `H${q0 + 1 + i}`, answer: OPTS[j], options: OPTS, formula: `"${OPTS[j]}"`,
+        explain: k === "curve" ? "The points bend: a straight line is the wrong shape however good R² looks."
+          : k === "outlier" ? "All points but one lie on a near-perfect line; the one far-off point drags the trendline (and R²) away from it."
+            : "Every x is the same except one: that single point alone decides the slope.",
+      });
+    });
+    return {
+      tab: "Quartet", title: "Four data sets: is a linear model appropriate?",
+      text: [
+        `Four samples (X1,Y1) … (X4,Y4) are in B${top}:I${T.last}.`,
+        `For each, find the equation of the line of least squares and the coefficient of determination R² (cells C${r0 + 1}:E${r0 + 4}).`,
+        "Then make a scatter chart with a trendline for each and say which set is which. Lines with similar numbers can describe very different data.",
+      ],
+      cells: S.cells, parts: S.parts,
+      manual: ["Make the four scatter charts, each with a linear trendline showing its equation and R². Self-check: the trendline numbers match your cells, and you can see the curve, the outlier and the single leveraged point."],
     };
   },
 };
@@ -344,81 +238,75 @@ const dummy: BlockMaker = {
 
 export const LESSON_21: Lesson = {
   n: 21,
-  title: "Multiple linear regression",
+  title: "Squared sums, standard error and R²",
   unit: 3,
-  week: "Week 15 · Mon 7 Dec · Multiple linear regression",
-  beta: true,
-  sources: [
-    "F25_Final.xlsx (Regression sheet: dummy variable, Toolpak multiple regression, prediction)",
-    "S26_Final, solutions.xlsx (the Toolpak report layout and how he uses its cells)",
-    "Final announcement.docx (Spring 2026: how he examines simple regression)",
-    "Textbook: Berenson, Levine, Szabat, Basic Business Statistics, 14th ed., introduction to multiple regression chapter",
-  ],
-  summary: "Multiple linear regression predicts Y from several X variables at once, ŷ = b₀ + b₁x₁ + … + bₖxₖ, where each coefficient is the effect of its variable holding the others fixed; a 0/1 dummy variable brings a category such as white or red wine into the model. The Toolpak report tells you how much of Y the variables explain together (R², adjusted R², the F test) and which ones matter on their own (t Stat, P-value).",
+  week: "Week 14 · Wed 2 Dec · Residual analysis",
+  sources: ["Lesson 21, notes completed.xlsx (sheets Squared sums, Quartet, LINE, MOORE)"],
+  summary: "The total variation of y (SST) splits into the part the line explains (SSR) and the errors left over (SSE): SST = SSE + SSR. From these come the standard error √(SSE/(n − 2)), how far a point typically sits from the trend line, and R² = SSR/SST, the fraction of variation the model explains; the quartet shows why you still look at the chart.",
   defs: [
-    { term: "Multiple linear regression model", text: "Y = β₀ + β₁X₁ + β₂X₂ + … + βₖXₖ + ε, estimated by ŷ = b₀ + b₁x₁ + … + bₖxₖ (least squares, as in simple regression). k is the number of X variables.", source: "Anticipated · textbook, introduction to multiple regression" },
-    { term: "Running it in the Toolpak", text: "Data Analysis > Regression with Input Y Range = the Y column and Input X Range = all the X columns at once; the X columns must be next to each other. The report has the same three blocks as for simple regression, with one coefficient row per X.", source: "F25 Final › Regression Q2 ('Perform a multiple regression analysis using the Data Toolpak'); X columns side by side: Toolpak requirement" },
-    { term: "Prediction", text: "Plug every X value into the fitted equation: ŷ = b₀ + b₁x₁ + b₂x₂ + … . In the Fall 2025 Final: the quality score predicted for a white wine with 7% alcohol. Be wary of values outside the data's range (that sample's alcohol ran from 8.5% to 14%).", source: "F25 Final › Regression Q3; extrapolation: anticipated · textbook" },
-    { term: "Interpreting a coefficient", text: "bⱼ is the change in predicted Y for a one-unit increase in Xⱼ, holding all the other X variables fixed (its net effect). It can differ from the slope of a simple regression of Y on Xⱼ alone.", source: "Anticipated · textbook, interpreting the regression coefficients" },
-    { term: "Dummy variable", text: "A variable that is 1 for one category and 0 for the other (e.g. 1 = White, 0 = Red), so a category can be used as an X. Its coefficient is the difference in predicted Y between the two categories at the same values of the other X's. Make it with =IF(type=\"White\",1,0).", source: "F25 Final › Regression Q1 (Table 10, 'Dummy (X2)'); interpretation: anticipated · textbook" },
-    { term: "R² in multiple regression", text: "R² = Regression SS ÷ Total SS: the proportion of the variation in Y explained by all the X variables together. It never goes down when you add a variable, even a useless one.", source: "Anticipated · textbook (definition as in simple regression)" },
-    { term: "Adjusted R²", text: "Adjusted R² = 1 − (1 − R²)(n − 1)/(n − k − 1). It penalises extra variables, so it can go down when a weak variable is added: use it to compare models with different numbers of X's.", source: "Anticipated · textbook, adjusted r²" },
-    { term: "Overall F test (Significance F)", text: "H₀: all the slopes are 0 (none of the X's helps). F = MS Regression ÷ MS Residual with k and n − k − 1 df; the Toolpak's Significance F is its p-value. Reject if Significance F < α.", source: "Anticipated · textbook, testing for the significance of the overall model" },
-    { term: "t test for each coefficient", text: "H₀: βⱼ = 0 (Xⱼ adds nothing, given the others). t = coefficient ÷ standard error, on n − k − 1 degrees of freedom; the P-value column gives the two-tailed p-value (2*(1-T.DIST(t,df,TRUE)) for t > 0). Same method as his simple-regression test, with n − k − 1 in place of n − 2.", source: "Anticipated · textbook; method as in Spring 2026 Final, solutions › Regression D34, D38" },
-    { term: "Dropping insignificant variables", text: "If some P-values are above α, drop the variable with the largest P-value, re-run the regression without it and look again; repeat until every remaining variable is significant. R² never goes up when you drop a variable (it usually falls a little); adjusted R² goes up only if the dropped variable's |t| was below 1.", source: "Anticipated · textbook, model building" },
+    { term: "SST, SSE and SSR", text: "The squared sum of total variation SST = Σ(Yᵢ − Ȳ)²; the squared sum of errors (residuals) SSE = Σ(Yᵢ − Ŷᵢ)²; and the squared sum of explainable variation SSR = Σ(Ŷᵢ − Ȳ)².", source: "Lesson 21, notes › Squared sums J24:J25 and the equations beside them" },
+    { term: "Total and explainable variation columns", text: "Total variation is yᵢ − ȳ (his =D7-$L$21); explainable variation is ŷᵢ − ȳ (=F7-$L$21). Then SST =SUMSQ(total variation column), SSR =SUMSQ(explainable column), SSE =SUMSQ(residual column).", source: "Lesson 21, notes › Squared sums H6:I7, O18:O20" },
+    { term: "SST = SSE + SSR", text: "The total variation splits into the errors and the explained part: SST = SSE + SSR. It holds exactly for the least squares line (his sheet gave 1253.75 against 1253.67 because β₀ and β₁ were typed rounded).", source: "Lesson 21, notes › Squared sums C3, Q18:S18" },
+    { term: "SSE: the penalty score", text: "SSE is the penalty score measuring how bad the model is.", source: "Lesson 21, notes › Squared sums P20" },
+    { term: "Standard error (of the estimate)", text: "Standard error = √(SSE/(n − 2)). His formula: =SQRT(O20/(COUNT(E7:E54)-2)).", source: "Lesson 21, notes › Squared sums K36 and its equation, O21" },
+    { term: "Interpreting the standard error", text: "How far away on average you expect a data point to be from the trend line. For good linear models want this to be small.", source: "Lesson 21, notes › Squared sums K43:K44" },
+    { term: "Coefficient of determination R²", text: "The coefficient of determination (also called R²) is R² = SSR/SST (his =O19/O18).", source: "Lesson 21, notes › Squared sums K47 and its equation, O22" },
+    { term: "Interpreting R²", text: "The fraction of variation explained by the linear model. A good linear model will have an R² close to 1. Goals and shots: R² = 0.74, 74% of the variation explained by the model.", source: "Lesson 21, notes › Squared sums K52:K53, P22" },
+    { term: "The quartet: look at the chart", text: "Four data sets with nearly the same trendline (y = 3 + 0.5x) and R² (0.67) can be: conventional; a curve, where a linear model is not appropriate and a non-linear model is suggested; an influential outlier changing the trendline; or loaded on a single independent value (a highly leveraged point).", source: "Lesson 21, notes › Quartet C3:E36" },
+    { term: "Toolpak residuals for the LINE assumptions", text: "Task: use the Toolpak to create a column of residuals for each y (tick Residuals in Data Analysis > Regression) and comment on the LINE assumptions: Linearity, Independence, Normality, Equal variances.", source: "Lesson 21, notes › LINE C2 and the four SUMMARY OUTPUTs; LINE from last spring's final announcement" },
   ],
   examples: [
     {
-      title: "Wine quality, alcohol and a dummy for type (Fall 2025 Final)",
-      setup: "Table 10 lists 100 wines (50 white, 50 red) with a quality score out of 10 (Y, E5:E104) and alcohol % (X1, F5:F104). Add a dummy variable for white or red (X2, G5:G104), run a multiple regression with the Toolpak and predict the quality of a white wine with 7% alcohol.",
-      table: { head: ["", "Coefficients", "Standard Error", "t Stat", "P-value"], rows: [["Intercept", 0.6765, 0.8800, 0.769, 0.4439], ["Alcohol % (X1)", 0.4652, 0.0820, 5.676, 0.00000014], ["Dummy (X2)", 0.2577, 0.2102, 1.226, 0.2232]] },
+      title: "Goals and shots: the squared sums",
+      setup: "Using the World Cup data (48 teams) with his line β₀ = −1.2414, β₁ = 0.1427, complete the prediction, residual, total variation and explainable variation columns and verify SST = SSE + SSR.",
       steps: [
-        { say: "Dummy in G5, filled down (1 = White, 0 = Red)", formula: "=IF(D5=\"White\",1,0)" },
-        { say: "Toolpak Regression: Input Y Range E4:E104, Input X Range F4:G104 (both X columns, side by side), Labels ticked. R Square = 0.2568, Adjusted R Square = 0.2415 (table above)." },
-        { say: "Prediction for a white wine (dummy 1) with 7% alcohol, with the output placed at C109 as the question asked (Intercept, X1 and X2 coefficients in D125:D127)", formula: "=D125+D126*7+D127*1", result: "4.1905" },
-        { say: "Alcohol: p ≈ 0.00000014 < 0.05, significant. Dummy: p = 0.223 > 0.05, not significant: once alcohol is allowed for, white and red wines don't differ significantly in quality." },
-        { say: "Adjusted R² check", formula: "=1-(1-0.2568)*(100-1)/(100-2-1)", result: "0.2415" },
-        { say: "Caution: 7% is below every alcohol value in the data (8.5% to 14%), so this prediction is an extrapolation." },
+        { say: "ȳ, the mean number of goals (L21)", formula: "=AVERAGE(D7:D54)", result: "6.4167" },
+        { say: "total variation in H7, filled down", formula: "=D7-$L$21", result: "3.5833 for Switzerland" },
+        { say: "explainable variation in I7, filled down", formula: "=F7-$L$21", result: "2.9017" },
+        { say: "SST", formula: "=SUMSQ(H7:H54)", result: "1253.67" },
+        { say: "SSR", formula: "=SUMSQ(I7:I54)", result: "926.26" },
+        { say: "SSE", formula: "=SUMSQ(G7:G54)", result: "327.49" },
+        { say: "SSE + SSR", formula: "=O20+O19", result: "1253.75 (≈ SST; exact with the unrounded line)" },
+        { say: "standard error", formula: "=SQRT(O20/(COUNT(E7:E54)-2))", result: "2.668: a team's goals are typically about 2.7 away from the trend line" },
+        { say: "R²", formula: "=O19/O18", result: "0.7388: 74% of the variation explained by the model" },
       ],
-      takeaway: "A dummy turns a category into a 0/1 column; plug in 1 or 0 when you predict.",
-      source: "F25 Final › Regression Q1–Q3 (data and questions are his; no official solution: the regression numbers are ours, checked with numpy)",
+      takeaway: "SST = SSE + SSR; R² = SSR/SST; standard error = √(SSE/(n − 2)).",
+      source: "Lesson 21, notes › Squared sums D6:P22",
     },
     {
-      title: "Dropping the dummy",
-      setup: "In the wine regression the dummy is not significant. Drop it and re-run with alcohol only.",
+      title: "The quartet",
+      setup: "For each of the four (X, Y) samples make a regression chart and find the least squares line and R².",
+      table: { head: ["Set", "β₀", "β₁", "R²", "What the chart shows"], rows: [["1", 3.0001, 0.5001, 0.6665, "Conventional"], ["2", 3.0009, 0.5000, 0.6662, "A curve: not linear"], ["3", 3.0025, 0.4997, 0.6663, "An influential outlier"], ["4", 3.0017, 0.4999, 0.6667, "One leveraged point"]] },
       steps: [
-        { say: "Largest P-value above α = 0.05: the dummy (0.223). Drop it." },
-        { say: "Re-run with X = alcohol only: R Square = 0.2453 (down from 0.2568: R² never goes up when a variable is removed)." },
-        { say: "Adjusted R² of the smaller model", formula: "=1-(1-0.2453)*(100-1)/(100-1-1)", result: "0.2376 (slightly below 0.2415: the dummy's |t| = 1.23 was above 1)" },
-        { say: "Both models explain about a quarter of the variation in quality; the simpler model with alcohol alone is the one to report, since the dummy is not significant." },
+        { say: "Each set: =INTERCEPT(Y,X), =SLOPE(Y,X), =RSQ(Y,X). All four give about y = 3 + 0.5x with R² ≈ 0.67." },
+        { say: "Only the charts tell them apart: just the first is a conventional linear relationship." },
       ],
-      takeaway: "Drop the variable with the largest P-value above α and re-run. The decision rests on the P-value, not adjusted R²: here adjusted R² dips slightly, yet the dummy still isn't significant.",
-      source: "Our extension of F25 Final › Regression (anticipated: no exam has asked this yet)",
+      takeaway: "Same line, same R², different stories: always chart the data.",
+      source: "Lesson 21, notes › Quartet C6:J17, C33:E36 (numbers computed from his data)",
     },
   ],
   quiz: [
-    { q: "A house-price regression has the coefficient 12.5 for Size (00 sq ft) alongside Age and Distance. What does 12.5 mean?", options: ["Each extra 100 sq ft adds about 12.5 to predicted price, holding age and distance fixed", "Each extra 100 sq ft adds 12.5 to price whatever happens to age and distance", "Size explains 12.5% of the variation in price", "A house of size 0 is predicted to cost 12.5"], answer: 0, why: "In multiple regression each coefficient is a net effect: the change in predicted Y per unit of that X with the other X's held fixed." },
-    { q: "For the Toolpak's multiple regression, how must the X data be laid out?", options: ["All X columns next to each other, entered as one Input X Range", "Each X in a separate Regression run", "The Y column between the X columns", "X columns in any order, anywhere in the sheet"], answer: 0, why: "The Input X Range is one block, so the X columns must sit side by side (in the Fall 2025 Final: Alcohol in F, the dummy in G)." },
-    { q: "The dummy is 1 for White and 0 for Red, with coefficient 0.26. A red and a white wine have the same alcohol %. Which is predicted higher, and by how much?", options: ["White, by 0.26", "Red, by 0.26", "White, by 0.26 × the alcohol %", "They are predicted the same"], answer: 0, why: "Only the dummy term differs: white gets + 0.26 × 1, red + 0.26 × 0." },
-    { q: "Adding a useless X variable to a regression will…", options: ["raise R² slightly (or leave it), but can lower adjusted R²", "lower R²", "leave both R² and adjusted R² unchanged", "make Significance F equal 1"], answer: 0, why: "R² never falls when you add a variable; adjusted R² = 1 − (1 − R²)(n − 1)/(n − k − 1) penalises the extra k." },
-    { q: "A regression has n = 25 observations and k = 3 X variables. How many degrees of freedom do the coefficient t tests use?", options: ["21", "23", "24", "22"], answer: 0, why: "n − k − 1 = 25 − 3 − 1 = 21, the Residual df." },
-    { q: "Significance F = 0.0003 with α = 0.05. What does it tell you?", options: ["Reject H₀ that all slopes are 0: the X variables together help predict Y", "Every X variable is significant", "R² = 0.0003", "Don't reject: the model is useless"], answer: 0, why: "Significance F is the p-value of the overall F test. It does not say each variable is significant: check their P-values." },
-    { q: "With α = 0.05, the P-values are TV 0.001, Online 0.62, Price 0.08. What should you do first?", options: ["Drop Online, re-run, then look at Price again", "Drop both Online and Price at once", "Drop TV, it has the smallest P-value", "Keep everything, Significance F is small"], answer: 0, why: "Drop the variable with the largest P-value above α, one at a time; Price's P-value may change once Online is gone." },
-    { q: "Using n − 2 degrees of freedom for a coefficient's p-value in a regression with 3 X variables would…", options: ["be wrong: use n − k − 1 = n − 4", "be correct, regression always uses n − 2", "be correct only for the intercept", "make no difference at all"], answer: 0, why: "Each extra X costs one degree of freedom; n − 2 is the simple-regression case k = 1." },
+    { q: "Which squared sum measures the errors (residuals)?", options: ["SSE", "SSR", "SST", "R²"], answer: 0, why: "SSE = Σ(yᵢ − ŷᵢ)², the squared sum of errors." },
+    { q: "SSR is the squared sum of…", options: ["explainable variation, Σ(ŷᵢ − ȳ)²", "residuals, Σ(yᵢ − ŷᵢ)²", "total variation, Σ(yᵢ − ȳ)²", "the x values"], answer: 0, why: "SSR is the variation the regression model explains." },
+    { q: "Which identity holds for the least squares line?", options: ["SST = SSE + SSR", "SSE = SST + SSR", "SSR = SST × SSE", "SST = SSE − SSR"], answer: 0, why: "Total variation = errors + explained." },
+    { q: "SSE = 327.49 with n = 48. What is the standard error?", options: ["√(327.49/46) = 2.668", "√(327.49/48) = 2.612", "327.49/46 = 7.12", "√(327.49/47) = 2.640"], answer: 0, why: "Standard error = √(SSE/(n − 2))." },
+    { q: "What does a standard error of 2.67 goals mean?", options: ["On average a data point is about 2.67 goals away from the trend line", "The slope is 2.67", "2.67% of the variation is unexplained", "The model is wrong by 2.67 goals for every team"], answer: 0, why: "His interpretation: how far away on average you expect a point to be from the trend line." },
+    { q: "SSR = 926.26 and SST = 1253.67. What is R²?", options: ["0.739", "0.261", "1.354", "0.354"], answer: 0, why: "R² = SSR/SST." },
+    { q: "A good linear model has R²…", options: ["close to 1", "close to 0", "negative", "equal to the slope"], answer: 0, why: "R² is the fraction of variation explained: a good model explains most of it." },
+    { q: "In the quartet, all four sets have nearly the same line and R². What does the second set (a smooth curve) show?", options: ["A linear model is not appropriate", "A perfect linear fit", "An influential outlier", "A highly leveraged point"], answer: 0, why: "His note: the curve suggests a non-linear model." },
+    { q: "Which Excel formula gives SST from the y column directly?", options: ["=DEVSQ(y range)", "=SUMSQ(y range)", "=VAR.S(y range)", "=SUM(y range)^2"], answer: 0, why: "DEVSQ squares each distance from the mean and adds them: Σ(y − ȳ)². SUMSQ of the raw y values forgets to subtract ȳ." },
   ],
   excel: [
-    { fn: "Toolpak > Regression (several X)", use: "Input Y Range = Y column; Input X Range = all X columns at once (adjacent); tick Labels; output to an empty cell. One coefficient row per X." },
-    { fn: "IF (dummy variable)", use: "=IF(D5=\"White\",1,0) filled down: 1 for one category, 0 for the other." },
-    { fn: "Prediction", use: "=b0 cell + b1 cell*x1 + b2 cell*x2 + …, pointing at the report's Coefficients column." },
-    { fn: "Adjusted R²", use: "=1-(1-R²)*(n-1)/(n-k-1), to check the report's Adjusted R Square." },
-    { fn: "T.DIST", use: "Coefficient p-values on n − k − 1 df: =2*(1-T.DIST(t,df,TRUE)) for t > 0, =2*T.DIST(t,df,TRUE) for t < 0." },
-    { fn: "F statistic", use: "=MS Regression/MS Residual; Significance F is its p-value (read it from the report)." },
+    { fn: "AVERAGE", use: "=AVERAGE(D7:D54) for ȳ, locked as $L$21 in the variation columns." },
+    { fn: "Variation columns", use: "Total variation =D7-$L$21, explainable variation =F7-$L$21, filled down." },
+    { fn: "SUMSQ", use: "=SUMSQ(column) squares and adds: SST from the total variation column, SSR from the explainable column, SSE from the residual column. =SUMPRODUCT(G,G) gives the same SSE." },
+    { fn: "Standard error", use: "=SQRT(SSE/(COUNT(x range)-2)). The Toolpak prints the same as Standard Error; =STEYX(y range, x range) too." },
+    { fn: "R²", use: "=SSR/SST; the same as RSQ(y range, x range), the trendline's R² and the Toolpak's R Square." },
+    { fn: "Toolpak Regression with Residuals", use: "Data > Data Analysis > Regression, tick Residuals: a RESIDUAL OUTPUT of predictions and residuals for each observation. The ANOVA table: Regression SS = SSR, Residual SS = SSE, Total SS = SST." },
   ],
   watch: [
-    "BETA: this lesson has not been taught yet (Mon 7 Dec) and there are no notes or solutions for multiple regression. It is anticipated from the Fall 2025 Final and the textbook, and will be replaced by Dr Arathoon's own notes once taught.",
-    "Fall 2025 Final, Regression sheet (7 points): Q1 complete a dummy variable column for white/red wine [1]; Q2 run a multiple regression with the Data Toolpak and output it at a given cell [3]; Q3 predict the quality of a white wine with 7% alcohol [3]. The Spring 2026 Final had no multiple regression (that class only reached simple regression).",
-    "Expect his simple-regression habits to carry over: answers taken from the report's cells, t = coefficient ÷ standard error, R/DR decisions, one-tail T functions with the sign of t choosing the formula, but with n − k − 1 degrees of freedom.",
-    "Common slips: X columns not adjacent for the Toolpak; Y included in the X range; reading Multiple R as R²; leaving out a term (or the intercept) in a prediction; plugging the wrong 0/1 for the dummy; n − 2 df instead of n − k − 1; dropping several insignificant variables at once.",
+    "Last spring's announcement asked for 'the squared sums' from the Toolpak report and an interpretation of R². In class he names them SST (Total), SSE (Residual, errors) and SSR (Regression, explainable).",
+    "Common slips: mixing up SSE and SSR (E for errors, R for regression); dividing by n or n − 1 instead of n − 2 for the standard error; reading Multiple R as R²; trusting a high R² without looking at the chart (the quartet).",
   ],
-  makers: [predict, signif, dummy],
+  makers: [sums, report, quartet],
 };
