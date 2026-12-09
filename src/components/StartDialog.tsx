@@ -1,7 +1,8 @@
 // The pop-up people see when they arrive: "What do you want to do?" with the four ways in.
 // Shown once per visit (browser tab session) when landing on Home; reopened by the "aqm:start" event.
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, CalendarClock, Layers, Rocket, X } from "lucide-react";
+import { BookOpen, CalendarClock, Layers, Rocket, Users, X } from "lucide-react";
+import { openStudyGroup, studyGroupLive, studyGroupPending } from "./StudyGroup.tsx";
 import { openHowTo } from "./Walkthrough.tsx";
 import { finalDate, daysTo } from "../lib/lessons/dates.ts";
 import "./start.css";
@@ -17,12 +18,16 @@ function markShown() {
 }
 
 export default function StartDialog({ allowed, landing }: { allowed: boolean; landing: boolean }) {
-  const [open, setOpen] = useState(() => allowed && landing && !shownThisVisit());
+  // The study group pop-up goes first on a browser's first visit; this one follows when it closes.
+  const [open, setOpen] = useState(() => allowed && landing && !shownThisVisit() && !studyGroupPending());
   const box = useRef<HTMLDivElement>(null);
   const days = daysTo(finalDate());
 
   useEffect(() => {
-    if (allowed && landing && !shownThisVisit()) setOpen(true);
+    if (allowed && landing && !shownThisVisit() && !studyGroupPending()) setOpen(true);
+    const after = () => { if (allowed && landing && !shownThisVisit()) setOpen(true); };
+    window.addEventListener("aqm:studygroup-closed", after);
+    return () => window.removeEventListener("aqm:studygroup-closed", after);
   }, [allowed, landing]);
   useEffect(() => {
     const on = () => setOpen(true);
@@ -72,7 +77,10 @@ export default function StartDialog({ allowed, landing }: { allowed: boolean; la
           ))}
         </div>
         <div className="start-foot">
-          <button className="linkish" onClick={() => { close(); openHowTo(); }}>New here? 30-second guide</button>
+          <span className="row">
+            <button className="linkish" onClick={() => { close(); openHowTo(); }}>New here? 30-second guide</button>
+            {studyGroupLive() && <button className="linkish start-sg-link" onClick={() => { close(); openStudyGroup(); }}><Users size={14} aria-hidden="true" /> Study group for the final</button>}
+          </span>
           <span className="row">
             <a className="linkish" href="#/tutor" onClick={close}>Ask Dr Phil instead</a>
             <button className="btn btn-ghost btn-small" onClick={close}>Just look around</button>

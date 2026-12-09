@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type JSX, type ReactNode } from "react";
-import { BookOpen, CalendarClock, CircleHelp, House, KeyRound, Layers, LifeBuoy, Lightbulb, Rocket } from "lucide-react";
+import { BookOpen, CalendarClock, CircleHelp, House, KeyRound, Layers, LifeBuoy, Lightbulb, Rocket, Users } from "lucide-react";
 import ProblemDialog from "./components/ProblemDialog.tsx";
 import { useSession, useRoute } from "./session.tsx";
 import Gate from "./screens/Gate.tsx";
@@ -14,6 +14,7 @@ import Exam3 from "./screens/Exam3.tsx";
 import Admin from "./screens/Admin.tsx";
 import Walkthrough, { openHowTo } from "./components/Walkthrough.tsx";
 import StartDialog from "./components/StartDialog.tsx";
+import StudyGroup, { openStudyGroup, studyGroupLive } from "./components/StudyGroup.tsx";
 // The review screens carry every lesson's content, so they load on demand.
 const LessonPage = lazy(() => import("./screens/Lessons.tsx"));
 const LessonList = lazy(() => import("./screens/Lessons.tsx").then((m) => ({ default: m.LessonList })));
@@ -98,6 +99,13 @@ export default function App() {
         ))}
         <div className="rail-bottom">
           <span className="rail-sep" aria-hidden="true" />
+          {studyGroupLive() && (
+            <button type="button" className="rail-link rail-btn rail-desk" onClick={openStudyGroup} aria-label="Study group for the final">
+              <Users size={18} strokeWidth={1.6} aria-hidden="true" />
+              <span className="rail-label" aria-hidden="true">Group</span>
+              <span className="rail-tip" aria-hidden="true">Study group for the final</span>
+            </button>
+          )}
           <button type="button" className="rail-link rail-btn rail-desk" onClick={openHowTo} aria-label="How to use this site">
             <CircleHelp size={18} strokeWidth={1.6} aria-hidden="true" />
             <span className="rail-label" aria-hidden="true">How to</span>
@@ -127,6 +135,7 @@ export default function App() {
       </main>
       <ProblemDialog open={problem} onClose={() => setProblem(false)} />
       {needsName ? <NamePrompt /> : <Walkthrough />}
+      <StudyGroup allowed={!needsName} />
       <StartDialog allowed={!needsName} landing={screen === "home" && !route[1]} />
       <CapDialog />
       <IdeaDialog />
