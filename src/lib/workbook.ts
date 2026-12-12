@@ -155,5 +155,17 @@ export function matchChoice(typed: string, options: string[]): string | null {
     if (["r", "reject", "rejecth", "rejectthe"].includes(d)) return "Reject H₀";
     if (["dr", "donotreject", "dontreject", "failtoreject", "notreject", "fr"].includes(d)) return "Do not reject H₀";
   }
+  // Type I / Type II error questions: "Type I", "type 1", "I", "1" all mean the same; "No error" and "None" too.
+  if (options.some((o) => /^(type )?i{1,2}$|^none$|^no error$/i.test(o.trim()))) {
+    const ek = (s: string) => {
+      let x = norm(s).replace(/[.'’]/g, "").replace(/hasbeencommitted|committed|errors?/g, "").replace(/^a?type/, "");
+      if (x === "1") x = "i";
+      if (x === "2") x = "ii";
+      if (x === "" || x === "no" || x === "none") x = "none";
+      return x;
+    };
+    const hit = options.find((o) => ek(o) === ek(typed));
+    if (hit) return hit;
+  }
   return options.find((o) => norm(o) === t) ?? null;
 }

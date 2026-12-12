@@ -359,6 +359,77 @@ const caseStudy: BlockMaker = {
 
 // =====================================================================================================
 
+
+// ---------- Q: a confidence interval for the slope (final syllabus point 5) ----------
+const LEVELS = [0.9, 0.99, 0.8];
+const slopeCI: BlockMaker = {
+  key: "l22.slopeci",
+  title: "A confidence interval for the slope",
+  make(rng): Block {
+    const ctx = pick(rng, SIMPLE);
+    const n = int(rng, 15, 30), df = n - 2;
+    const level = pick(rng, LEVELS);
+    const tc = tinv(1 - (1 - level) / 2, df);
+    // Keep the interval clearly on one side of 0, or clearly across it, so "does it contain 0?" is never a coin toss.
+    let x: number[] = [], y: number[] = [], o = ols([[0, 1, 2]], [0, 1, 3]);
+    const across = rng() < 0.4;
+    for (let tries = 0; tries < 200; tries++) {
+      const d = simpleData(rng, ctx, n, across ? 0.15 + 0.5 * tc * rng() : tc * 1.4 + 3 * rng());
+      if (!plausible(ctx, d.y)) continue;
+      x = d.x; y = d.y; o = ols([x], y);
+      if (Math.abs(Math.abs(o.t[1]) - tc) > 0.3) break;
+    }
+    const b1 = o.b[1], se1 = o.se[1];
+    const lo = b1 - tc * se1, hi = b1 + tc * se1;
+    const has0 = lo <= 0 && 0 <= hi;
+    const S = new Sheet();
+    const top = TOP + 1;
+    const T = S.table("B", top, ["Obs", ctx.x, ctx.y], x.map((v, i) => [i + 1, v, y[i]]));
+    const R = writeReport(S, "F", top, [ctx.x], o);
+    // The report's Lower 95% / Upper 95% for X sit four and five columns right of its coefficient.
+    const rowX = Number(R.coef[1].replace(/^[A-Z]+/, ""));
+    const lo95 = `K${rowX}`, hi95 = `L${rowX}`;
+    const q = Math.max(T.last, R.bottom) + 2;
+    const A = "H";
+    S.header(`B${q}`, "Question").header(`${A}${q}`, "Your answer");
+    S.label(`B${q + 1}`, "confidence level").given(`${A}${q + 1}`, level, true);
+    const r95l = q + 2, r95h = q + 3, rDf = q + 4, rT = q + 5, rLo = q + 6, rHi = q + 7, rIn = q + 8, rDec = q + 9;
+    const pct = Math.round(level * 100), alpha = round(1 - level, 2);
+    put(S, `B${r95l}`, { label: "Lower 95% limit for the slope (from the report)", cell: `${A}${r95l}`, answer: o.lo[1], formula: `=${lo95}`,
+      explain: "The X row's Lower 95%: the Toolpak always prints the 95% interval for each coefficient.",
+      traps: [{ value: o.lo[0], why: "That's the Intercept row; the slope is the X row." }] });
+    put(S, `B${r95h}`, { label: "Upper 95% limit for the slope (from the report)", cell: `${A}${r95h}`, answer: o.hi[1], formula: `=${hi95}`,
+      explain: "The X row's Upper 95%.", traps: [{ value: o.hi[0], why: "That's the Intercept row; the slope is the X row." }] });
+    put(S, `B${rDf}`, { label: "degrees of freedom", cell: `${A}${rDf}`, answer: df, tol: 0, formula: `=${R.obs}-2`,
+      explain: "n − 2, the Residual df.", traps: [{ value: n - 1, why: "n − 1 is the Total df; a simple regression's slope has n − 2." }] });
+    put(S, `B${rT}`, { label: `t value for a ${pct}% interval`, cell: `${A}${rT}`, answer: tc, formula: `=T.INV(1-(1-${A}${q + 1})/2,${A}${rDf})`,
+      explain: `T.INV(1 − α/2, n − 2) with α = 1 − ${level} = ${alpha}: like T_α/2 in a confidence interval for a mean.`,
+      traps: [{ value: tinv(level, df), why: `Used T.INV(${level}, df): a two-sided interval puts α/2 in each tail.` }, { value: tinv(0.975, df), why: "That's the 95% value; this interval is " + pct + "%." }] });
+    put(S, `B${rLo}`, { label: `Lower ${pct}% limit for the slope`, cell: `${A}${rLo}`, answer: lo, formula: `=${R.coef[1]}-${A}${rT}*${R.seC[1]}`,
+      explain: `slope − t × standard error of the slope. Or re-run the Toolpak with Confidence Level ${pct}%: it prints Lower ${pct}.0%.`,
+      traps: [{ value: o.lo[1], why: "That's the 95% limit; the question asks for " + pct + "%." }] });
+    put(S, `B${rHi}`, { label: `Upper ${pct}% limit for the slope`, cell: `${A}${rHi}`, answer: hi, formula: `=${R.coef[1]}+${A}${rT}*${R.seC[1]}`,
+      explain: "slope + t × standard error of the slope.", traps: [{ value: o.hi[1], why: "That's the 95% limit; the question asks for " + pct + "%." }] });
+    put(S, `B${rIn}`, { label: `Is 0 inside the ${pct}% interval? (Yes / No)`, cell: `${A}${rIn}`, answer: has0 ? "Yes" : "No", options: ["Yes", "No"],
+      formula: `=IF(AND(${A}${rLo}<=0,${A}${rHi}>=0),"Yes","No")`,
+      explain: has0 ? "The interval runs from below 0 to above 0, so a slope of 0 is plausible." : `The whole interval is ${lo > 0 ? "above" : "below"} 0.` });
+    put(S, `B${rDec}`, { label: `So, the slope test at α = ${alpha} (R or DR)`, cell: `${A}${rDec}`, answer: decide(!has0), options: DECISIONS,
+      formula: `=IF(${A}${rIn}="No","R","DR")`,
+      explain: has0 ? `0 is inside the ${pct}% interval, so H₀: slope = 0 is not rejected at α = ${alpha} (the report's p-value is ${round(o.p[1], 4)} > ${alpha}).`
+        : `0 is outside the ${pct}% interval, so H₀: slope = 0 is rejected at α = ${alpha} (the report's p-value is ${round(o.p[1], 4)} < ${alpha}).` });
+    return {
+      tab: "Slope interval", title: "A confidence interval for the slope",
+      text: [
+        `${ctx.who} ${n} ${UNITS[ctx.xs]}: ${ctx.x} (X) and ${ctx.y} (Y), in B${top}:D${T.last}. The Toolpak's Regression report is in F${top}:L${R.bottom}.`,
+        `Read the 95% confidence interval for the slope from the report, then construct a ${pct}% confidence interval for the slope.`,
+        "Finally, use the interval to decide the slope test (H₀: true slope = 0) at the matching significance.",
+      ],
+      cells: S.cells, parts: S.parts,
+      manual: [`In Excel the Toolpak gives any level directly: Data Analysis > Regression, tick Confidence Level and type ${pct}. Self-check: its Lower/Upper ${pct}.0% match yours.`],
+    };
+  },
+};
+
 export const LESSON_22: Lesson = {
   n: 22,
   title: "A full regression analysis: the college data",
@@ -377,6 +448,7 @@ export const LESSON_22: Lesson = {
     { term: "The slope test's null hypothesis", text: "H₀: true slope = 0. This means changes in x do not result in changes in y: knowing x tells you nothing about y. Said differently, the null hypothesis claims the tuition has no explanatory power to explain the earnings.", source: "Lesson 22, notes › Sheet1 I77:I79" },
     { term: "Deciding from the Toolpak", text: "From the Toolpak the p-value (x row) is vanishingly small (indistinguishable from zero), so we REJECT the hypothesis. Interpretation: there is OVERWHELMING statistical evidence to suggest that earnings depend, in some way, on tuition.", source: "Lesson 22, notes › Sheet1 I79:I82, M63" },
     { term: "The test statistic by hand", text: "t = coefficient ÷ its standard error (x row), on n − 2 degrees of freedom; critical values ±T.INV(1 − α/2, n − 2). Last spring's final asked for it as a critical value test (=L40/M40, =T.INV(1-D32/2,D33)).", source: "S26 Final, solutions › Regression C32:D38" },
+    { term: "Confidence interval for the slope", text: "The Toolpak prints a 95% confidence interval for each coefficient (Lower 95%, Upper 95%, the X row for the slope). For another level, tick Confidence Level in the Regression dialog, or compute slope ± T.INV(1 − α/2, n − 2) × the slope's standard error. If 0 is outside the interval, reject H₀: slope = 0 at α = 1 − level.", source: "Final exam syllabus point 5 (Toolpak confidence intervals for the slope); the Toolpak's own output" },
     { term: "Residual analysis", text: "In order to safely apply the hypothesis test we must analyze the residuals: a (x, residual) chart, an ordered residual chart and a histogram of residuals, with an interpretation for each.", source: "Lesson 22, notes › Sheet1 I84:I86" },
     { term: "Ordered residuals: independence", text: "No pattern at all in the ordered residuals strongly suggests the residuals are independent. This satisfies the independence assumption.", source: "Lesson 22, notes › Sheet1 I104:I105" },
     { term: "The (x, residual) chart: linearity and equal variances", text: "Residuals centred around zero support the linearity assumption that the residuals are zero on average. For each x, the spread of the residuals should be roughly the same; for the colleges it grows for large tuition values, which gives weak evidence for equal variances and a possibility that the assumption is violated.", source: "Lesson 22, notes › Sheet1 I121:I125" },
@@ -424,6 +496,8 @@ export const LESSON_22: Lesson = {
     { q: "Why analyze the residuals before trusting the slope test?", options: ["The test is only safe if the LINE assumptions hold", "To make R² bigger", "To find the y-intercept", "Because the Toolpak can't compute p-values"], answer: 0, why: "His (g): in order to safely apply the hypothesis test we must analyze the residuals." },
     { q: "The ordered residual chart shows no pattern at all. Which assumption does that support?", options: ["Independence", "Normality", "Equal variances", "None of them"], answer: 0, why: "No pattern in the ordered residuals strongly suggests they are independent." },
     { q: "In the (x, residual) chart the residuals spread out more for large x. Which assumption is in doubt?", options: ["Equal variances", "Independence", "Linearity", "Normality"], answer: 0, why: "His colleges: more spread for large tuition values is weak evidence for equal variances." },
+    { q: "The Toolpak's Lower 95% and Upper 95% for the slope are 0.12 and 0.85. What does that tell you?", options: ["Reject H₀: slope = 0 at α = 0.05", "Don't reject H₀: slope = 0 at α = 0.05", "The slope is 0.12", "R² is between 0.12 and 0.85"], answer: 0, why: "0 is outside the 95% interval, so a slope of 0 isn't plausible at the 5% level." },
+    { q: "How do you get a 90% interval for the slope from the Toolpak?", options: ["Tick Confidence Level and type 90 in the Regression dialog", "Multiply the 95% limits by 0.9", "Use the Intercept row", "It can only give 95%"], answer: 0, why: "The Regression dialog's Confidence Level box adds Lower/Upper columns at that level. By hand: slope ± T.INV(0.95, n − 2) × standard error." },
     { q: "A simple regression has 20 observations. Degrees of freedom for the slope's t statistic?", options: ["18", "19", "20", "2"], answer: 0, why: "n − 2." },
   ],
   excel: [
@@ -432,6 +506,7 @@ export const LESSON_22: Lesson = {
     { fn: "Slope test", use: "From the report: the x row's P-value; R if it is below α. By hand: =L40/M40 against ±T.INV(1-α/2, n-2); p-value =2*(1-T.DIST(t,n-2,TRUE)) for t > 0." },
     { fn: "MAX / MIN for bins", use: "=MAX(G2:G3410) and =MIN(G2:G3410) of the residuals, then evenly spaced bins from below the minimum to above the maximum." },
     { fn: "Toolpak Histogram", use: "Data Analysis > Histogram with the residuals as input and your bins: the histogram of residuals for normality." },
+    { fn: "Confidence Level (Toolpak Regression)", use: "Tick Confidence Level and type e.g. 90 to get Lower/Upper 90% for each coefficient beside the 95% ones. By hand: =slope-T.INV(1-α/2,n-2)*SE and =slope+T.INV(1-α/2,n-2)*SE." },
     { fn: "Residual charts", use: "(x, residual) scatter: x across, residual up. Ordered residual chart: observation number across, residual up." },
   ],
   watch: [
@@ -439,5 +514,5 @@ export const LESSON_22: Lesson = {
     "The Fall 2025 final asked for the ordered-residuals chart, the residual histogram and the predictor-residual chart, with a written judgement of each assumption 'in good English'.",
     "Common slips: testing the Intercept row instead of the x row; n − 1 instead of n − 2; α instead of α/2 for the critical values; plugging y in as x when predicting backwards; trusting the test without the residual charts.",
   ],
-  makers: [caseStudy, slopeTest, reportTest, lineCheck],
+  makers: [caseStudy, slopeTest, reportTest, lineCheck, slopeCI],
 };

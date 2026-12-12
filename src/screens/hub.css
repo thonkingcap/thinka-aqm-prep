@@ -107,6 +107,10 @@
 .final-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; }
 .final-steps li { line-height: 1.55; padding-left: 4px; }
 .final-steps li span { color: var(--muted); }
+.final-steps.final-reg { margin-top: 8px; gap: 6px; }
+.watch-list .final-reg li { padding-left: 4px; }
+.watch-list .final-reg li::before { content: none; }
+.final-steps.final-reg li span a { white-space: nowrap; }
 .final-units { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .final-unit { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); text-decoration: none; }
 .final-unit b { font-weight: 500; }

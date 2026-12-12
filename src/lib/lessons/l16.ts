@@ -268,6 +268,71 @@ const critical: BlockMaker = {
   },
 };
 
+
+// ---------- Q4: Type I and Type II errors (Exam 2 syllabus point 6; Fall 2025 Exam 2 Q9) ----------
+const ERR_CTX = [
+  { what: "the mean weight of a cereal box", unit: "g", mu: [480, 520] },
+  { what: "the mean IQ score of a class", unit: "points", mu: [95, 110] },
+  { what: "the mean commute time to campus", unit: "minutes", mu: [25, 40] },
+  { what: "the mean of a student's random numbers", unit: "", mu: [40, 60] },
+  { what: "the mean monthly phone bill of students", unit: "$", mu: [45, 70] },
+] as const;
+const ERRORS = ["No error", "Type I", "Type II"];
+const errorKind = (reject: boolean, h0True: boolean) => (reject === h0True ? (reject ? "Type I" : "Type II") : "No error");
+
+const errors: BlockMaker = {
+  key: "l16.errors",
+  title: "Type I and Type II errors",
+  make(rng): Block {
+    const alpha = pick(rng, [0.05, 0.1, 0.01]);
+    // Five cases; each of the three outcomes shows up at least once.
+    const plan: [boolean, boolean][] = [[true, true], [false, false], [false, true], [true, false], [rng() < 0.5, rng() < 0.5]];
+    for (let i = plan.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [plan[i], plan[j]] = [plan[j], plan[i]]; }
+    const ctxs = [...ERR_CTX].sort(() => rng() - 0.5);
+    const rows = plan.map(([reject, h0True], i) => {
+      const c = ctxs[i % ctxs.length];
+      const mu0 = int(rng, c.mu[0], c.mu[1]);
+      const off = Math.max(1, Math.round((c.mu[1] - c.mu[0]) * (0.05 + 0.1 * rng())));
+      const truth = h0True ? mu0 : mu0 + (rng() < 0.5 ? -off : off);
+      const u = c.unit ? (c.unit === "$" ? "" : ` ${c.unit}`) : "";
+      const money = c.unit === "$" ? "$" : "";
+      return { c, mu0, truth, reject, h0True, u, money, kind: errorKind(reject, h0True) };
+    });
+    const S = new Sheet();
+    S.header(`B${TOP + 1}`, "Case").header(`C${TOP + 1}`, "Null hypothesis H₀").header(`D${TOP + 1}`, "Decision").header(`E${TOP + 1}`, "The true mean turns out to be");
+    rows.forEach((r, i) => {
+      S.given(`B${TOP + 2 + i}`, i + 1);
+      S.given(`C${TOP + 2 + i}`, `${r.c.what} is ${r.money}${r.mu0}${r.u}`);
+      S.given(`D${TOP + 2 + i}`, r.reject ? "R" : "DR");
+      S.given(`E${TOP + 2 + i}`, `${r.money}${r.truth}${r.u}`);
+    });
+    const q0 = TOP + 2 + rows.length + 1;
+    S.header(`G${TOP + 1}`, "Question").header(`H${TOP + 1}`, "Your answer");
+    rows.forEach((r, i) => {
+      const why = r.kind === "Type I"
+        ? `H₀ was true (the mean really is ${r.mu0}) but it was rejected: a Type I error.`
+        : r.kind === "Type II"
+          ? `H₀ was false (the mean is ${r.truth}, not ${r.mu0}) but it was not rejected: a Type II error (like his Fall 2025 Exam 2 Q9).`
+          : r.reject ? `H₀ was false and it was rejected: the right call, no error.` : `H₀ was true and it was not rejected: the right call, no error.`;
+      S.ask(`G${TOP + 2 + i}`, { label: `Case ${i + 1}: which error? (${ERRORS.join(" / ")})`, cell: `H${TOP + 2 + i}`, answer: r.kind, options: ERRORS, formula: `"${r.kind}"`, explain: why });
+    });
+    S.label(`D${q0}`, "alpha").given(`E${q0}`, alpha);
+    S.ask(`G${q0}`, { label: "If H₀ is true, the probability of a Type I error", cell: `H${q0}`, answer: alpha, format: "prob", formula: `=E${q0}`,
+      explain: "When H₀ is true you reject it with probability α: the significance is the chance of a Type I error." });
+    S.ask(`G${q0 + 1}`, { label: "Which error can only happen when you reject H₀? (Type I / Type II)", cell: `H${q0 + 1}`, answer: "Type I", options: ["Type I", "Type II"], formula: `"Type I"`,
+      explain: "A Type I error is rejecting a true H₀; a Type II error is not rejecting a false one." });
+    return {
+      tab: "Type I and II errors", title: "Type I and Type II errors",
+      text: [
+        "Each case below tests a null hypothesis about a mean and gives the decision (R or DR). Afterwards, the true mean was found out.",
+        "For each case write No error, Type I or Type II.",
+        `Then answer the two questions below the table (the significance is α = ${alpha}).`,
+      ],
+      cells: S.cells, parts: S.parts,
+    };
+  },
+};
+
 export const LESSON_16: Lesson = {
   n: 16,
   title: "One sample hypothesis tests",
@@ -290,6 +355,9 @@ export const LESSON_16: Lesson = {
     { term: "Rejecting is not proof", text: "Just because we reject the null hypothesis it does not mean it is false! Extremely low p-value events do happen in the real world!", source: "Lesson 16, notes › Hypothesis testing E40:G41" },
     { term: "Critical values", text: "A different way of doing Step 2 which gives the same result: instead of calculating a p-value you find critical values of the T/Z-statistic such that if your T/Z-statistic exceeds these values you reject. They are the same as the Z_{alpha/2} and T_{alpha/2} appearing in the confidence intervals.", source: "Lesson 16, notes › Critical values B2:B7" },
     { term: "Non-normal data", text: "In the trivia example he notes that the random variable X (trivia score) is not normally distributed; the test is still run on the sample mean of the 32 results.", source: "Lesson 16, notes › example E6" },
+    { term: "Type I error", text: "Rejecting the null hypothesis when it is actually true. If H₀ is true, the chance of rejecting it is the significance α, so α is the probability of a Type I error.", source: "Exam 2 syllabus (Type I/II errors); not written out in his notes, so this is the standard definition" },
+    { term: "Type II error", text: "Not rejecting the null hypothesis when it is actually false. His Fall 2025 Exam 2 Q9: H₀ claims the mean is 100, it is not rejected, and the true mean is 101: a Type II error has been committed.", source: "Fall 2025 Exam 2 Q9; Exam 2 syllabus" },
+    { term: "No error", text: "Rejecting a false H₀, or not rejecting a true H₀, is the right call. Whether an error was made depends on the truth, which you usually never find out, not on α.", source: "Fall 2025 Exam 2 Q9 (its options)" },
   ],
   examples: [
     {
@@ -355,6 +423,12 @@ export const LESSON_16: Lesson = {
       why: "T is positive, so double the right tail: 2*(1 − T.DIST). 2*T.DIST(0.72,…) is bigger than 1." },
     { q: "How are critical values for a two-tailed test related to confidence intervals?", options: ["They are the Z_{α/2} or T_{α/2} from the intervals", "They are the interval's limits", "They are unrelated", "They are α/2"], answer: 0,
       why: "\"This is the same as the Z_{alpha/2} and T_{alpha/2} appearing in the confidence intervals.\" Reject if the statistic is beyond them." },
+    { q: "A null hypothesis claims a mean is 100. It is not rejected, and the true mean is 101. Then…", options: ["A Type II error has been committed", "A Type I error has been committed", "No error has been committed", "Whether an error has been committed depends on alpha"], answer: 0,
+      why: "His Fall 2025 Exam 2 Q9. H₀ was false (the mean is 101) but it wasn't rejected: a Type II error." },
+    { q: "A Type I error is…", options: ["rejecting H₀ when it is true", "not rejecting H₀ when it is false", "using the wrong tail", "a p-value above α"], answer: 0,
+      why: "Type I: reject a true null. Type II: fail to reject a false null." },
+    { q: "If H₀ is true and α = 0.05, the probability of a Type I error is…", options: ["0.05", "0.95", "0.025", "It can't be known"], answer: 0,
+      why: "When H₀ is true you reject it with probability α. That's what the significance means." },
     { q: "The critical value method and the p-value method…", options: ["give the same decision", "can disagree", "need different α", "only work for Z"], answer: 0,
       why: "\"There is a different way of doing Step 2 which gives the same result.\"" },
   ],
@@ -373,7 +447,8 @@ export const LESSON_16: Lesson = {
     "Spring 2026 Final Q35: a student's 20 RNG numbers, H₀: μ = 20 with α = 0.05; the solution used a T test (critical values ±T.INV(1-α/2,19)) and also accepted a Z test with σ = 2.",
     "Fall 2025 Exam 2 multiple choice: 'If the null hypothesis is false then the true hypothesis is the alternative hypothesis'; 'as α decreases the distance between the two critical values increases'.",
     "Common slips: forgetting to double the p-value in a two-tailed test; doubling the wrong tail (2*(1−DIST) for a negative statistic gives a number above 1); dividing by σ instead of σ/√n; using NORM.S.DIST when σ is unknown; using n instead of n − 1 degrees of freedom.",
+    "Fall 2025 Exam 2 Q9: 'A null hypothesis claims that the mean of a random variable is 100. If the null hypothesis is not rejected and the true mean is 101 then…' The answer: a Type II error. Type I/II errors are on this term's Exam 2 syllabus too.",
     "Do not round. Point at the cells: he grades the underlying value.",
   ],
-  makers: [student, trivia, critical],
+  makers: [student, trivia, critical, errors],
 };

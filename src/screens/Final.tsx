@@ -34,25 +34,50 @@ function UnitBar({ u, label, href }: { u: UnitId; label: string; href: string })
   );
 }
 
+/** His study session (Canvas announcement): shown until it has happened. */
+const SESSION_END = new Date(2026, 11, 14, 17, 0);
+
 function Prepare() {
   return (
     <div className="stack">
-      <section className="panel" aria-labelledby="what-h">
-        <div className="panel-head"><h2 id="what-h">What's on it</h2><span className="hint">From the syllabus</span></div>
+      <section className="panel" aria-labelledby="day-h">
+        <div className="panel-head"><h2 id="day-h">On the day</h2><span className="hint">From his announcement</span></div>
         <ul className="watch-list">
-          <li>Wednesday 16 December, in LGRAC. It's worth 30% of the grade (Exams 1 and 2 are 20% each).</li>
-          <li>It's cumulative: Unit 1, Unit 2, and what's taught after Thanksgiving (introduction to regression, residual analysis, multiple linear regression).</li>
-          <li>Last spring's final was two hours in Excel with one double-sided handwritten note sheet allowed. Check the professor's announcement for this term's rules.</li>
+          <li><b>Wednesday 16 December, 1–3pm, in LGRAC.</b> With accommodations registered with Accessibility Services: the same time in Gerber 101. Arrive 10 minutes early.</li>
+          <li>Two hours. The questions are on paper; your answers go in an Excel file you upload to Canvas.</li>
+          <li><b>The 3pm deadline is strict:</b> a file not uploaded in time isn't graded. He announces when there are 5 minutes left; save and upload then.</li>
+          <li><b>Bring a Windows laptop (your ThinkPad).</b> The exam file doesn't work on a Mac.</li>
+          <li>No calculators. Scrap paper is provided.</li>
+          <li>Notes: two sides of handwritten notes on letter-size paper. Typed notes are confiscated.</li>
+          <li>The Excel file logs every edit and keystroke and which window is in front. Don't minimise Excel or switch windows. If it happens by mistake, tell him straight away.</li>
+        </ul>
+      </section>
+      <section className="panel" aria-labelledby="what-h">
+        <div className="panel-head"><h2 id="what-h">What's on it</h2><span className="hint">Cumulative, about a third each</span></div>
+        <ul className="watch-list">
+          <li><a href="#/unit/1"><b>Exam 1 material</b></a>: spreadsheets, charts, descriptive measures, linear models, simulation, probability and the normal distribution.</li>
+          <li><a href="#/unit/2"><b>Exam 2 material</b></a>: the CLT, confidence intervals, one- and two-sample hypothesis tests, Type I/II errors and the chi-squared variance test.</li>
+          <li><a href="#/ahead"><b>Since Exam 2: regression</b></a>. His list:
+            <ol className="final-steps final-reg">
+              <li><span>A linear regression model on real data: which variable is dependent and which independent, and why they may or may not be correlated. <a href="#/lesson/20">Lesson 20</a></span></li>
+              <li><span>A scatter chart with a trendline, the line of best fit and predictions; a column of predictions and residuals. <a href="#/lesson/20">Lesson 20</a></span></li>
+              <li><span>SST, SSR, SSE, the standard error and R²: the equations, what they mean, and finding them quickly with the Toolpak. <a href="#/lesson/21">Lesson 21</a></span></li>
+              <li><span>SSE is the squared sum of residuals, and the line of best fit makes it as small as possible (least squares). <a href="#/lesson/20">Lesson 20</a></span></li>
+              <li><span>The slope test from the Toolpak's p-value and test statistic; judging the model with R² and the standard error; confidence intervals for the slope. <a href="#/lesson/22">Lesson 22</a></span></li>
+              <li><span>The LINE assumptions and residual analysis: the (x, residual) chart, the ordered residual chart and the histogram of residuals. <a href="#/lesson/22">Lesson 22</a></span></li>
+              <li><span>Multiple regression: coefficients and p-values from the Toolpak, and why adjusted R² is used. <a href="#/lesson/23">Lesson 23</a></span></li>
+            </ol>
+          </li>
         </ul>
       </section>
       <section className="panel" aria-labelledby="how-h">
-        <div className="panel-head"><h2 id="how-h">How he told students to revise last spring</h2><span className="hint">In his order of importance</span></div>
+        <div className="panel-head"><h2 id="how-h">How he says to study</h2><span className="hint">In his order</span></div>
         <ol className="final-steps">
-          <li><b>Read every class notes file and note every definition.</b> <span>The <a href="#/final/defs">Every definition</a> tab has them all in one place, by lesson. Use it to build your handwritten sheet.</span></li>
-          <li><b>Redo every exam under exam conditions, timed.</b> <span>His past papers are on Canvas (Files › Past Exams). The <a href="#/final/test">practice test</a> here is marked when you upload it.</span></li>
-          <li><b>Know each homework well enough to repeat a question quickly.</b> <span>Homework solutions are on Canvas. Each lesson's Excel practice mirrors the homework style.</span></li>
-          <li><b>Look over the past exams and make sure you can answer every question.</b> <span>Use the <a href="#/final/check">mixed check</a> to find weak lessons, then open that lesson.</span></li>
-          <li><b>Practise saving the file to your computer (not OneDrive) and uploading it to Canvas.</b> <span>He gives no consideration for late or wrong uploads.</span></li>
+          <li><b>Start with the notes.</b> <span>Definitions are in red, representative exam tasks in orange. <a href="#/final/defs">Every definition</a> can show only the red ones; each lesson's Active recall tests you on them.</span></li>
+          <li><b>Master the homeworks.</b> <span>Solutions are on Canvas. A question almost identical to a homework is good news. Each lesson's Excel practice is in the homework style.</span></li>
+          <li><b>Work through every past exam, timed, in exam conditions.</b> <span>They're in Canvas › Files › Past Exams. Some older questions differ a little from this term's content. Then sit the <a href="#/final/test">practice test</a> here: two hours, a third each, marked when you upload it.</span></li>
+          <li><b>Use AI.</b> <span>He suggests a study guide from the notes, and new exams made by varying past questions. Dr Phil (the AI tutor) can make practice sets on any topic, and the <a href="#/final/papers">review papers</a> mix every area.</span></li>
+          {Date.now() < SESSION_END.getTime() && <li><b>Come to his study session.</b> <span>Monday 14 December, 1–5pm, Gerber Hall, Classroom 213.</span></li>}
         </ol>
       </section>
       <section aria-labelledby="units-h">
@@ -104,7 +129,7 @@ export default function Final({ tab }: { tab?: string }) {
   const t = TABS.find((x) => x.id === (tab ?? ""))?.id ?? "";
   const days = daysTo(finalDate());
   let body: ReactNode;
-  if (t === "test") body = <Diagnostic id="dx:final" like="laid out like last spring's final" />;
+  if (t === "test") body = <Diagnostic id="dx:final2" like="a third each: Exam 1, Exam 2 and regression" />;
   else if (t === "papers") body = <PracticePanel headId="fp-h" title="Final review papers" ids={Array.from({ length: VERSIONS }, (_, k) => finalBookId(k + 1))} />;
   else if (t === "check") body = (
     <section className="panel" aria-labelledby="fc-h">

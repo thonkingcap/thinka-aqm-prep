@@ -21,7 +21,7 @@ export const isLessonBookId = (id: string | null | undefined) => /^(les:\d+:\d+|
 
 export const UNIT_INFO: Record<UnitId, { title: string; exam: string; blurb: string }> = {
   1: { title: "Unit 1", exam: "Exam 1 (Wed 14 Oct)", blurb: "Spreadsheets, charts, descriptive measures, histograms, linear models, probability, random variables, simulation and the normal distribution." },
-  2: { title: "Unit 2", exam: "Exam 2 (Wed 18 Nov)", blurb: "The Central Limit Theorem, confidence intervals, hypothesis tests (one- and two-tailed), the chi-squared variance test, and two-sample and paired tests." },
+  2: { title: "Unit 2", exam: "Exam 2 (Wed 18 Nov)", blurb: "The Central Limit Theorem, confidence intervals, hypothesis tests (one- and two-tailed), Type I and II errors, the chi-squared variance test, and two-sample and paired tests." },
   3: { title: "Unit 3", exam: "the final only", blurb: "Regression: the line of best fit, SST/SSE/SSR and R², the slope test, residual analysis and multiple regression (Lessons 20–23)." },
 };
 
@@ -30,7 +30,10 @@ export const UNIT_INFO: Record<UnitId, { title: string; exam: string; blurb: str
  * paper (the inventory table is 41 marked cells, which would swamp the score) or not exam-style (row-by-row
  * simulation summaries).
  */
-const NOT_ON_PAPERS = new Set(["l11.inventory", "l17.varsim"]);
+const NOT_ON_PAPERS = new Set(["l11.inventory", "l17.varsim", ...["l16.errors", "l22.slopeci"]]);
+/** Tabs added to a lesson after its workbooks were first handed out (Dec 12 2026). They're kept off the papers above, so
+ *  older unit and final papers keep their questions, and an older lesson workbook without the tab isn't marked down for it. */
+const ADDED_LATER = new Set(["l16.errors", "l22.slopeci"]);
 /** Which of a lesson's makers a paper uses for version v. */
 function rotate(L: Lesson, v: number, k = 0): BlockMaker {
   const pool = L.makers.filter((m) => !NOT_ON_PAPERS.has(m.key));
@@ -190,10 +193,12 @@ export function gradeBook(wb: ReadWorkbook): WorkbookGrade {
   const book = old && (!now || tabMatches(old, wb) > tabMatches(now, wb)) ? old : now;
   if (!book) throw new Error("This workbook isn't one the site knows. Download it again from the site.");
   const notes: string[] = [];
-  const questions: QuestionGrade[] = book.blocks.map((b, i) => {
+  const makers = book === now ? makersFor(id) : [];
+  const questions: QuestionGrade[] = book.blocks.flatMap((b, i) => {
     const name = tabName(i, b);
     const sheetName = wb.sheets[name] ? name : wb.sheetOrder.find((s) => s.startsWith(`Q${i + 1} `));
     const cells = sheetName ? wb.sheets[sheetName] : undefined;
+    if (!cells && ADDED_LATER.has(makers[i]?.key ?? "")) return [];
     const parts: PartGrade[] = b.parts.map((p, k) => {
       const part = toGradePart(p, partId(k));
       let r = gradeCell(cells?.[p.cell], part);
@@ -212,7 +217,7 @@ export function gradeBook(wb: ReadWorkbook): WorkbookGrade {
       topic: (lessonN ? (id.startsWith("les:") ? `lesson:${lessonN}:${b.title}` : `lesson:${lessonN}`) : "concept") as TopicId,
       title: b.title, prompt: b.text.join(" "), parts: parts.map((p) => p.part),
     };
-    return { q, index: i, section: lessonN ? `Lesson ${lessonN}` : undefined, sheetFound: !!cells, parts, got: parts.reduce((s, p) => s + p.got, 0), total: parts.length };
+    return [{ q, index: i, section: lessonN ? `Lesson ${lessonN}` : undefined, sheetFound: !!cells, parts, got: parts.reduce((s, p) => s + p.got, 0), total: parts.length }];
   });
   const missing = questions.filter((q) => !q.sheetFound).map((q) => tabName(q.index, book.blocks[q.index]));
   if (missing.length) notes.push(`These tabs weren't in the file: ${missing.join(", ")}. Don't rename or delete the question tabs.`);
