@@ -9,9 +9,15 @@ import { BASE, SCOPE } from "./lib/base.ts";
 import ErrorScreen from "./components/ErrorScreen.tsx";
 import { installErrorReporting } from "./lib/errorReport.ts";
 
-installErrorReporting();
+// The old address, thinka-aqm-prep.vercel.app, now sends people to thonkingcap.dev/aqm (keeping the #/… page).
+// This is checked in the browser, not in vercel.json, because thonkingcap.dev/aqm is proxied to this same
+// deployment: a server redirect there would loop.
+const MOVED = location.hostname === "thinka-aqm-prep.vercel.app";
+if (MOVED) location.replace(`https://thonkingcap.dev/aqm${location.hash}`);
 
-createRoot(document.getElementById("root")!).render(
+if (!MOVED) installErrorReporting();
+
+if (!MOVED) createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ErrorScreen>
       <SessionProvider>
@@ -22,7 +28,7 @@ createRoot(document.getElementById("root")!).render(
 );
 
 // Offline: after one visit the service worker keeps every file on this device (production builds only).
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
+if (!MOVED && import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     try {
       // Trusted Types is enforced, so the worker URL goes through one policy that allows exactly /aqm/sw.js.
