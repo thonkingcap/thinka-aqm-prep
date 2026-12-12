@@ -11,7 +11,6 @@ import Tutor from "./screens/Tutor.tsx";
 import KeySettings from "./screens/KeySettings.tsx";
 import Area from "./screens/Area.tsx";
 import Exam3 from "./screens/Exam3.tsx";
-import Admin from "./screens/Admin.tsx";
 import Walkthrough, { openHowTo } from "./components/Walkthrough.tsx";
 import StartDialog from "./components/StartDialog.tsx";
 import StudyGroup, { openStudyGroup, studyGroupLive } from "./components/StudyGroup.tsx";
@@ -64,7 +63,8 @@ export default function App() {
   }, [screen, route[1]]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!ready) return <div className="boot" aria-busy="true" />;
-  if (screen === "admin") return <main className="main" id="main"><Admin /></main>;
+  // The admin dashboard now lives with the rest of the site's in thonkingcap.dev/admin.
+  if (screen === "admin") { window.location.replace("https://thonkingcap.dev/admin"); return <div className="boot" aria-busy="true" />; }
   if (!apiKey && !browsing && screen !== "key") return <Gate />;
 
   let body: ReactNode;
@@ -77,7 +77,6 @@ export default function App() {
     case "ahead": body = <Ahead tab={route[1]} />; break;
     case "generate": body = <Generate code={route[1]} />; break;
     case "exam3": body = <Exam3 />; break;
-    case "admin": body = <Admin />; break;
     case "area": body = <Area id={route[1]} route={route.slice(2)} />; break;
     case "learn": body = <Learn topicId={route[1]} />; break;
     case "lab": body = <Lab />; break;
