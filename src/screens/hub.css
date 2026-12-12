@@ -165,3 +165,10 @@
 .diag-head h2 { font-size: 17px; font-weight: 500; }
 .diag-head .hint { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
 .diag-actions { margin-bottom: 14px; }
+/* Practice Generation */
+.gen-cards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.gen-card { min-height: 150px; }
+.gen-soon { opacity: 0.6; cursor: default; }
+.gen-lesson + .gen-lesson::before { content: ", "; color: var(--muted); }
+.hub-lede { max-width: 62ch; color: var(--muted); line-height: 1.55; margin-top: 6px; }
+.hub-sec-head h2 svg { vertical-align: -2px; margin-right: 4px; }

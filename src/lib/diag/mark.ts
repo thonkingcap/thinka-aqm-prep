@@ -5,7 +5,7 @@ import { gradeCell, type PartGrade, type QuestionGrade, type WorkbookGrade } fro
 import { evaluateAny } from "../excel.ts";
 import { matchChoice } from "../workbook.ts";
 import { partId, toGradePart, tolFor } from "../lessons/kit.ts";
-import { paperSheets, paperPoints, type DPaper, type DPart } from "./kit.ts";
+import { paperSheets, paperPoints, rangeCells, type DPaper, type DPart } from "./kit.ts";
 
 type Get = (addr: string) => number | string | null;
 const asCtx = (cells: Record<string, CellVal> | undefined): Get => (a) => {
@@ -25,7 +25,7 @@ export function gradeDiag(wb: ReadWorkbook, P: DPaper): WorkbookGrade {
       if (!q.parts.length) continue;
       const per = q.points / q.parts.length;
       const parts: PartGrade[] = q.parts.map((p, k) => {
-        const part = toGradePart(p, partId(k));
+        const part = p.written ? { ...toGradePart({ ...p, options: undefined }, partId(k)), kind: "text" as const, keyPoints: p.written, tol: undefined } : toGradePart(p, partId(k));
         let gp = part;
         if (p.live) {
           // Their own numbers decide the right answer.
@@ -114,6 +114,15 @@ export function checkPaper(P: DPaper): string[] {
     };
     for (const q of s.questions) for (const p of q.parts) {
       const where = `${s.tab} Q${q.n} ${p.cell} (${p.label})`;
+      if (p.written) {
+        // A written answer: a real model answer and the points it makes; nothing to evaluate.
+        if (typeof p.answer !== "string" || p.answer.trim().length < 40) e(`${where}: written part needs a model answer of a sentence or more`);
+        if (p.written.length < 2) e(`${where}: written part needs at least two key points`);
+        if (p.formula !== "") e(`${where}: written parts have no formula`);
+        if (p.box && !p.box.startsWith(`${p.cell}:`)) e(`${where}: the box ${p.box} must start at the answer cell`);
+        if (p.box) for (const a of rangeCells(p.box)) if (s.cells[a]) e(`${where}: box cell ${a} also holds content`);
+        continue;
+      }
       if (/\bRAND(BETWEEN)?\s*\(/i.test(p.formula)) { e(`${where}: RAND in an answer formula`); continue; }
       if (p.live && !s.example) { e(`${where}: live part but the section has no example simulation`); continue; }
       if (p.liveCheck) { try { const v = evaluateAny(p.liveCheck, { get }); if (!(v === true || v === 1 || v === "TRUE")) e(`${where}: liveCheck is false on the example simulation`); } catch (x) { e(`${where}: liveCheck → ${(x as Error).message}`); } }

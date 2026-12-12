@@ -22,6 +22,7 @@ const UnitPage = lazy(() => import("./screens/Unit.tsx"));
 const UnitList = lazy(() => import("./screens/Unit.tsx").then((m) => ({ default: m.UnitList })));
 const Final = lazy(() => import("./screens/Final.tsx"));
 const Ahead = lazy(() => import("./screens/Ahead.tsx"));
+const Generate = lazy(() => import("./screens/Generate.tsx"));
 import DrPhil from "./components/DrPhil.tsx";
 const DrPhilIcon = ({ size = 18 }: { size?: number; strokeWidth?: number }) => <DrPhil size={size + 6} />;
 import { ThinkaMark } from "./components/Thinka.tsx";
@@ -74,6 +75,7 @@ export default function App() {
     case "unit": body = <UnitPage u={route[1]} tab={route[2]} />; break;
     case "final": body = <Final tab={route[1]} />; break;
     case "ahead": body = <Ahead tab={route[1]} />; break;
+    case "generate": body = <Generate code={route[1]} />; break;
     case "exam3": body = <Exam3 />; break;
     case "admin": body = <Admin />; break;
     case "area": body = <Area id={route[1]} route={route.slice(2)} />; break;

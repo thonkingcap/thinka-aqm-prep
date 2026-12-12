@@ -54,7 +54,7 @@ type XCell = Cell & { xf?: number };
 // The professor's exam look (Exam 3): Aptos Narrow 11, bold question numbers in column B, grey table
 // headers, thin borders round labels and data, purple cells for n/alpha/Decision/written answers and
 // blue cells for computed values (his theme's accent tints, written as RGB).
-const EX = { normal: 0, qnum: 1, tblLeft: 2, tblCenter: 3, label: 4, dataLeft: 5, data: 6, purple: 7, blue: 8, hint: 9, tiny: 10, labelItalic: 11 } as const;
+const EX = { normal: 0, qnum: 1, tblLeft: 2, tblCenter: 3, label: 4, dataLeft: 5, data: 6, purple: 7, blue: 8, hint: 9, tiny: 10, labelItalic: 11, written: 12 } as const;
 function examStyleFor(c: XCell): number {
   if (c.xf !== undefined) return c.xf;
   switch (c.role) {
@@ -62,7 +62,7 @@ function examStyleFor(c: XCell): number {
     case "header": return c.align === "center" ? EX.tblCenter : EX.tblLeft;
     case "label": return EX.label;
     case "data": return c.align === "left" ? EX.dataLeft : EX.data;
-    case "answer": return c.tone === "blue" ? EX.blue : EX.purple;
+    case "answer": return c.tone === "blue" ? EX.blue : c.tone === "written" ? EX.written : EX.purple;
     case "hint": return EX.hint;
     default: return EX.normal;
   }
@@ -87,7 +87,7 @@ const EXAM_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <border><left style="thin"><color indexed="64"/></left><right style="thin"><color indexed="64"/></right><top style="thin"><color indexed="64"/></top><bottom style="thin"><color indexed="64"/></bottom><diagonal/></border>
 </borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="12">
+<cellXfs count="13">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="0" fontId="0" fillId="2" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left"/></xf>
@@ -100,6 +100,7 @@ const EXAM_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 <dxfs count="0"/>

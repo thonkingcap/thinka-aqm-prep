@@ -22,7 +22,7 @@ function info(id: string) {
   const D = diagById(id);
   if (!D) return null;
   return {
-    title: D.title, minutes: D.minutes, points: paperPoints(D), beta: !!D.beta,
+    title: D.title, minutes: D.minutes, points: paperPoints(D), beta: !!D.beta, inSheet: !!D.inSheet,
     docx: () => downloadDiagDocx(id), xlsx: () => downloadDiag(id), key: () => downloadDiag(id, true),
   };
 }
@@ -45,8 +45,8 @@ export default function Diagnostic({ id, like }: { id: string; like: string }) {
         {s && <span className="pill pill-neutral num">Best {Math.round(s.best * 10) / 10}/{s.total}</span>}
       </div>
       <div className="row diag-actions">
-        <button className="btn btn-secondary btn-small" onClick={() => { setErr(null); d.docx().catch((e: unknown) => setErr(e instanceof Error ? e.message : String(e))); }}><FileText size={13} aria-hidden="true" />Questions (Word)</button>
-        <button className="btn btn-secondary btn-small" onClick={d.xlsx}><FileSpreadsheet size={13} aria-hidden="true" />Workbook (Excel)</button>
+        {!("inSheet" in d && d.inSheet) && <button className="btn btn-secondary btn-small" onClick={() => { setErr(null); d.docx().catch((e: unknown) => setErr(e instanceof Error ? e.message : String(e))); }}><FileText size={13} aria-hidden="true" />Questions (Word)</button>}
+        <button className={`btn btn-small ${"inSheet" in d && d.inSheet ? "btn-primary" : "btn-secondary"}`} onClick={d.xlsx}><FileSpreadsheet size={13} aria-hidden="true" />{"inSheet" in d && d.inSheet ? "Exam workbook (Excel)" : "Workbook (Excel)"}</button>
         {keyShown
           ? <button className="btn btn-ghost btn-small" onClick={d.key}><KeyRound size={13} aria-hidden="true" />Answer key</button>
           : <button className="linkish" onClick={() => setKeyShown(true)}>Done? Get the key</button>}

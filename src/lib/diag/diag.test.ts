@@ -18,6 +18,18 @@ if (process.argv[2]) {
   const mod = await import(pathToFileURL(resolve(process.argv[2])).href);
   papers = Object.values(mod).filter((v): v is DPaper => !!v && typeof v === "object" && "sections" in (v as object) && "instructions" in (v as object));
 }
+/** Written answers are marked later (by Dr Phil or the student): a perfect copy's must come back as "written"
+ *  with the text typed in, and then count as earned so the totals can be compared. */
+function credit(g: ReturnType<typeof gradeDiag>, P: DPaper) {
+  for (const q of g.questions) {
+    for (const p of q.parts) if (p.status === "written") {
+      if (!String(p.mine).trim()) bad(`${P.id}: written part ${p.cell} came back empty`);
+      p.ok = true; p.got = p.points;
+    }
+    q.got = q.parts.reduce((t, p) => t + p.got, 0);
+  }
+  return { ...g, got: g.questions.reduce((t, q) => t + q.got, 0) };
+}
 const template = new Uint8Array(readFileSync(new URL("../../../public/exam-paper-template.docx", import.meta.url)));
 let fails = 0;
 const bad = (m: string) => { fails++; if (fails < 60) console.log("FAIL", m); };
@@ -35,7 +47,7 @@ for (const P of papers) {
     for (const [a, c] of Object.entries(s.example ?? {})) if (c.v !== undefined) sh[a] = c.v as number | string;
     for (const q of s.questions) for (const p of q.parts) sh[p.cell] = typeof p.answer === "number" ? p.answer : p.answer === "Reject H₀" ? "R" : p.answer === "Do not reject H₀" ? "DR" : p.answer;
   }
-  const g = gradeDiag(perfect, P);
+  const g = credit(gradeDiag(perfect, P), P);
   if (Math.abs(g.got - g.total) > 1e-9) {
     bad(`${P.id}: perfect copy scored ${g.got}/${g.total}`);
     for (const q of g.questions) for (const p of q.parts) if (!p.ok) bad(`  ${q.q.title} ${p.cell} ${p.part.label}: ${p.status} (${p.mine} vs ${p.answer})`);
@@ -47,7 +59,7 @@ for (const P of papers) {
   if (target) {
     const wrong = structuredClone(perfect);
     wrong.sheets[target.s.tab][target.p.cell] = (target.p.answer as number) * 1.37 + 11.3;
-    const gw = gradeDiag(wrong, P);
+    const gw = credit(gradeDiag(wrong, P), P);
     const share = target.q.points / target.q.parts.length;
     if (Math.abs(g.got - gw.got - share) > 1e-9) bad(`${P.id}: a wrong number cost ${g.got - gw.got}, expected ${share}`);
   }

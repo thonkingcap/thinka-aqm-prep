@@ -16,7 +16,7 @@ export type CellRole = "title" | "text" | "header" | "label" | "given" | "data" 
 export type Cell = {
   v?: number | string; role?: CellRole; pct?: boolean;
   /** Exam look only: answer-cell colour (purple for n, alpha, Decision, written; blue for computed values), alignment, a formula (answer keys). */
-  tone?: "purple" | "blue"; align?: "left" | "center"; f?: string;
+  tone?: "purple" | "blue" | "written"; align?: "left" | "center"; f?: string;
 };
 export type SheetModel = {
   name: string;                     // tab name, ≤ 31 chars, no []:*?/\
