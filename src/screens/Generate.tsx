@@ -1,6 +1,10 @@
 // Practice Generation: ready-made practice exams over a run of lessons, in his exam format (the questions are
 // written in the workbook itself), marked on upload, with written answers marked by Dr Phil.
-import { Sparkles, Timer, Wand2 } from "lucide-react";
+import { useState } from "react";
+import { Sparkles, Timer, Trash2, Wand2 } from "lucide-react";
+import { useSession } from "../session.tsx";
+import { writeExamQuestions } from "../lib/ai.ts";
+import { LENGTHS, buildMyPaper, deleteMine, lessonsLabel, loadMine, myPaper, newMyId, pickMakers, saveMine, writtenBrief, type MySpec } from "../lib/diag/custom.ts";
 import Diagnostic from "../components/Diagnostic.tsx";
 import { LESSONS } from "../lib/lessons/index.ts";
 import { diagById } from "../lib/diag/index.ts";
@@ -43,7 +47,36 @@ function RangeCard({ r, minutes }: { r: Range; minutes: number }) {
     : <div className="unit-card gen-card gen-soon" aria-disabled="true">{body}</div>;
 }
 
+function MyExam({ code }: { code: string }) {
+  const P = myPaper(`dx:${code}`);
+  if (!P) return <p className="notice">That exam was made in another browser (made exams are kept in the browser that made them). <a href="#/generate">Make a new one</a></p>;
+  const s = loadMine().find((x) => x.id === P.id);
+  return (
+    <>
+      <section className="panel" aria-labelledby="gx-h">
+        <h2 id="gx-h">How it works</h2>
+        <ol className="final-steps">
+          <li><span>Download the workbook. Each Excel question has its own tab, with its data and labelled answer cells; the written questions are on the last tab.</span></li>
+          <li><span>Time yourself ({P.minutes} minutes), no notes. Then save and upload it here: formulas and numbers are marked straight away, and Dr Phil marks the written answers against a model answer.</span></li>
+        </ol>
+        {s && (() => {
+          const hit = [...new Set(P.sections.flatMap((x) => x.questions.map((q) => q.lesson)))].sort((a, b) => a - b);
+          const missed = s.lessons.filter((n) => !hit.includes(n));
+          return (
+            <>
+              <p className="hint">Covers {hit.map((n) => <a key={n} href={`#/lesson/${n}`} className="gen-lesson">Lesson {n}</a>)}{s.written.length ? "" : " · no written questions (made without Claude)"}</p>
+              {missed.length > 0 && <p className="hint">{lessonsLabel(missed)} didn't fit in {P.minutes} minutes: make another exam for {missed.length > 1 ? "them" : "it"}, or pick a longer length.</p>}
+            </>
+          );
+        })()}
+      </section>
+      <Diagnostic id={P.id} like={s?.written.length ? "made for you: Excel numbers from the site, written questions by Claude" : "made for you: Excel questions from the site"} />
+    </>
+  );
+}
+
 function Exam({ code }: { code: string }) {
+  if (code.startsWith("my")) return <MyExam code={code} />;
   const r = ALL_RANGES.find((x) => `${pad(x.a)}${pad(x.b)}` === code);
   if (!r) return <p className="notice">That practice exam doesn't exist. <a href="#/generate">See them all</a></p>;
   const Ls = lessonsIn(r);
@@ -63,12 +96,99 @@ function Exam({ code }: { code: string }) {
   );
 }
 
+const ALL_LESSONS = LESSONS.map((L) => L.n);
+const QUICK: { label: string; ns: number[] }[] = [
+  { label: "Exam 1 material", ns: ALL_LESSONS.filter((n) => n <= 10) },
+  { label: "Exam 2 material", ns: ALL_LESSONS.filter((n) => n >= 11 && n <= 15) },
+  { label: "Hypothesis tests", ns: [16, 17, 18] },
+  { label: "Regression", ns: ALL_LESSONS.filter((n) => n >= 20) },
+  { label: "Everything", ns: ALL_LESSONS },
+];
+
+/** Pick lessons and a length; the site picks fresh Excel questions and Claude writes the written ones on your key. */
+function MakeOwn() {
+  const { apiKey, fp } = useSession();
+  const [picked, setPicked] = useState<number[]>([]);
+  const [minutes, setMinutes] = useState<number>(60);
+  const [focus, setFocus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [mine, setMine] = useState<MySpec[]>(loadMine);
+  const toggle = (n: number) => setPicked((p) => (p.includes(n) ? p.filter((x) => x !== n) : [...p, n].sort((a, b) => a - b)));
+
+  async function make(withClaude: boolean) {
+    if (!picked.length) { setErr("Pick at least one lesson."); return; }
+    setErr(null); setBusy(true);
+    try {
+      const id = newMyId();
+      const makers = pickMakers(id, picked, minutes);
+      const len = LENGTHS.find((l) => l.minutes === minutes) ?? LENGTHS[1];
+      const written = withClaude && apiKey ? await writeExamQuestions(apiKey, fp ?? "", writtenBrief(picked, makers, id), picked, len.written, focus) : [];
+      const spec: MySpec = { id, lessons: picked, minutes, makers, written, made: Date.now(), ...(focus.trim() ? { focus: focus.trim().slice(0, 400) } : {}) };
+      buildMyPaper(spec); // throws here, not on the next page, if anything is off
+      saveMine(spec);
+      setMine(loadMine());
+      location.hash = `#/generate/${id.slice(3)}`;
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <section className="hub-sec" aria-labelledby="gg-own">
+      <div className="hub-sec-head"><h2 id="gg-own"><Sparkles size={16} aria-hidden="true" /> Make your own</h2><span className="hint">Fresh numbers every time · written questions need an API key</span></div>
+      <div className="panel gen-own">
+        <p className="hint">Pick the lessons and a length. The site writes new Excel questions from those lessons (every answer is worked out and checked by the site), and Claude writes the written questions in his style. Upload it when you're done to have it marked.</p>
+        <div className="gen-quick" role="group" aria-label="Quick picks">
+          {QUICK.map((q) => <button key={q.label} type="button" className="btn btn-ghost btn-small" onClick={() => setPicked(q.ns)}>{q.label}</button>)}
+          {picked.length > 0 && <button type="button" className="linkish" onClick={() => setPicked([])}>Clear</button>}
+        </div>
+        <div className="gen-lessons" role="group" aria-label="Lessons">
+          {LESSONS.map((L) => (
+            <button key={L.n} type="button" className="gen-chip" aria-pressed={picked.includes(L.n)} title={L.title} onClick={() => toggle(L.n)}>{L.n}</button>
+          ))}
+        </div>
+        <p className="hint">{picked.length ? `${lessonsLabel(picked)}.` : "No lessons picked yet."} There was no Lesson 5 or 19.</p>
+        <div className="seg" role="group" aria-label="Length">
+          {LENGTHS.map((l) => <button key={l.minutes} type="button" aria-pressed={minutes === l.minutes} onClick={() => setMinutes(l.minutes)}>{l.label}</button>)}
+        </div>
+        <label className="gen-focus">
+          <span className="hint">Anything to focus on? (optional)</span>
+          <input className="input" value={focus} maxLength={300} onChange={(e) => setFocus(e.target.value)} placeholder="e.g. interpreting p-values, or when to use T instead of Z" />
+        </label>
+        <div className="row">
+          <button className="btn btn-primary" disabled={busy || !picked.length || !apiKey} onClick={() => make(true)}>
+            <Wand2 size={14} aria-hidden="true" />{busy ? "Claude is writing your questions…" : "Write my exam"}
+          </button>
+          <button className="btn btn-ghost btn-small" disabled={busy || !picked.length} onClick={() => make(false)}>Excel questions only (no key needed)</button>
+        </div>
+        {!apiKey && <p className="hint">Claude's written questions need an API key: <a href="#/key">add yours</a>. The Excel-only version works without one.</p>}
+        {err && <p className="hint error-text" role="alert">{err}</p>}
+      </div>
+      {mine.length > 0 && (
+        <div className="gen-mine">
+          <h3>My exams <span className="hint">(kept in this browser)</span></h3>
+          <ul>
+            {mine.map((s) => (
+              <li key={s.id}>
+                <a href={`#/generate/${s.id.slice(3)}`}>{lessonsLabel(s.lessons)}</a>
+                <span className="hint num"> · {s.minutes} min · {s.written.length ? `${s.written.length} written` : "Excel only"} · {new Date(s.made).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
+                <button type="button" className="btn btn-ghost btn-small" aria-label={`Delete the exam on ${lessonsLabel(s.lessons)}`} onClick={() => { deleteMine(s.id); setMine(loadMine()); }}><Trash2 size={13} aria-hidden="true" /></button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Generate({ code }: { code?: string }) {
   return (
     <div className="page hub">
       <header className="hub-head stagger">
         <p className="hub-eyebrow"><Wand2 size={14} aria-hidden="true" /> {code ? <><a href="#/generate" className="linkish">Practice Generation</a> <span aria-hidden="true">/</span> Exam</> : "Practice Generation"}</p>
-        <h1>{code ? "Practice exam" : "Practice exams for any run of lessons"}</h1>
+        <h1>{code ? (code.startsWith("my") ? "Your practice exam" : "Practice exam") : "Extra practice: exams for any run of lessons"}</h1>
         {!code && <p className="hub-lede">Each one is written like his exams: a few Excel questions that need the whole procedure with the right formula, and written questions that ask you to explain. Pick the lessons you want to test.</p>}
       </header>
       {code ? <Exam code={code} /> : (
@@ -79,10 +199,7 @@ export default function Generate({ code }: { code?: string }) {
               <div className="unit-cards gen-cards">{g.ranges.map((r) => <RangeCard key={r.label} r={r} minutes={g.minutes} />)}</div>
             </section>
           ))}
-          <section className="hub-sec" aria-labelledby="gg-own">
-            <div className="hub-sec-head"><h2 id="gg-own"><Sparkles size={16} aria-hidden="true" /> Make your own</h2><span className="hint">Needs an API key</span></div>
-            <p className="hint">Coming next: pick any lessons and a length, and Claude writes a fresh exam in the same format.</p>
-          </section>
+          <MakeOwn />
           <p className="hint">There was no Lesson 5 or Lesson 19, and regression runs to Lesson 23, so the last exam in each row goes to Lesson 23.</p>
         </>
       )}

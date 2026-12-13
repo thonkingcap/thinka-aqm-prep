@@ -7,6 +7,12 @@ import { DIAG_FINAL } from "./final.ts";
 import { DIAG_FINAL2 } from "./final2.ts";
 import { DIAG_FINAL60 } from "./final60.ts";
 import { GEN_1618 } from "./gen1618.ts";
+import { GEN_0406 } from "./gen0406.ts";
+import { GEN_1012 } from "./gen1012.ts";
+import { GEN_0103 } from "./gen0103.ts";
+import { GEN_2023 } from "./gen2023.ts";
+import { GEN_0709 } from "./gen0709.ts";
+import { GEN_1315 } from "./gen1315.ts";
 
 const ALL: DPaper[] = [
   DIAG_U1,
@@ -15,7 +21,16 @@ const ALL: DPaper[] = [
   DIAG_FINAL2,
   DIAG_FINAL60,
   GEN_1618,
+  GEN_0406,
+  GEN_1012,
+  GEN_0103,
+  GEN_2023,
+  GEN_0709,
+  GEN_1315,
 ];
-export const DIAG_IDS = { u1: "dx:u1", u3: "dx:u3", final: "dx:final", final2: "dx:final2", final60: "dx:final60", gen1618: "dx:gen1618" } as const;
-export const diagById = (id: string) => ALL.find((p) => p.id === id) ?? null;
+export const DIAG_IDS = { u1: "dx:u1", u3: "dx:u3", final: "dx:final", final2: "dx:final2", final60: "dx:final60", gen1618: "dx:gen1618", gen0406: "dx:gen0406", gen1012: "dx:gen1012", gen0103: "dx:gen0103", gen2023: "dx:gen2023", gen0709: "dx:gen0709", gen1315: "dx:gen1315" } as const;
+/** Papers made on the fly (Practice Generation's "Make your own", saved in this browser) are found through these. */
+const resolvers: ((id: string) => DPaper | null)[] = [];
+export const registerResolver = (f: (id: string) => DPaper | null) => { if (!resolvers.includes(f)) resolvers.push(f); };
+export const diagById = (id: string): DPaper | null => ALL.find((p) => p.id === id) ?? resolvers.reduce<DPaper | null>((hit, f) => hit ?? f(id), null);
 export const allDiags = () => ALL;

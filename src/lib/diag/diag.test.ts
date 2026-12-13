@@ -16,7 +16,7 @@ import { evaluateAny } from "../excel.ts";
 let papers: DPaper[] = allDiags();
 if (process.argv[2]) {
   const mod = await import(pathToFileURL(resolve(process.argv[2])).href);
-  papers = Object.values(mod).filter((v): v is DPaper => !!v && typeof v === "object" && "sections" in (v as object) && "instructions" in (v as object));
+  papers = Object.values(mod).flat().filter((v): v is DPaper => !!v && typeof v === "object" && "sections" in (v as object) && "instructions" in (v as object));
 }
 /** Written answers are marked later (by Dr Phil or the student): a perfect copy's must come back as "written"
  *  with the text typed in, and then count as earned so the totals can be compared. */

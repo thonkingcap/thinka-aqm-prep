@@ -10,6 +10,7 @@ import {
   MARK_TOOL, MARK_SYSTEM, markPrompt, parseMarks, BLANK_MARK, isBlank, RECALL_SYSTEM, recallPrompt,
   DESIGN_TOOL, DESIGN_SYSTEM, designPrompt, specFromDesign,
   COACH_TOOL, COACH_SYSTEM, coachPrompt, parseAdvice,
+  EXAM_TOOL, EXAM_SYSTEM, examPrompt, parseExamWritten, type ParsedWritten,
   type WrittenItem, type WrittenMark, type CoachAdvice,
 } from "./aiParse.ts";
 
@@ -96,6 +97,14 @@ export async function checkRecall(apiKey: string, keyFp: string, lesson: string,
 export async function designCustomSet(apiKey: string, keyFp: string, request: string, signal?: AbortSignal): Promise<{ spec: CustomSpec; summary: string }> {
   const input = await forcedToolCall("design", apiKey, keyFp, DESIGN_SYSTEM, designPrompt(request), DESIGN_TOOL, 1500, signal);
   return specFromDesign(input);
+}
+
+/** Practice Generation: the written questions for a "Make your own" exam (the site already wrote the Excel ones). */
+export async function writeExamQuestions(apiKey: string, keyFp: string, brief: string, lessons: number[], count: number, focus?: string, signal?: AbortSignal): Promise<ParsedWritten[]> {
+  const input = await forcedToolCall("design", apiKey, keyFp, EXAM_SYSTEM, examPrompt(brief, count, focus), EXAM_TOOL, Math.min(6000, 900 + 450 * count), signal);
+  const qs = parseExamWritten(input, lessons, count);
+  if (!qs.length) throw new Error("Claude didn't return usable questions. Try again.");
+  return qs;
 }
 
 /** Study advice from a marked Exam 3: what to fix first, by area, and a request for one targeted set. */

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type JSX, type ReactNode } from "react";
-import { BookOpen, CalendarClock, CircleHelp, House, KeyRound, Layers, LifeBuoy, Lightbulb, TrendingUp, Users } from "lucide-react";
+import { BookOpen, CalendarClock, Dumbbell, CircleHelp, House, KeyRound, Layers, LifeBuoy, Lightbulb, TrendingUp, Users } from "lucide-react";
 import ProblemDialog from "./components/ProblemDialog.tsx";
 import { useSession, useRoute } from "./session.tsx";
 import Gate from "./screens/Gate.tsx";
@@ -41,6 +41,7 @@ const NAV: { href: string; label: string; tiny: string; match: (r: string[]) => 
   { href: "#/lessons", label: "Lesson by lesson", tiny: "Lessons", icon: BookOpen, match: (r) => r[0] === "lessons" || r[0] === "lesson" || r[0] === "learn" },
   { href: "#/units", label: "Unit by unit", tiny: "Units", icon: Layers, match: (r) => r[0] === "units" || r[0] === "unit" || r[0] === "exam3" || r[0] === "area" },
   { href: "#/final", label: "Final review", tiny: "Final", icon: CalendarClock, match: (r) => r[0] === "final" || (!r[0] && finalMode()) },
+  { href: "#/generate", label: "Extra practice (Practice Generation)", tiny: "Practice", icon: Dumbbell, match: (r) => r[0] === "generate" },
   { href: "#/ahead", label: "Regression", tiny: "Regression", icon: TrendingUp, match: (r) => r[0] === "ahead" },
   { href: "#/tutor", label: "Dr Phil (AI tutor)", tiny: "Dr Phil", icon: DrPhilIcon, match: (r) => r[0] === "tutor" },
 ];

@@ -172,3 +172,15 @@
 .gen-lesson + .gen-lesson::before { content: ", "; color: var(--muted); }
 .hub-lede { max-width: 62ch; color: var(--muted); line-height: 1.55; margin-top: 6px; }
 .hub-sec-head h2 svg { vertical-align: -2px; margin-right: 4px; }
+.gen-own { display: flex; flex-direction: column; gap: 12px; }
+.gen-quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gen-lessons { display: flex; flex-wrap: wrap; gap: 6px; }
+.gen-chip { min-width: 38px; height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--control); background: var(--surface); color: var(--text); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.gen-chip:hover { border-color: var(--muted); }
+.gen-chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+.gen-focus { display: flex; flex-direction: column; gap: 4px; max-width: 560px; }
+.gen-mine { margin-top: 16px; }
+.gen-mine h3 { font-size: 15px; margin: 0 0 6px; }
+.gen-mine ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.gen-mine li { display: flex; align-items: center; gap: 4px; }
+.gen-own .seg { align-self: flex-start; }

@@ -259,7 +259,7 @@ export function GradeReport({ g, onClose, onMarks }: { g: WorkbookGrade; onClose
           return (
             <li key={q.index} className="report-q">
               <div className="report-q-head">
-                <h3>Q{q.index + 1}. {q.q.title}</h3>
+                <h3>{/^Q\d+\. /.test(q.q.title) ? q.q.title : `Q${q.index + 1}. ${q.q.title}`}</h3>
                 <span className={`pill ${qGot === q.total ? "pill-pos" : qGot === 0 ? "pill-neg" : "pill-warn"}`}>{Number.isInteger(qGot) ? qGot : qGot.toFixed(1)} / {q.total}</span>
               </div>
               <table className="ledger report-parts">
