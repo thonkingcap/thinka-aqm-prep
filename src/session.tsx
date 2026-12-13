@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import * as vault from "./lib/vault.ts";
-import { logKeyAdded, setUsageKey } from "./lib/usage.ts";
-import { isSharedKey, emailOf, CODE_PREFIX } from "./lib/provider.ts";
+import { logKeyAdded, setUsageKey, visitorId } from "./lib/usage.ts";
+import { isSharedKey, emailOf, CODE_PREFIX, SHARED_PREFIX } from "./lib/provider.ts";
 import { setUsageEmail } from "./lib/usage.ts";
 /** Logged key tag: "shared" for Daniel's shared credit, "code" for an access code, else part of a one-way hash. */
 const tagFor = (key: string, fp: string) => (isSharedKey(key) ? "shared" : key.startsWith(CODE_PREFIX) ? "code" : fp.slice(0, 10));
@@ -35,7 +35,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let live = true;
-    vault.loadKey().then((k) => { if (live) { setApiKey(k); setReady(true); } });
+    // No opening screen: a visitor without a key of their own starts straight away on the shared credit
+    // (capped per browser on the server). They can add their own key later in Settings (#/key).
+    vault.loadKey().then(async (k) => {
+      let key = k;
+      if (!key) {
+        key = SHARED_PREFIX + visitorId();
+        await vault.storeKey(key, { shared: false }).catch(() => {});
+        setUsageKey(tagFor(key, await vault.fingerprint(key).catch(() => "")));
+        logKeyAdded();
+      }
+      if (live) { setApiKey(key); setReady(true); }
+    });
     return () => { live = false; };
   }, []);
   const [fp, setFp] = useState<string | null>(null);
