@@ -32,6 +32,22 @@
   .mock-grid, .mock-steps { grid-template-columns: minmax(0, 1fr); }
   .report-parts th:nth-child(2), .report-parts td:nth-child(2) { display: none; }
 }
+/* Phones: each row stacks (the part and its fix full width, then Yours / Answer), so long answers and formulas
+   wrap inside the screen instead of widening the whole page. */
+@media (max-width: 760px) {
+  .report-parts, .report-parts tbody { display: block; }
+  .report-parts thead { display: none; }
+  .report-parts tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 24px; column-gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .report-parts tr:last-child { border-bottom: 0; }
+  .report-parts td { border-bottom: 0; padding: 0; }
+  .report-parts td.lbl { grid-column: 1 / -1; padding: 0 0 6px; overflow-wrap: anywhere; }
+  .report-parts td.num { white-space: normal; overflow-wrap: anywhere; }
+  .report-parts td:nth-child(3)::before, .report-parts td:nth-child(4)::before { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .report-parts td:nth-child(3)::before { content: "Yours"; }
+  .report-parts td:nth-child(4)::before { content: "Answer"; }
+  .report-parts td.val { padding-left: 0; grid-column: 3; align-self: end; }
+  .report-parts .formula { white-space: normal; word-break: break-all; }
+}
 .report .round-note { font-size: 13px; color: var(--pill-warning-ink); }
 
 /* Review: what went well / what to work on */
