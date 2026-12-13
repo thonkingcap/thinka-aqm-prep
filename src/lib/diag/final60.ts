@@ -170,7 +170,7 @@ const prob: DSection = (() => {
   [...TW.South, sum(TW.South)].forEach((v, j) => data(c, `${"DEFG"[j]}13`, v));
   [...tot, sum(tot)].forEach((v, j) => data(c, `${"DEFG"[j]}14`, v));
   const N = sum(tot), nS = sum(TW.South);
-  qn(c, 6, 16); label(c, "C16", "Pr(C | S)"); label(c, "C17", "Pr(S or A)");
+  qn(c, 6, 16); label(c, "C16", "Pr(Card given South)"); label(c, "C17", "Pr(South or App)");
   qn(c, 7, 19); label(c, "C19", `Pr(X > ${WCUT})`); label(c, "C20", `Pr(all 3 parcels under ${WCUT} kg)`);
   label(c, "F19", "mean"); data(c, "G19", WMU); label(c, "F20", "standard deviation"); data(c, "G20", WSD);
   const pCS = TW.South[0] / nS, pSorA = (nS + tot[2] - TW.South[2]) / N;
@@ -180,8 +180,8 @@ const prob: DSection = (() => {
     items: [
       { kind: "lead", text: "The number of items X that a customer of an online store returns in a month has the probability distribution in Table 2: Pr(X=0) = 0.45, Pr(X=1) = 0.3, Pr(X=2) = 0.15 and Pr(X=3) = 0.1." },
       { kind: "q", n: 5, text: "Find the expectation and the standard deviation of X.", points: 2 },
-      { kind: "lead", text: `A café chain surveyed ${N} customers. Table 3 shows the region of the café they visited (North or South) and how they paid (Card, Cash or App). A customer is chosen at random. Let S be the event they visited a South café, and C and A the events they paid by card or with the app.` },
-      { kind: "q", n: 6, text: "Find Pr(C | S) and Pr(S or A). Keep your answers exact and do not round.", points: 2 },
+      { kind: "lead", text: `A café chain surveyed ${N} customers. Table 3 shows the region of the café they visited (North or South) and how they paid (Card, Cash or App). A customer is chosen at random.` },
+      { kind: "q", n: 6, text: "Find the probability that the customer paid by card given that they visited a South café, Pr(Card given South), and the probability that they visited a South café or paid with the app, Pr(South or App). Keep your answers exact and do not round.", points: 2 },
       { kind: "lead", text: `The weight of a parcel a courier delivers is normally distributed with mean ${WMU} kg and standard deviation ${WSD} kg.` },
       { kind: "q", n: 7, text: `What is the probability that a parcel weighs more than ${WCUT} kg? A driver picks up 3 parcels, each independent of the others: what is the probability that all 3 weigh under ${WCUT} kg?`, points: 2 },
     ],
@@ -192,8 +192,8 @@ const prob: DSection = (() => {
         part({ label: "SD[X]", cell: "G4", tone: "blue", answer: Math.sqrt(VX), tol: 1e-9, formula: "=SQRT(SUMPRODUCT(C4:C7,C4:C7,D4:D7)-G3^2)", explain: `Var[X] = Σ Pr(X=x)(x − E[X])² = ${round(VX, 6)}, so SD = √Var = ${round(Math.sqrt(VX), 6)}.`, traps: [{ value: VX, why: "That is the variance; the SD is its square root." }] }),
       ] },
       { n: 6, points: 2, lesson: 10, title: "Conditional probability and 'or' from a table", parts: [
-        part({ label: "Pr(C | S)", cell: "D16", tone: "blue", format: "prob", tol: 1e-9, answer: pCS, formula: "=D13/G13", explain: `Given South, only the ${nS} South customers count: ${TW.South[0]}/${nS}.`, traps: [{ value: TW.South[0] / tot[0], why: "That is Pr(S | C): divide by the South total." }, { value: TW.South[0] / N, why: "That is Pr(C and S)." }] }),
-        part({ label: "Pr(S or A)", cell: "D17", tone: "blue", format: "prob", tol: 1e-9, answer: pSorA, formula: "=(G13+F14-F13)/G14", explain: `Pr(S) + Pr(A) − Pr(S and A) = (${nS} + ${tot[2]} − ${TW.South[2]})/${N}.`, traps: [{ value: (nS + tot[2]) / N, why: "Counted South app payers twice: subtract Pr(S and A)." }] }),
+        part({ label: "Pr(Card given South)", cell: "D16", tone: "blue", format: "prob", tol: 1e-9, answer: pCS, formula: "=D13/G13", explain: `Given South, only the ${nS} South customers count: ${TW.South[0]}/${nS}.`, traps: [{ value: TW.South[0] / tot[0], why: "That is Pr(South given Card): divide by the South total." }, { value: TW.South[0] / N, why: "That is Pr(Card and South)." }] }),
+        part({ label: "Pr(South or App)", cell: "D17", tone: "blue", format: "prob", tol: 1e-9, answer: pSorA, formula: "=(G13+F14-F13)/G14", explain: `Pr(South) + Pr(App) − Pr(South and App) = (${nS} + ${tot[2]} − ${TW.South[2]})/${N}.`, traps: [{ value: (nS + tot[2]) / N, why: "Counted South app payers twice: subtract Pr(South and App)." }] }),
       ] },
       { n: 7, points: 2, lesson: 11, title: "Normal probabilities and independence", parts: [
         part({ label: `Pr(X > ${WCUT})`, cell: "D19", tone: "blue", format: "prob", answer: pOver, formula: `=1-NORM.DIST(${WCUT},G19,G20,TRUE)`, explain: `Right tail: 1 − NORM.DIST(${WCUT}, ${WMU}, ${WSD}, TRUE).`, traps: [{ value: pUnder, why: "That is the left tail; 'more than' is 1 − NORM.DIST(…, TRUE)." }] }),
@@ -348,7 +348,7 @@ const reg: DSection = (() => {
       { kind: "lead", text: `Table 6 shows ${n} flats for rent in a city: the monthly rent ($) and the size of the flat (m²).` },
       { kind: "q", n: 13, text: "Produce an appropriate chart in the space provided showing how the rent depends on the size of the flat. Include a trendline.", points: 1 },
       { kind: "q", n: 14, text: `Find the y-intercept and slope of the line of best fit and use this to predict the monthly rent of a flat of ${X6} m².`, points: 3 },
-      { kind: "q", n: 15, text: "Use the Regression feature of the Data Analysis Toolpak (output it to cell R2) to find SSE, the standard error and the R-squared score.", points: 3 },
+      { kind: "q", n: 15, text: "Use the Regression feature of the Data Analysis Toolpak (output it to cell R2; keep the default 95% confidence level, so leave the Confidence Level box unticked) to find SSE, the standard error and the R-squared score.", points: 3 },
       { kind: "lead", text: "We will test the null hypothesis that there is no linear relationship between size and rent, i.e. that the slope is zero." },
       { kind: "q", n: 16, text: "Using your regression output, give the test statistic and the p-value for the slope, and decide whether to reject (R) or don't reject (DR) the null hypothesis with α = 0.05.", points: 3 },
       { kind: "q", n: 17, text: "Give a 95% confidence interval for the slope.", points: 2 },
@@ -416,7 +416,7 @@ const multi: DSection = (() => {
     tab: "Multiple regression", title: "Multiple regression",
     items: [
       { kind: "lead", text: `Table 7 shows, for ${N7} cafés of a chain, the weekly sales ($000), the weekly foot traffic past the café (thousands of people) and the number of seats.` },
-      { kind: "q", n: 18, text: `Perform a multiple regression analysis of weekly sales on foot traffic and seats using the Data Analysis Toolpak, and output the results in cell H4. Give the foot traffic coefficient, predict the weekly sales of a café with a foot traffic of ${FT0 * 1000} people and ${SEATS0} seats, and say which variables are significant at α = 0.05.`, points: 3 },
+      { kind: "q", n: 18, text: `Perform a multiple regression analysis of weekly sales on foot traffic and seats using the Data Analysis Toolpak (keep the default 95% confidence level), and output the results in cell H4. Give the foot traffic coefficient, predict the weekly sales of a café with a foot traffic of ${FT0 * 1000} people and ${SEATS0} seats, and say which variables are significant at α = 0.05.`, points: 3 },
     ],
     cells: c, widths: { 2: 30, 3: 20, 4: 24, 5: 12 },
     questions: [
