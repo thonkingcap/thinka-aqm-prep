@@ -208,7 +208,7 @@ export function gradeBook(wb: ReadWorkbook): WorkbookGrade {
         const ra = gradeCell(cells?.[p.cell], { ...part, answer: alt, traps: undefined });
         if (ra.ok) r = { ...ra, answer: r.answer };
       }
-      return { ...r, part, cell: p.cell, points: 1, got: r.ok ? 1 : 0 };
+      return { ...r, part, cell: p.cell, tab: sheetName, points: 1, got: r.ok ? 1 : 0 };
     });
     const lessonN = sectionLesson(book, i);
     const q: Question = {

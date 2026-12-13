@@ -464,7 +464,7 @@ export function gradePaper(wb: ReadWorkbook, n: number): WorkbookGrade {
     const parts: PartGrade[] = specs.map((s, i) => {
       const { cell, r } = locate(cells, q.n, s, wb, P.starts);
       const part = { ...(s as unknown as Part), id: String.fromCharCode(97 + i) };
-      return { ...r, part, cell, points: per, got: r.ok ? per : 0 };
+      return { ...r, part, cell, tab: wb.sheetOrder.find((t) => wb.sheets[t] === cells), points: per, got: r.ok ? per : 0 };
     });
     const question: Question = { id: `${P.id}-q${q.n}`, seed: 0, kind: q.kind, topic: q.topic, title: q.title, prompt: plain(q.text), parts: parts.map((p) => p.part) };
     return { q: question, index: q.n - 1, section: PAPER_SECTIONS[q.section], sheetFound: !!cells, parts, got: parts.reduce((t, p) => t + p.got, 0), total: q.points };

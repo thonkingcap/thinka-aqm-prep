@@ -19,7 +19,8 @@ export function gradeDiag(wb: ReadWorkbook, P: DPaper): WorkbookGrade {
   const questions: QuestionGrade[] = [];
   let liveTrouble = false;
   for (const s of P.sections) {
-    const cells = wb.sheets[s.tab] ?? wb.sheets[wb.sheetOrder.find((n) => n.trim().toLowerCase() === s.tab.toLowerCase()) ?? ""];
+    const tab = wb.sheets[s.tab] ? s.tab : wb.sheetOrder.find((n) => n.trim().toLowerCase() === s.tab.toLowerCase());
+    const cells = tab ? wb.sheets[tab] : undefined;
     const get = asCtx(cells);
     for (const q of s.questions) {
       if (!q.parts.length) continue;
@@ -50,7 +51,7 @@ export function gradeDiag(wb: ReadWorkbook, P: DPaper): WorkbookGrade {
           const ra = gradeCell(cells?.[p.cell], { ...gp, answer: alt, traps: undefined });
           if (ra.ok) r = { ...ra, answer: r.answer };
         }
-        return { ...r, part: gp, cell: p.cell, points: per, got: r.ok ? per : 0 };
+        return { ...r, part: gp, cell: p.cell, tab, points: per, got: r.ok ? per : 0 };
       });
       for (const x of parts) {
         const need = q.parts.find((p) => p.cell === x.cell)?.requires;

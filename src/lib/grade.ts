@@ -24,10 +24,16 @@ export type PartGrade = {
   answer: string;
   points: number;
   got: number;
+  /** The sheet tab the cell is on (for the review snapshot and Claude's check). */
+  tab?: string;
+  /** Set when Claude's second look changed or flagged this part (see lib/aiCheck.ts). */
+  ai?: { kind: string; note: string; cell?: string; credited?: boolean };
 };
 export type QuestionGrade = { q: Question; index: number; section?: string; sheetFound: boolean; parts: PartGrade[]; got: number; total: number };
 export type WorkbookKind = "mock" | "set" | "diag" | "topic" | "mix" | "exam" | "spec" | "area" | "exam3" | "chi" | "paper" | "l18" | "lesson";
-export type WorkbookGrade = { kind: WorkbookKind; n: number; id: string; title: string; questions: QuestionGrade[]; got: number; total: number; notes: string[] };
+export type WorkbookGrade = { kind: WorkbookKind; n: number; id: string; title: string; questions: QuestionGrade[]; got: number; total: number; notes: string[];
+  /** The uploaded workbook itself (set by UploadBox), for the review snapshots and Claude's check. Not saved. */
+  book?: ReadWorkbook };
 
 export function identify(id: string | null): { kind: WorkbookKind; n: number } | null {
   const raw = (id ?? "").trim();
@@ -116,7 +122,7 @@ export function gradeWorkbook(wb: ReadWorkbook): WorkbookGrade {
     const parts: PartGrade[] = q.parts.map((p) => {
       const cell = sheet.answerCells[p.id];
       const r = gradeCell(cells?.[cell], p);
-      return { ...r, part: p, cell, points: perPart, got: r.ok ? perPart : 0 };
+      return { ...r, part: p, cell, tab: sheet.name, points: perPart, got: r.ok ? perPart : 0 };
     });
     const got = parts.reduce((s, x) => s + x.got, 0);
     return { q, index: i, section: sections[i], sheetFound: !!cells, parts, got, total: parts.length * perPart };

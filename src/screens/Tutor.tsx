@@ -67,7 +67,7 @@ const STARTERS = [
   "How do I tell from H₀ whether it's a left, right or two-tailed test?",
 ];
 
-function ToolLedger({ runs }: { runs: ToolRun[] }) {
+export function ToolLedger({ runs }: { runs: ToolRun[] }) {
   return (
     <details className="tool-ledger">
       <summary><Calculator size={14} aria-hidden="true" /> Calculated in Excel · {runs.length} formula{runs.length === 1 ? "" : "s"}</summary>
@@ -86,7 +86,7 @@ function ToolLedger({ runs }: { runs: ToolRun[] }) {
 }
 
 /** A practice set Dr Phil built: download it, and upload the finished file right here to have it marked. */
-function SetCard({ set }: { set: TutorSet }) {
+export function SetCard({ set }: { set: TutorSet }) {
   const [marking, setMarking] = useState(false);
   const [graded, setGraded] = useState<WorkbookGrade | null>(null);
   return (

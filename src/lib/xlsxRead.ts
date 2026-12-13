@@ -8,6 +8,8 @@ export type ReadWorkbook = {
   sheets: Record<string, Record<string, CellVal>>;
   sheetOrder: string[];
   thinkaId: string | null;
+  /** Each sheet's formulas by cell ("=AVERAGE(B2:B9)"); cells filled from a shared formula say where from. */
+  formulas?: Record<string, Record<string, string>>;
 };
 
 const NOT_XLSX = "That file isn't an Excel workbook (.xlsx). In Excel use File → Save As → Excel Workbook (.xlsx).";
@@ -146,8 +148,9 @@ function numOrStr(raw: string): CellVal {
   return raw.trim() !== "" && Number.isFinite(n) ? n : raw;
 }
 
-function readSheet(xml: string, shared: string[]): Record<string, CellVal> {
+function readSheet(xml: string, shared: string[], formulas: Record<string, string> = {}): Record<string, CellVal> {
   const out: Record<string, CellVal> = {};
+  const sharedF = new Map<string, { at: string; f: string }>();
   const sdStart = xml.search(/<(?:[\w.-]+:)?sheetData[\s>/]/);
   if (sdStart < 0) return out;
   const sdEnd = closeIndex(xml, "sheetData", sdStart);
@@ -170,7 +173,19 @@ function readSheet(xml: string, shared: string[]): Record<string, CellVal> {
       else { const v = innerText(xml, "v", t.end, end); if (v !== null) val = decodeOoxml(v); }
     } else {
       const v = innerText(xml, "v", t.end, end);
-      const hasF = innerText(xml, "f", t.end, end) !== null;
+      const fText = innerText(xml, "f", t.end, end);
+      const hasF = fText !== null;
+      if (hasF) {
+        const fm = /<(?:[\w.-]+:)?f(\s[^>]*)?\/?>/.exec(xml.slice(t.end, end));
+        const fa = parseAttrs(fm?.[1] ?? "");
+        if (fText.trim()) {
+          formulas[addr] = `=${fText.trim()}`;
+          if (fa.t === "shared" && fa.si !== undefined) sharedF.set(fa.si, { at: addr, f: fText.trim() });
+        } else if (fa.t === "shared" && fa.si !== undefined && sharedF.has(fa.si)) {
+          const m = sharedF.get(fa.si)!;
+          formulas[addr] = `(filled from ${m.at}: =${m.f})`;
+        }
+      }
       if (v === null || (v === "" && type !== "str" && type !== "s")) val = hasF ? null : undefined; // formula w/o cached value → null; empty → skip
       else if (type === "s") val = shared[Number(v)] ?? "";
       else if (type === "str") val = decodeOoxml(v);
@@ -227,6 +242,7 @@ export function readXlsx(bytes: Uint8Array): ReadWorkbook {
   try { shared = readSharedStrings(getText(files, sharedPath)); } catch { throw new Error(DAMAGED); }
 
   const sheets: Record<string, Record<string, CellVal>> = {};
+  const formulas: Record<string, Record<string, string>> = {};
   const sheetOrder: string[] = [];
   let definedId: string | null = null;
   for (const t of tags(wbXml)) {
@@ -243,7 +259,7 @@ export function readXlsx(bytes: Uint8Array): ReadWorkbook {
     if (rels[rid].type && !/\/worksheet$/.test(rels[rid].type)) continue; // skip chartsheets/dialogsheets
     const xml = getText(files, rels[rid].target);
     if (xml === null) continue;
-    try { sheets[name] = readSheet(xml, shared); } catch { throw new Error(DAMAGED); }
+    try { formulas[name] = {}; sheets[name] = readSheet(xml, shared, formulas[name]); } catch { throw new Error(DAMAGED); }
     sheetOrder.push(name);
   }
   if (!sheetOrder.length) throw new Error(DAMAGED);
@@ -257,5 +273,5 @@ export function readXlsx(bytes: Uint8Array): ReadWorkbook {
     }
   }
   if (thinkaId === null && definedId) thinkaId = definedId;
-  return { sheets, sheetOrder, thinkaId };
+  return { sheets, sheetOrder, thinkaId, formulas };
 }

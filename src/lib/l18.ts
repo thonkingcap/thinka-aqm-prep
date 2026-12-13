@@ -200,7 +200,7 @@ export function gradeL18(wb: ReadWorkbook, k: number): WorkbookGrade {
     const parts: PartGrade[] = q.specs.map((s, i) => {
       const { cell, r } = locate(cells, q.n, s, wb, S.starts);
       const part = { ...(s as unknown as Part), id: String.fromCharCode(97 + i) };
-      return { ...r, part, cell, points: 1, got: r.ok ? 1 : 0 };
+      return { ...r, part, cell, tab: wb.sheetOrder.find((t) => wb.sheets[t] === cells), points: 1, got: r.ok ? 1 : 0 };
     });
     const question: Question = { id: `${S.id}-q${q.n}`, seed: 0, kind: q.kind, topic: q.topic, title: q.title, prompt: q.text, parts: parts.map((p) => p.part) };
     return { q: question, index: q.n - 1, section: "Lesson 18", sheetFound: !!cells, parts, got: parts.reduce((t, p) => t + p.got, 0), total: parts.length };

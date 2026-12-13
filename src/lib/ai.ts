@@ -6,6 +6,9 @@ import { providerFor, resolveModel } from "./provider.ts";
 import { addUsage } from "./spend.ts";
 import { logClaude, type ClaudeFeature } from "./usage.ts";
 import type { CustomSpec } from "./sets.ts";
+import type { WorkbookGrade } from "./grade.ts";
+import type { ReadWorkbook } from "./xlsxRead.ts";
+import { CHECK_SYSTEM, CHECK_TOOL, checkId, checkPrompt, parseCheck, type CheckResult } from "./gradeCheck.ts";
 import {
   MARK_TOOL, MARK_SYSTEM, markPrompt, parseMarks, BLANK_MARK, isBlank, RECALL_SYSTEM, recallPrompt,
   DESIGN_TOOL, DESIGN_SYSTEM, designPrompt, specFromDesign,
@@ -28,7 +31,7 @@ export function isToolChoiceError(e: unknown): boolean {
 }
 
 /** One request that must answer with `tool`; returns the tool's input object. */
-async function forcedToolCall(feature: ClaudeFeature, apiKey: string, keyFp: string, system: string, user: string, tool: Tool, maxTokens: number, signal?: AbortSignal): Promise<unknown> {
+async function forcedToolCall(feature: ClaudeFeature, apiKey: string, keyFp: string, system: string, user: string, tool: Tool, maxTokens: number, signal?: AbortSignal, opts: { noThinking?: boolean } = {}): Promise<unknown> {
   let p = providerFor(apiKey);
   logClaude(feature);
   const client = makeClient(apiKey);
@@ -44,6 +47,8 @@ async function forcedToolCall(feature: ClaudeFeature, apiKey: string, keyFp: str
         system: forced ? system : `${system}\n\nAnswer only by calling the ${tool.name} tool, once, with no text before or after it.`,
         tools: [tool],
         tool_choice: forced ? { type: "tool", name: tool.name } : { type: "auto" },
+        // The shared key's model thinks by default; on a long input that can spend the whole budget before the tool call.
+        ...(opts.noThinking ? { thinking: { type: "disabled" as const } } : {}),
         messages: [{ role: "user", content: user }],
       },
       { signal },
@@ -132,4 +137,11 @@ export async function writeExamQuestions(apiKey: string, keyFp: string, brief: s
 export async function coachExam3(apiKey: string, keyFp: string, lines: string[], score: string, signal?: AbortSignal): Promise<CoachAdvice> {
   const input = await forcedToolCall("plan", apiKey, keyFp, COACH_SYSTEM, coachPrompt(lines, score), COACH_TOOL, 1200, signal);
   return parseAdvice(input);
+}
+
+/** Claude's second look at a marked upload (lib/gradeCheck.ts verifies whatever it finds before the score moves). */
+export async function checkGrading(apiKey: string, keyFp: string, g: WorkbookGrade, wb: ReadWorkbook, signal?: AbortSignal): Promise<CheckResult> {
+  const ids = g.questions.flatMap((q) => q.parts.map((p) => checkId(q, p)));
+  const input = await forcedToolCall("mark", apiKey, keyFp, CHECK_SYSTEM, checkPrompt(g, wb), CHECK_TOOL, 3000, signal, { noThinking: true });
+  return parseCheck(input, ids);
 }

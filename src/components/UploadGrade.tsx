@@ -1,17 +1,22 @@
 // Upload a filled-in workbook, grade it on this device, and show the review: what went well, what to
 // work on, every part with the formula that gets it, the likely slip behind each wrong number, and the
 // written answers (marked by Claude on the student's key, or self-marked against the model answer).
-import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
-import { Check, FileSpreadsheet, LoaderCircle, MessageSquare, Sparkles, Upload, X } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { Check, ClipboardList, FileSpreadsheet, LoaderCircle, MessageSquare, ScanSearch, Sparkles, Upload, X } from "lucide-react";
 import { readXlsx } from "../lib/xlsxRead.ts";
 import { gradeWorkbook, setLessonGrader, isLessonWorkbookId, type PartGrade, type QuestionGrade, type WorkbookGrade } from "../lib/grade.ts";
 import { addAttempt } from "../lib/progress.ts";
 import { saveResult, scoreDiagnostic, exam3Result } from "../lib/plan.ts";
-import { markWritten } from "../lib/ai.ts";
+import { markWritten, checkGrading } from "../lib/ai.ts";
+import { applyCheck } from "../lib/gradeCheck.ts";
 import { useSession } from "../session.tsx";
 import { useOnline } from "../lib/online.ts";
 import { Formula } from "./ui.tsx";
 import "../screens/mocks.css";
+import "./review.css";
+
+// Review mode is its own chunk: it carries the tutor chat and the practice-exam maker.
+const ReviewMode = lazy(() => import("./Review.tsx"));
 
 const SCORES = "aqm.uploadScores.v1";
 export type SavedScore = { got: number; total: number; best: number; ts: number };
@@ -43,6 +48,7 @@ export function UploadBox({ onGraded }: { onGraded: (g: WorkbookGrade) => void }
       const wb = readXlsx(bytes);
       if (isLessonWorkbookId(wb.thinkaId)) setLessonGrader((await import("../lib/lessons/grader.ts")).gradeAny);
       const g = gradeWorkbook(wb);
+      g.book = wb; // kept in memory for Claude's check and the review snapshots
       saveScore(g.id || `${g.kind}:${g.n}`, g.got, g.total);
       for (const qg of g.kind === "lesson" ? [] : g.questions) {
         const marked = qg.parts.filter((p) => p.status !== "written");
@@ -107,8 +113,12 @@ function topicLinks(t: string): { name: string; learn: string; practise: string 
   return { name: i?.name ?? t, learn: `#/learn/${i?.learn ?? ""}`, practise: `#/area/${i?.area ?? "ci"}` };
 }
 
-export function GradeReport({ g, onClose, onMarks }: { g: WorkbookGrade; onClose?: () => void; onMarks?: (scores: Record<string, number>) => void }) {
+export function GradeReport({ g: graded, onClose, onMarks }: { g: WorkbookGrade; onClose?: () => void; onMarks?: (scores: Record<string, number>) => void }) {
   const { askTutor, apiKey, fp } = useSession();
+  // The grade shown: the site's marking, then with Claude's verified findings applied.
+  const [g, setG] = useState(graded);
+  const [check, setCheck] = useState<{ state: "idle" | "checking" | "done" | "failed"; summary?: string; credited?: number; points?: number; flags?: number }>({ state: "idle" });
+  const [reviewing, setReviewing] = useState(false);
   // Written parts: score 0, 0.5 or 1 each, from Claude or the student.
   const [marks, setMarks] = useState<Record<string, { score: number; feedback?: string; by: "claude" | "self" }>>({});
   const [marking, setMarking] = useState(false);
@@ -120,6 +130,24 @@ export function GradeReport({ g, onClose, onMarks }: { g: WorkbookGrade; onClose
   const got = g.got + writtenGot;
   const pct = g.total ? Math.round((100 * got) / g.total) : 0;
   const allMarked = written.every(({ q, p }) => marks[partKey(q, p)]);
+
+  // Claude double-checks the marking once per upload: answers in moved cells, typed-in numbers, wrong ranges.
+  // The site re-marks any cell Claude points to; nothing Claude says moves the score unverified.
+  const checkable = !!graded.book && graded.questions.some((q) => q.parts.some((p) => p.status !== "written"));
+  useEffect(() => {
+    setG(graded);
+    if (!checkable || !apiKey || !online) { setCheck({ state: "idle" }); return; }
+    const ac = new AbortController();
+    setCheck({ state: "checking" });
+    checkGrading(apiKey, fp ?? "", graded, graded.book!, ac.signal).then((res) => {
+      if (ac.signal.aborted) return;
+      const a = applyCheck(graded, graded.book!, res);
+      setG(a.g);
+      if (a.points) saveScore(graded.id || `${graded.kind}:${graded.n}`, a.g.got, a.g.total);
+      setCheck({ state: "done", summary: res.summary, credited: a.credited, points: a.points, flags: a.flags });
+    }).catch(() => { if (!ac.signal.aborted) setCheck({ state: "failed" }); });
+    return () => ac.abort();
+  }, [graded]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const scores = Object.fromEntries(Object.entries(marks).map(([k, m]) => [k, m.score]));
     if (g.kind === "exam3" && Object.keys(scores).length) saveResult(exam3Result(g, scores));
@@ -186,6 +214,7 @@ export function GradeReport({ g, onClose, onMarks }: { g: WorkbookGrade; onClose
     bySection.set(q.section, s);
   }
   const wrong = g.questions.flatMap((q) => q.parts.filter((p) => !p.ok && p.status !== "written").map((p) => ({ q, p })));
+  const wrongCount = wrong.length + written.filter(({ q, p }) => (marks[partKey(q, p)]?.score ?? 1) < 1).length;
 
   function explain() {
     askTutor(
@@ -205,6 +234,27 @@ export function GradeReport({ g, onClose, onMarks }: { g: WorkbookGrade; onClose
         {onClose && <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close the report"><X size={16} aria-hidden="true" /></button>}
       </div>
       {g.notes.filter((n) => !(allMarked && n.includes("written answer"))).map((n) => <p key={n} className="notice">{n}</p>)}
+
+      {check.state === "checking" && <p className="check-bar" role="status"><LoaderCircle size={14} className="spin" aria-hidden="true" />Claude is double-checking the marking (moved cells, typed-in numbers, wrong ranges). Your score may go up.</p>}
+      {check.state === "done" && (
+        <div className="check-bar" role="status">
+          <ScanSearch size={14} aria-hidden="true" />
+          <div>
+            <b>Claude's check:</b> {check.summary || "The marking looks right."}
+            {(check.credited ?? 0) > 0 && <div>+{Number.isInteger(check.points) ? check.points : check.points!.toFixed(1)} point{check.points === 1 ? "" : "s"}: {check.credited} answer{check.credited === 1 ? " was" : "s were"} found in the wrong cell, and re-marked by the site. On the real exam, keep every answer in its own cell.</div>}
+            {(check.flags ?? 0) > 0 && <div>{check.flags} thing{check.flags === 1 ? "" : "s"} to know, marked <Sparkles size={11} aria-hidden="true" /> below.</div>}
+          </div>
+        </div>
+      )}
+      {check.state === "failed" && <p className="hint">Claude's double-check didn't run this time; the site's marking above stands.</p>}
+
+      {wrongCount > 0 && (
+        <div className="review-cta">
+          <p><b>{wrongCount} mistake{wrongCount === 1 ? "" : "s"}.</b> <span className="hint">Go through them one at a time with Dr Phil, log why each went wrong, then get practice aimed at them.</span></p>
+          <button className="btn btn-primary" onClick={() => setReviewing(true)}><ClipboardList size={16} aria-hidden="true" />Review my mistakes</button>
+        </div>
+      )}
+      {reviewing && <Suspense fallback={null}><ReviewMode g={g} marks={marks} onClose={() => setReviewing(false)} /></Suspense>}
 
       {topics.length > 0 && (
         <div className="review-split">
@@ -272,6 +322,7 @@ export function GradeReport({ g, onClose, onMarks }: { g: WorkbookGrade; onClose
                     <tr key={p.part.id} className={p.ok ? "" : "miss"}>
                       <td className="lbl">
                         <div>{p.part.id}) {p.part.label}</div>
+                        {p.ai && <div className="ai-note"><Sparkles size={11} aria-hidden="true" /> <b>{p.ai.credited ? `Credited (found in ${p.ai.cell})` : "Claude"}:</b> {p.ai.note}</div>}
                         {!p.ok && (
                           <div className="report-fix">
                             {p.slip && <span className="slip-note"><b>Likely slip:</b> {p.slip}</span>}
