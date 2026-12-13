@@ -160,7 +160,7 @@ const quartiles: BlockMaker = {
     const names = ["Min", "Quartile 1 (Q1)", "Quartile 2 (Q2)", "Quartile 3 (Q3)", "Max"];
     const q = [0, 1, 2, 3, 4].map((k) => pctInc(x, k / 4));
     const qe = [0, 1, 2, 3, 4].map((k) => (k === 0 || k === 4 ? NaN : pctExc(x, k / 4)));
-    const iqrE = qe[3] - qe[1], upE = qe[3] + 1.5 * iqrE, loE = qe[1] - 1.5 * iqrE;
+    const iqrE = qe[3] - qe[1], upE = Math.min(q[4], qe[3] + 1.5 * iqrE), loE = Math.max(q[0], qe[1] - 1.5 * iqrE);
     const r = TOP + 1;
     names.forEach((nm, k) => {
       S.given(`E${r + k}`, k);
@@ -180,18 +180,29 @@ const quartiles: BlockMaker = {
       alts: altsFor(iqr, iqrE, defTol(iqr)),
       traps: traps(iqr, defTol(iqr), [{ value: range, why: "That is the range (max − min), not the IQR (Q3 − Q1)." }], altsFor(iqr, iqrE, defTol(iqr))),
     });
-    const up = q[3] + 1.5 * iqr, lo = q[1] - 1.5 * iqr;
+    // The whiskers stop at the data: the upper one is the smaller of the max and Q3 + 1.5·IQR, the lower one the greater of the min and Q1 − 1.5·IQR.
+    const upRaw = q[3] + 1.5 * iqr, loRaw = q[1] - 1.5 * iqr;
+    const up = Math.min(q[4], upRaw), lo = Math.max(q[0], loRaw);
+    const upWhy = upRaw > q[4] ? `Here Q3 + 1.5 × IQR = ${+upRaw.toFixed(4)} is past the max ${q[4]}, so the whisker is the max.` : `Here Q3 + 1.5 × IQR = ${+upRaw.toFixed(4)} is below the max ${q[4]}, so the whisker is Q3 + 1.5 × IQR.`;
+    const loWhy = loRaw < q[0] ? `Here Q1 − 1.5 × IQR = ${+loRaw.toFixed(4)} is below the min ${q[0]}, so the whisker is the min.` : `Here Q1 − 1.5 × IQR = ${+loRaw.toFixed(4)} is above the min ${q[0]}, so the whisker is Q1 − 1.5 × IQR.`;
     S.ask(`D${r2 + 3}`, {
-      label: "Upper whisker (Q3 + 1.5·IQR)", cell: `F${r2 + 3}`, answer: up, formula: `=F${r + 3}+1.5*F${r2 + 2}`,
-      explain: `As in the Lesson 4 data sheet: upper whisker = Q3 + 1.5 × IQR (on a boxplot, if this is higher than the max it stops at the max). Quartiles from ${EXC_OK}`,
+      label: "Upper whisker: smaller of Max and Q3 + 1.5·IQR", cell: `F${r2 + 3}`, answer: up, formula: `=MIN(F${r + 4},F${r + 3}+1.5*F${r2 + 2})`,
+      explain: `The upper whisker is the smaller of the MAX and Q3 + 1.5 × IQR: =MIN(max, Q3+1.5*IQR). ${upWhy} Quartiles from ${EXC_OK}`,
       alts: altsFor(up, upE, defTol(up)),
-      traps: traps(up, defTol(up), [{ value: q[3] + iqr, why: "Forgot the 1.5: it is Q3 + 1.5 × IQR." }, { value: q[4] + 1.5 * iqr, why: "Start from Q3, not the max." }], altsFor(up, upE, defTol(up))),
+      traps: traps(up, defTol(up), [
+        { value: upRaw, why: `Q3 + 1.5 × IQR is past the max, and a whisker never goes beyond the data: the upper whisker is the smaller of the MAX and Q3 + 1.5 × IQR, so here it is the max.` },
+        { value: Math.min(q[4], q[3] + iqr), why: "Forgot the 1.5: it is the smaller of the max and Q3 + 1.5 × IQR." },
+        { value: q[4] + 1.5 * iqr, why: "Start from Q3, not the max." },
+      ], altsFor(up, upE, defTol(up))),
     });
     S.ask(`D${r2 + 4}`, {
-      label: "Lower whisker (Q1 − 1.5·IQR)", cell: `F${r2 + 4}`, answer: lo, formula: `=F${r + 1}-1.5*F${r2 + 2}`,
-      explain: `Lower whisker = Q1 − 1.5 × IQR (on a boxplot, if this is lower than the min it stops at the min). Quartiles from ${EXC_OK}`,
+      label: "Lower whisker: greater of Min and Q1 − 1.5·IQR", cell: `F${r2 + 4}`, answer: lo, formula: `=MAX(F${r},F${r + 1}-1.5*F${r2 + 2})`,
+      explain: `The lower whisker is the greater of the MIN and Q1 − 1.5 × IQR: =MAX(min, Q1-1.5*IQR). ${loWhy} Quartiles from ${EXC_OK}`,
       alts: altsFor(lo, loE, defTol(lo)),
-      traps: traps(lo, defTol(lo), [{ value: q[1] - iqr, why: "Forgot the 1.5: it is Q1 − 1.5 × IQR." }], altsFor(lo, loE, defTol(lo))),
+      traps: traps(lo, defTol(lo), [
+        { value: loRaw, why: `Q1 − 1.5 × IQR is below the min, and a whisker never goes beyond the data: the lower whisker is the greater of the MIN and Q1 − 1.5 × IQR, so here it is the min.` },
+        { value: Math.max(q[0], q[1] - iqr), why: "Forgot the 1.5: it is the greater of the min and Q1 − 1.5 × IQR." },
+      ], altsFor(lo, loE, defTol(lo))),
     });
     // A percentile, asked the way the exams ask it.
     const style = pick(rng, [
@@ -212,12 +223,12 @@ const quartiles: BlockMaker = {
       tab: "Quartiles and IQR", title: "Quartiles, IQR and whiskers",
       text: [
         `${ctx.story} The ${n} values are in column B.`,
-        "Fill the quartile table with QUARTILE.INC pointing at the quart numbers in column E (as in Homework 3), then the range, mid range, IQR and the boxplot whiskers. (QUARTILE.EXC answers are accepted too; it has no quart 0 or 4, so use MIN and MAX there.)",
+        "Fill the quartile table with QUARTILE.INC pointing at the quart numbers in column E (as in Homework 3), then the range, mid range, IQR and the boxplot whiskers (upper whisker = the smaller of MAX and Q3 + 1.5·IQR; lower whisker = the greater of MIN and Q1 − 1.5·IQR). (QUARTILE.EXC answers are accepted too; it has no quart 0 or 4, so use MIN and MAX there.)",
         "Last, answer the percentile question with PERCENTILE.INC (or PERCENTILE.EXC).",
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        "Insert a Box and Whisker chart of column B (Insert > Statistic chart > Box and Whisker), with a title and an axis title giving the unit. Self-check: the box runs from about Q1 to Q3 with a line at the median, and any points drawn beyond the whiskers are outside Q1 − 1.5·IQR or Q3 + 1.5·IQR. (Excel's box uses its own quartile method, so it can differ slightly from QUARTILE.INC.)",
+        "Insert a Box and Whisker chart of column B (Insert > Statistic chart > Box and Whisker), with a title and an axis title giving the unit. Self-check: the box runs from about Q1 to Q3 with a line at the median, and the whiskers end at your whisker cells (the smaller of MAX and Q3 + 1.5·IQR on top, the greater of MIN and Q1 − 1.5·IQR below), and any points drawn beyond them are outside Q1 − 1.5·IQR or Q3 + 1.5·IQR. (Excel's box uses its own quartile method, so it can differ slightly from QUARTILE.INC.)",
       ],
     };
   },
@@ -370,7 +381,7 @@ export const LESSON_04: Lesson = {
     { term: "Variance", text: "The mean absolute difference (MAD) exists but \"no one uses it!\" Instead people use the population variance σ² = Σ(Xᵢ − μ)²/N. The sample variance has a slightly different expression: s² = Σ(Xᵢ − x̄)²/(n − 1). Excel: VAR.P for a population, VAR.S for a sample (Homework 3 uses VAR.S).", source: "Lesson 4, notes › Dispersion B7–B17 (formulas written as standard; the notes give them as equations)" },
     { term: "Standard deviation", text: "The square root of the variance. The population standard deviation is σ (sigma); the sample standard deviation is S. Excel: STDEV.S for a sample.", source: "Lesson 4, notes › Dispersion B20–B25; Homework 3, solutions H11" },
     { term: "Quartiles and IQR", text: "QUARTILE.INC(data, k) for k = 0, 1, 2, 3, 4 gives the Min, Quartile 1 (25%), Quartile 2 (50%, the median), Quartile 3 (75%) and the Max. IQR = Q3 − Q1. (His Fall 2026 Exam 1 key used QUARTILE.EXC instead, which has quart 1–3 only; this site accepts both.)", source: "Lesson 4, Data › Computer Repair Times G17–G25; Homework 3, solutions J17–J21, H25" },
-    { term: "Whiskers (boxplot)", text: "Upper whisker = Q3 + 1.5·IQR (if higher than max, then equal to max). Lower whisker = Q1 − 1.5·IQR (if lower than min, then equal to min).", source: "Lesson 4, Data › Computer Repair Times G26–I27; Homework 3, solutions H26–H27" },
+    { term: "Whiskers (boxplot)", text: "The upper whisker is the smaller of MAX and Q3 + 1.5·IQR: =MIN(max, Q3+1.5*IQR). The lower whisker is the greater of MIN and Q1 − 1.5·IQR: =MAX(min, Q1-1.5*IQR). A whisker never reaches past the data.", source: "Lesson 4, Data › Computer Repair Times G26–I27; Homework 3, solutions H26–H27" },
     { term: "Coefficient of variation (CV)", text: "The standard deviation divided by the mean: =Stdev/Mean.", source: "Lesson 4, Data › Computer Repair Times G12; Homework 3, solutions H12" },
     { term: "Z-score and outliers", text: "The Z-score of a value is (Xᵢ − x̄)/S, its distance from the mean in standard deviations. On the repair-times sheet, outliers are values with z more than 2 or less than −2, and extreme outliers have z more than 3 or less than −3.", source: "Lesson 4, Data › Computer Repair Times D3, K4–K10; Homework 3, solutions D4, L5–L10" },
     { term: "Percentile", text: "PERCENTILE.INC(data, k) gives the value with a fraction k of the data below it; Homework 3 finds the 90th percentile with k = 0.9.", source: "Homework 3, solutions › Computer Repair Times G30–I30" },
@@ -406,7 +417,8 @@ export const LESSON_04: Lesson = {
         { say: "Quartiles 0 to 4 (quart number in H17:H21)", formula: "=QUARTILE.INC($B$4:$B$253,H17) … filled down", result: "5, 11, 14, 17, 40" },
         { say: "Range and mid range", formula: "=J21-J17  and  =AVERAGE(J17,J21)", result: "35 and 22.5" },
         { say: "IQR", formula: "=J20-J18", result: "6" },
-        { say: "Upper and lower whiskers", formula: "=J20+1.5*H25  and  =J18-1.5*H25", result: "26 and 2 (2 is below the min 5, so on the boxplot the whisker stops at 5)" },
+        { say: "Upper whisker: the smaller of the max and Q3 + 1.5·IQR (17 + 9 = 26 is below the max 40)", formula: "=MIN(J21,J20+1.5*H25)", result: "26" },
+        { say: "Lower whisker: the greater of the min and Q1 − 1.5·IQR (11 − 9 = 2 is below the min 5)", formula: "=MAX(J17,J18-1.5*H25)", result: "5" },
         { say: "90th percentile", formula: "=PERCENTILE.INC(B4:B253,0.9)", result: "21.1" },
       ],
       takeaway: "Sample data: VAR.S and STDEV.S. Quartiles with QUARTILE.INC and the quart number 0–4.",
@@ -433,7 +445,9 @@ export const LESSON_04: Lesson = {
     { q: "Which of these are all measures of dispersion?", options: ["Mean, median, mode", "Range, variance, standard deviation", "Mean, variance, mode", "Median, range, mode"], answer: 1, why: "Range, variance and standard deviation measure spread; mean, median and mode measure central tendency (Spring 2026 Exam 1, Q1–2)." },
     { q: "Your data are a sample of 40 repair times. Which Excel function gives the variance he wants?", options: ["VAR.P", "VAR.S", "STDEV.S", "DEVSQ"], answer: 1, why: "The sample variance divides by n − 1: VAR.S. VAR.P divides by n and is for a whole population." },
     { q: "How is the coefficient of variation computed in Homework 3?", options: ["Mean ÷ standard deviation", "Standard deviation ÷ mean", "Variance ÷ mean", "Range ÷ mean"], answer: 1, why: "CV = Stdev/Mean (=H11/H6 in the solutions)." },
-    { q: "Q1 = 11 and Q3 = 17. What is the upper whisker by his formula?", options: ["23", "26", "28", "17"], answer: 1, why: "IQR = 17 − 11 = 6 and the upper whisker is Q3 + 1.5·IQR = 17 + 9 = 26 (Homework 3)." },
+    { q: "Min = 5, Q1 = 11, Q3 = 17, Max = 40. What is the upper whisker?", options: ["23", "26", "40", "17"], answer: 1, why: "IQR = 17 − 11 = 6, so Q3 + 1.5·IQR = 17 + 9 = 26. The upper whisker is the smaller of MAX (40) and 26, so it is 26." },
+    { q: "Same data: Min = 5, Q1 = 11, Q3 = 17. What is the lower whisker?", options: ["2", "5", "11", "−1"], answer: 1, why: "Q1 − 1.5·IQR = 11 − 9 = 2, which is below the min. The lower whisker is the greater of MIN (5) and 2, so it is 5." },
+    { q: "Max = 21, Q1 = 11, Q3 = 17. What is the upper whisker?", options: ["26", "21", "23", "17"], answer: 1, why: "Q3 + 1.5·IQR = 17 + 9 = 26, but the max is 21. The upper whisker is the smaller of the two: 21." },
     { q: "A value has a Z-score of 2.5. Using the repair-times definitions, it is…", options: ["Not an outlier", "An outlier but not an extreme outlier", "An extreme outlier", "Impossible to say without the median"], answer: 1, why: "z more than 2 makes it an outlier; it would need z more than 3 to be an extreme outlier." },
     { q: "\"What purchase amount are 90% of orders greater than?\" Which formula answers it?", options: ["=PERCENTILE.INC(data,0.9)", "=PERCENTILE.INC(data,0.1)", "=QUARTILE.INC(data,0.9)", "=PERCENTILE.INC(data,90)"], answer: 1, why: "90% above means 10% below, so it is the 10th percentile: k = 0.1 (Spring 2026 Exam 1 Q7 asked exactly this)." },
     { q: "Can the mean, median and mode of a sample all be the same value?", options: ["Yes", "No"], answer: 0, why: "True: for example 2, 2, 2 or 1, 2, 2, 3 (Fall 2025 Exam 1 Part 3(c))." },
