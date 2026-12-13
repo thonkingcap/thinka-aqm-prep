@@ -91,7 +91,7 @@ const viz: DSection = (() => {
   return {
     tab: "Visualization", title: "Visualization",
     items: [
-      { kind: "lead", text: "Table 1 shows data for four hospitals for the years 2019—2024. For each hospital the first column shows the number of patients admitted and the second shows the number of patients readmitted within 30 days of leaving, both in thousands." },
+      { kind: "lead", text: "Table 1 shows data for four hospitals for the years 2019–2024. For each hospital the first column shows the number of patients admitted and the second shows the number of patients readmitted within 30 days of leaving, both in thousands." },
       { kind: "q", n: 1, text: "Complete the third column for each hospital which shows the readmissions as a percentage of admissions.", points: 3 },
       { kind: "q", n: 2, text: "Insert an appropriate chart in the space provided which shows the readmissions as a percentage of admissions for each of the hospitals from 2019 to 2024.", points: 5 },
       { kind: "lead", text: "Table 2 shows the number of units (in thousands) a retailer sold online and in store in 2025 by product category." },
@@ -235,12 +235,12 @@ const sim: DSection = (() => {
     items: [
       { kind: "lead", text: "A shop sells e-bikes. It costs $30 to store a single e-bike in inventory per week. E-bikes are sold to customers for $1800. The shop incurs a loss of $400 if there is a customer but no e-bike in stock." },
       { kind: "lead", text: "The shop initially has 2 e-bikes in its inventory and wants to decide whether to restock 2 or 3 e-bikes per week. The number of customers per week is modelled as a random variable which is normally distributed with mean 4.5 and standard deviation 2." },
-      { kind: "q", n: 7, text: "Use the random number generator to simulate the demand for 97 weeks and insert your answer into the second column of Tables 4 and 5. Underneath each table give the mean and standard deviation of your 97 simulated numbers.", points: 2 },
+      { kind: "q", n: 7, text: "Use the random number generator (Data > Data Analysis > Random Number Generation: Number of Variables 1, Number of Random Numbers 97, Distribution Normal, Mean 4.5, Standard deviation 2, Output Range C9) to simulate the demand for weeks 4 to 100. Your numbers go in the Random number column of Table 4 (C9:C105); copy the same 97 numbers into the Random number column of Table 5 (N9:N105). Underneath each table give the mean and standard deviation of your 97 simulated numbers.", points: 2 },
       { kind: "lead", text: "It is unrealistic to have a decimal number of customers or a negative number of customers. Therefore:" },
       { kind: "q", n: 8, text: "In the third column of Tables 4 and 5 use the Excel formula =MAX(0,ROUND(simulated_number,0)) to change your simulated numbers to realistic numbers.", points: 1 },
       { kind: "q", n: 9, text: "Complete the remaining entries in Tables 4 and 5. Note that the first 3 weeks have been completed for you.", points: 4 },
-      { kind: "q", n: 10, text: "Find the average weekly net revenue for the simulations.", points: 1 },
-      { kind: "q", n: 11, text: "For both simulations produce a histogram of weekly net revenues using the Data Analysis Toolpak and insert them in the space provided (underneath Tables 4 and 5). Your histograms should have between 20 and 40 evenly spaced bins.", points: 2 },
+      { kind: "q", n: 10, text: "For each table, find the average weekly net revenue over all 100 weeks (including the 3 given weeks).", points: 1 },
+      { kind: "q", n: 11, text: "For both simulations produce a histogram of weekly net revenues using the Data Analysis Toolpak (Histogram tool: Input Range = the Net revenue column of the table, Bin Range = a column of bin edges you type, tick Chart Output) and put each one in the space provided underneath its table (from row 116). Your histograms should have between 20 and 40 evenly spaced bins.", points: 2 },
     ],
     cells: c, example,
     widths: { 2: 10, 3: 11, 13: 10, 14: 11 },
@@ -292,13 +292,13 @@ const normal: DSection = (() => {
   return {
     tab: "Normal distribution", title: "The normal distribution",
     items: [
-      { kind: "lead", text: "The amount of coffee a machine puts into a bag is normally distributed with mean 340g and standard deviation 6g." },
+      { kind: "lead", text: "The amount of coffee X that a machine puts into a bag is normally distributed with mean 340g and standard deviation 6g." },
       { kind: "q", n: 12, text: "What is the probability that a bag will have less than 330g?", points: 1 },
       { kind: "q", n: 13, text: "A bag cannot be sealed if it contains more than 352g. What is the probability that a filled bag cannot be sealed?", points: 1 },
       { kind: "q", n: 14, text: "What is the probability that a bag will have between 335g and 348g?", points: 1 },
-      { kind: "q", n: 15, text: "Under what amount are 90 percent of bags less than?", points: 1 },
-      { kind: "q", n: 16, text: "Maria buys 5 bags. Each bag is independent from the others. What is the probability that all 5 bags are within two standard deviations from 340g?", points: 1 },
-      { kind: "lead", text: "The number of hours a student spends on their phone each day is approximately normally distributed with mean 4 and standard deviation 2.5." },
+      { kind: "q", n: 15, text: "90 percent of bags contain less than what amount?", points: 1 },
+      { kind: "q", n: 16, text: "Maria buys 5 bags. Each bag is independent from the others. What is the probability that all 5 bags are within two standard deviations of 340g?", points: 1 },
+      { kind: "lead", text: "The number of hours Y a student spends on their phone each day is approximately normally distributed with mean 4 and standard deviation 2.5." },
       { kind: "q", n: 17, text: "What is the probability that a student spends a negative amount of time on their phone? I.e. the probability that the number of hours is less than zero.", points: 1 },
       { kind: "q", n: 18, text: "What is the value of x for which 80% of phone times are between 4−x and 4+x hours?", points: 1 },
       { kind: "lead", text: "Suppose we record the phone time of 12 students on one day. The time each student spends is independent from anyone else." },
@@ -312,10 +312,10 @@ const normal: DSection = (() => {
       { n: 14, points: 1, lesson: 10, title: "Probability between two values", parts: [{ label: "Pr(335 < X < 348)", cell: "C7", tone: "blue", format: "prob", answer: N(348) - N(335), formula: "=NORM.DIST(348,E3,E4,TRUE)-NORM.DIST(335,E3,E4,TRUE)", explain: "Pr(X < 348) − Pr(X < 335)." }] },
       { n: 15, points: 1, lesson: 10, title: "The 90th percentile", parts: [{ label: "90th percentile", cell: "C9", tone: "blue", answer: 340 + 6 * PhiInv(0.9), formula: "=NORM.INV(0.9,E3,E4)", explain: "NORM.INV(0.9, 340, 6): 90% of bags are below it.", traps: [{ value: 340 + 6 * PhiInv(0.1), why: "Used 0.1; 90% below means NORM.INV(0.9, …)." }] }] },
       { n: 16, points: 1, lesson: 11, title: "Independence: all five within 2 SD", parts: [{ label: "Pr(all 5 within 2σ)", cell: "C11", tone: "blue", format: "prob", answer: (Phi(2) - Phi(-2)) ** 5, formula: "=(NORM.S.DIST(2,TRUE)-NORM.S.DIST(-2,TRUE))^5", explain: "Within two SD of the mean has probability Φ(2) − Φ(−2) ≈ 0.9545 for each bag; independent, so raise it to the 5th power.", traps: [{ value: Phi(2) - Phi(-2), why: "That's one bag; for all 5 independent bags raise it to the power 5." }] }] },
-      { n: 17, points: 1, lesson: 10, title: "Probability of a negative value", parts: [{ label: "Pr(X < 0)", cell: "C13", tone: "blue", format: "prob", answer: p17, formula: "=NORM.DIST(0,E13,E14,TRUE)", explain: "NORM.DIST(0, 4, 2.5, TRUE): the normal model puts some probability below zero." }] },
+      { n: 17, points: 1, lesson: 10, title: "Probability of a negative value", parts: [{ label: "Pr(Y < 0)", cell: "C13", tone: "blue", format: "prob", answer: p17, formula: "=NORM.DIST(0,E13,E14,TRUE)", explain: "NORM.DIST(0, 4, 2.5, TRUE): the normal model puts some probability below zero." }] },
       { n: 18, points: 1, lesson: 10, title: "Symmetric interval around the mean", parts: [{ label: "x", cell: "C15", tone: "blue", answer: 2.5 * PhiInv(0.9), formula: "=NORM.INV(0.9,4,2.5)-4", explain: "80% in the middle leaves 10% in each tail, so 4 + x is the 90th percentile: NORM.INV(0.9, 4, 2.5) − 4.", traps: [{ value: 2.5 * PhiInv(0.8), why: "Used 0.8; the middle 80% leaves 10% in each tail, so use 0.9." }] }] },
-      { n: 19, points: 1, lesson: 11, title: "Independence: all twelve below 6", parts: [{ label: "Pr(all 12 < 6)", cell: "C17", tone: "blue", format: "prob", answer: S(6) ** 12, formula: "=NORM.DIST(6,4,2.5,TRUE)^12", explain: "Each student: NORM.DIST(6, 4, 2.5, TRUE); independent, so multiply 12 times." }] },
-      { n: 20, points: 1, lesson: 11, title: "At least one of twelve", parts: [{ label: "Pr(at least one < 0)", cell: "C19", tone: "blue", format: "prob", answer: 1 - (1 - p17) ** 12, formula: "=1-(1-C13)^12", explain: "1 − Pr(none of the 12 is negative) = 1 − (1 − Pr(X < 0))^12.", traps: [{ value: 12 * p17, why: "Multiplied by 12; use 1 − Pr(none)." }, { value: p17 ** 12, why: "That's all 12 negative; at least one is 1 − (1 − p)^12." }] }] },
+      { n: 19, points: 1, lesson: 11, title: "Independence: all twelve below 6", parts: [{ label: "Pr(all 12 have Y < 6)", cell: "C17", tone: "blue", format: "prob", answer: S(6) ** 12, formula: "=NORM.DIST(6,4,2.5,TRUE)^12", explain: "Each student: NORM.DIST(6, 4, 2.5, TRUE); independent, so multiply 12 times." }] },
+      { n: 20, points: 1, lesson: 11, title: "At least one of twelve", parts: [{ label: "Pr(at least one has Y < 0)", cell: "C19", tone: "blue", format: "prob", answer: 1 - (1 - p17) ** 12, formula: "=1-(1-C13)^12", explain: "1 − Pr(none of the 12 is negative) = 1 − (1 − Pr(Y < 0))^12.", traps: [{ value: 12 * p17, why: "Multiplied by 12; use 1 − Pr(none)." }, { value: p17 ** 12, why: "That's all 12 negative; at least one is 1 − (1 − p)^12." }] }] },
     ],
   };
 })();
@@ -325,7 +325,7 @@ const normal: DSection = (() => {
 // =====================================================================================================
 const prob: DSection = (() => {
   const c: Record<string, Cell> = {};
-  qn(c, 21, 3); hint(c, "E3", "Keep your answers exact as possible. Do not round.");
+  qn(c, 21, 3); hint(c, "E3", "Keep your answers as exact as possible. Do not round.");
   qn(c, 22, 5); qn(c, 23, 7); qn(c, 24, 9);
   qn(c, 25, 11); table(c, "C11", "Table 6"); hint(c, "H11", "Just write I or D in the pink cells only");
   ["H", "F", "E"].forEach((e, k) => { table(c, `${"DEF"[k]}12`, e, "center"); table(c, `C${13 + k}`, e, "center"); });
@@ -335,7 +335,7 @@ const prob: DSection = (() => {
   for (let j = 1; j <= 6; j++) c[`${DC[j - 1]}19`] = { v: j, role: "header", align: "center" };
   for (let i = 1; i <= 12; i++) c[`C${19 + i}`] = { v: i, role: "header", align: "center" };
   qn(c, 27, 33); table(c, "C34", "Table 8"); table(c, "C35", "x", "center"); table(c, "D35", "Pr(X=x)", "center");
-  qn(c, 28, 54); label(c, "C54", "Expectation of X"); label(c, "C56", "Variance of X"); hint(c, "G54", "Keep your answers exact as possible. Do not round.");
+  qn(c, 28, 54); label(c, "C54", "Expectation of X"); label(c, "C56", "Variance of X"); hint(c, "G54", "Keep your answers as exact as possible. Do not round.");
   qn(c, 29, 58); qn(c, 30, 60); label(c, "C60", "y-intercept"); label(c, "C62", "slope"); qn(c, 31, 64);
   const sumParts: DPart[] = [];
   for (let i = 1; i <= 12; i++) for (let j = 1; j <= 6; j++) {
@@ -369,7 +369,7 @@ const prob: DSection = (() => {
       { kind: "q", n: 26, text: "Complete the entries in Table 7 showing the sum of the two dice rolls.", points: 1 },
       { kind: "q", n: 27, text: "Complete the entries in Table 8. The first column contains the elements x from the sample space of X and the second column the probabilities Pr(X=x).", points: 1 },
       { kind: "q", n: 28, text: "Find the expectation and the variance of X.", points: 3 },
-      { kind: "lead", text: "The number of calories in a takeaway lunch order may be modelled as a continuous random variable X with values between 300 and 1200. The probability density function p(x) has the following properties:" },
+      { kind: "lead", text: "The number of calories in a takeaway lunch order may be modelled as a continuous random variable C with values between 300 and 1200. Its probability density function p(x), where x is a number of calories, has the following properties:" },
       { kind: "lead", text: "p(300) = p(1200) = 1/1800" },
       { kind: "lead", text: "p(500) is the greatest value of p" },
       { kind: "lead", text: "The graph of p is a straight line from x = 300 to x = 500 and a different straight line from x = 500 to x = 1200" },
@@ -392,15 +392,15 @@ const prob: DSection = (() => {
       { n: 26, points: 1, lesson: 9, title: "Table of sums of two dice", parts: sumParts },
       { n: 27, points: 1, lesson: 9, title: "Distribution of the sum", parts: distParts },
       { n: 28, points: 3, lesson: 9, title: "Expectation and variance of the sum", parts: [
-        { label: "Expectation of X", cell: "E54", tone: "blue", answer: E, formula: "=SUMPRODUCT(C36:C52,D36:D52)", explain: "E(X) = Σ x·Pr(X = x) = 10 (= 6.5 + 3.5)." },
-        { label: "Variance of X", cell: "E56", tone: "blue", answer: V, formula: "=SUMPRODUCT(C36:C52,C36:C52,D36:D52)-E54^2", explain: "Var(X) = Σ (x − E)²·Pr(X = x) = E(X²) − E(X)² = 178/12 ≈ 14.8333 (his key uses a column of (x − E)²).", traps: [{ value: Math.sqrt(V), why: "Gave the standard deviation; the variance is its square." }] },
+        { label: "Expectation of X", cell: "E54", tone: "blue", answer: E, formula: "=SUMPRODUCT(C36:C52,D36:D52)", explain: "Expectation of X = Σ x·Pr(X = x) = 10 (= 6.5 + 3.5)." },
+        { label: "Variance of X", cell: "E56", tone: "blue", answer: V, formula: "=SUMPRODUCT(C36:C52,C36:C52,D36:D52)-E54^2", explain: "Variance of X = Σ (x − expectation)²·Pr(X = x) = 178/12 ≈ 14.8333 (his key uses a helper column of (x − expectation)²; SUMPRODUCT of x², Pr(X = x) minus the expectation squared gives the same).", traps: [{ value: Math.sqrt(V), why: "Gave the standard deviation; the variance is its square." }] },
       ] },
       { n: 29, points: 2, lesson: 10, title: "Height of the density at its peak", parts: [{ label: "p(500)", cell: "C58", tone: "blue", answer: pk, tol: 1e-9, formula: "=2/(1200-300)-1/1800", explain: "The area is two trapezia: (1/1800 + p)/2 × 200 + (p + 1/1800)/2 × 700 = 450(1/1800 + p) = 1, so p(500) = 1/450 − 1/1800 = 1/600.", traps: [{ value: 2 / 900, why: "Treated it as a triangle; the line starts at p(300) = 1/1800, not 0." }] }] },
       { n: 30, points: 4, lesson: 10, title: "Equation of the falling line", parts: [
         { label: "y-intercept", cell: "E60", tone: "blue", answer: icpt, tol: 1e-9, formula: "=C58-E62*500", explain: "The line through (500, 1/600) and (1200, 1/1800) meets x = 0 at 1/600 + 500/630000 = 31/12600 ≈ 0.00246." },
         { label: "slope", cell: "E62", tone: "blue", answer: slope, tol: 1e-11, formula: "=(1/1800-C58)/(1200-500)", explain: "(1/1800 − 1/600)/(1200 − 500) = −1/630000.", traps: [{ value: -slope, why: "Lost the minus sign: the line falls after the peak." }] },
       ] },
-      { n: 31, points: 3, lesson: 10, title: "Probability as an area", parts: [{ label: "Pr(X < 1000)", cell: "C64", tone: "blue", format: "prob", answer: pLess, formula: "=1-((E60+E62*1000)+1/1800)/2*(1200-1000)", explain: "1 − the trapezium from 1000 to 1200: p(1000) = 31/12600 − 1000/630000 = 11/12600, area (11/12600 + 7/12600)/2 × 200 = 1/7, so 1 − 1/7 = 6/7.", traps: [{ value: 1 - pLess, why: "Gave Pr(X > 1000); subtract it from 1." }] }] },
+      { n: 31, points: 3, lesson: 10, title: "Probability as an area", parts: [{ label: "Pr(C < 1000)", cell: "C64", tone: "blue", format: "prob", answer: pLess, formula: "=1-((E60+E62*1000)+1/1800)/2*(1200-1000)", explain: "1 − the trapezium from 1000 to 1200: p(1000) = 31/12600 − 1000/630000 = 11/12600, area (11/12600 + 7/12600)/2 × 200 = 1/7, so 1 − 1/7 = 6/7.", traps: [{ value: 1 - pLess, why: "Gave Pr(C > 1000); subtract it from 1." }] }] },
     ],
   };
 })();
@@ -426,7 +426,7 @@ const ci: DSection = (() => {
       { kind: "q", n: 32, text: "Before they produce the random numbers I want to create an interval inside which there is a 95% chance their sample mean will belong. Give the lower and upper limits of this interval.", points: 2 },
       { kind: "lead", text: "The results of their simulation are given in Table 9. The person tells me that they think they made a mistake inputting the mean. However, they remain confident that their standard deviation was correct." },
       { kind: "q", n: 33, text: "Construct an interval inside which there is a 90% chance their actual mean belongs.", points: 2 },
-      { kind: "lead", text: "Table 10 shows a sample of independent and identical normally distributed values. We do not know the population parameters." },
+      { kind: "lead", text: "Table 10 shows a sample of independent, identically distributed normal values. We do not know the population mean or standard deviation." },
       { kind: "q", n: 34, text: "Construct a confidence interval inside which there is a 99% chance the true mean of the population belongs.", points: 2 },
     ],
     cells: c,
@@ -480,10 +480,10 @@ const ht: DSection = (() => {
     items: [
       { kind: "lead", text: "A student is asked to use the random number generator to produce 20 numbers generated according to a normal distribution with μ = 40 and σ = 5. Their numbers are given in Table 11. I suspect that the student has not produced the numbers correctly." },
       { kind: "q", n: 35, text: "Test the null hypothesis H_{0} : μ = 40 with α = 0.05.", points: 4 },
-      { kind: "lead", text: "My friend is rolling an eight-sided die with faces valued {1,2,3,4,5,6,7,8}. I begin to suspect that the die is not fair and rolls low numbers too often, so I record their throws in Table 12. Let X be the random variable for the outcome of a dice roll." },
+      { kind: "lead", text: "My friend is rolling an eight-sided die with faces valued {1,2,3,4,5,6,7,8}. I begin to suspect that the die is not fair and rolls low numbers too often, so I record their throws in Table 12. Let X be the random variable for the outcome of a roll of the die." },
       { kind: "q", n: 36, text: "If the die were fair what is the expectation of X?", points: 1 },
       { kind: "q", n: 37, text: "What is the sample mean and sample standard deviation of the rolls in Table 12?", points: 3 },
-      { kind: "q", n: 38, text: `Test the null hypothesis H_{0} : μ ≥ 4.5 with α = 0.05. Note: to answer this question you will need answers to Question 37. If you do not have answers to Question 37 please input {xbar} = ${FALLBACK.m} and S = ${FALLBACK.s} into the answer cells.`, points: 4 },
+      { kind: "q", n: 38, text: `Test the null hypothesis H_{0} : μ ≥ 4.5 with α = 0.05. Note: to answer this question you will need answers to Question 37. If you do not have answers to Question 37 please input x̄ = ${FALLBACK.m} and S = ${FALLBACK.s} into the answer cells.`, points: 4 },
     ],
     cells: c, widths: { 2: 24, 5: 18 },
     questions: [
@@ -541,8 +541,8 @@ const reg: DSection = (() => {
     items: [
       { kind: "lead", text: "Table 13 shows a sample of 20 city hotels, their nightly room rate ($) and their average guest rating (out of 10)." },
       { kind: "q", n: 39, text: "Produce an appropriate chart in the space provided showing how the room rate depends on the guest rating. Include a trendline.", points: 3 },
-      { kind: "q", n: 40, text: "Find the y-intercept and slope for the line of best fit and use this to predict the room rate of a hotel with a guest rating of 8.5.", points: 3 },
-      { kind: "lead", text: "We will test a null hypothesis which claims that there is no linear relationship between guest rating and room rate." },
+      { kind: "q", n: 40, text: "Find the y-intercept and slope for the line of best fit and use them to predict the room rate of a hotel with a guest rating of 8.5.", points: 3 },
+      { kind: "lead", text: "We will test a null hypothesis which claims that there is no linear relationship between guest rating and room rate, H_{0} : β_{1} = 0 (the slope is zero)." },
       { kind: "q", n: 41, text: "For a significance of α = 0.05 decide whether to reject (R) or don't reject (DR) the null hypothesis by performing a critical value test.", points: 4 },
     ],
     cells: c, widths: { 2: 20 },
@@ -551,7 +551,7 @@ const reg: DSection = (() => {
       { n: 40, points: 3, lesson: 20, title: "Line of best fit and a prediction", parts: [
         { label: "y intercept", cell: "E26", tone: "pink", answer: b0, formula: `=INTERCEPT(${Y},${X})`, explain: "INTERCEPT(room rate, rating), or the Intercept coefficient in the Toolpak regression output." },
         { label: "slope", cell: "E28", tone: "pink", answer: b1, formula: `=SLOPE(${Y},${X})`, explain: "SLOPE(room rate, rating): the extra dollars per night for each extra rating point.", traps: [{ value: sxy / sum(y.map((v) => (v - my) ** 2)), why: "Swapped x and y: the rate depends on the rating, so y = room rate." }] },
-        { label: "Predicted price", cell: "E30", tone: "blue", answer: b0 + 8.5 * b1, formula: "=E26+8.5*E28", explain: "intercept + 8.5 × slope." },
+        { label: "Predicted room rate", cell: "E30", tone: "blue", answer: b0 + 8.5 * b1, formula: "=E26+8.5*E28", explain: "intercept + 8.5 × slope." },
       ] },
       { n: 41, points: 4, lesson: 22, title: "Slope test: no linear relationship", parts: [
         { label: "alpha", cell: "D32", tone: "pink", answer: 0.05, formula: "=0.05", explain: "Given: α = 0.05." },

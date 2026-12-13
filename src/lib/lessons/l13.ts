@@ -106,12 +106,12 @@ const cereal: BlockMaker = {
     return {
       tab: "Sample mean range", title: "Where will the sample mean land?",
       text: [
-        `${m.what}. The amount X is normally distributed with mean μ = ${m.mu} ${m.unit} and σ = ${m.sd}.`,
+        `${m.what}. The amount X is normally distributed with mean μ = ${m.mu} ${m.unit} and standard deviation σ = ${m.sd} ${m.unit}.`,
         `You check by picking ${n} at random and measuring them (column D). Then you begin to doubt the claims: if the manufacturer is telling the truth, inside what range does the sample mean have ${aPct(alpha)} probability of appearing?`,
         "Fill the yellow cells with formulas that point at the data and the givens.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: [`Simulate your own ${n} values with the RNG (Normal, mean ${m.mu}, standard deviation ${m.sd}) and check whether your sample mean lands in the range. Self-check: in a class, about ${Math.round(alpha * 100)}% of people should land outside.`],
+      manual: [`Simulate your own ${n} values with the RNG (Data Analysis › Random Number Generation: Number of Variables = 1, Number of Random Numbers = ${n}, Distribution = Normal, Mean = ${m.mu}, Standard deviation = ${m.sd}, output to an empty column) and check whether your sample mean lands in the range. Self-check: in a class, about ${Math.round(alpha * 100)}% of people should land outside.`],
     };
   },
 };
@@ -176,7 +176,7 @@ const alphas: BlockMaker = {
       traps: [{ value: 1 - pTail, why: "Took the wrong side: the observed mean is " + (side < 0 ? "below" : "above") + " μ." }],
     });
     S.ask(`F${q + 1}`, {
-      label: "Is that suspiciously small? (Yes/No)", cell: `I${q + 1}`, answer: susp ? "Yes" : "No", options: ["Yes", "No"],
+      label: "Is that probability suspiciously small, i.e. below your significance α? (Yes/No)", cell: `I${q + 1}`, answer: susp ? "Yes" : "No", options: ["Yes", "No"],
       formula: `=IF(I${q}<D${q + 1},"Yes","No")`,
       explain: "The significance α is a small probability you deem suspiciously small: compare the probability with α.",
     });
@@ -184,7 +184,7 @@ const alphas: BlockMaker = {
     return {
       tab: "Alpha and ranges", title: "Significance and ranges for the sample mean",
       text: [
-        `${m.what}: the amount is normal with mean μ = ${m.mu} ${m.unit} and σ = ${m.sd}. You will take a sample of n = ${n}.`,
+        `${m.what}: the amount is normal with mean μ = ${m.mu} ${m.unit} and standard deviation σ = ${m.sd} ${m.unit}. You will take a sample of n = ${n}.`,
         "For each significance α, give the range inside which there is a (1 − α) probability the sample mean belongs, and its width.",
         "Then judge one observed sample mean against your significance α. Use formulas that point at the givens.",
       ],

@@ -100,20 +100,20 @@ const level1: BlockMaker = {
         `Column C holds one simulated sample of ${n}. Is its sample mean inside or outside? Use formulas that point at the givens.`,
       ],
       cells: S.cells, parts: S.parts,
-      manual: [`Use the RNG (Normal, mean ${p.mu}, sd ${p.sd}) to simulate your own ${n} values and check your sample mean against the interval. Self-check: it is outside only ${Math.round(alpha * 100)}% of the time.`],
+      manual: [`Use the RNG (Data Analysis › Random Number Generation: Number of Variables = 1, Number of Random Numbers = ${n}, Distribution = Normal, Mean = ${p.mu}, Standard deviation = ${p.sd}, output to an empty column) to simulate your own ${n} values and check your sample mean against the interval. Self-check: it is outside only ${Math.round(alpha * 100)}% of the time.`],
     };
   },
 };
 
 // ---------- Q2: level 2, σ known: Z interval for the true mean ----------
-type Claim = { what: string; unit: string; claim: number; sd: number; d: number; story: string };
+type Claim = { what: string; unit: string; claim: number; sd: number; d: number; story: string; item: string };
 const CLAIMS: Claim[] = [
-  { what: "number of online orders a store processes a day", unit: "orders", claim: 700, sd: 156, d: 0, story: "The store believes it averages 700 orders a day." },
-  { what: "weight of a box of cereal from the XL-22 machine", unit: "g", claim: 525, sd: 15, d: 2, story: "The machine is supposed to dispense 525 g." },
-  { what: "amount of beer poured into a pint at a pub", unit: "ml", claim: 568, sd: 15, d: 1, story: "A pint should be 568 ml." },
-  { what: "distance a mortar shot travels", unit: "miles", claim: 2, sd: 0.1, d: 3, story: "The mortar is designed to strike at 2 miles, but someone bumped into it." },
-  { what: "volume of liquid a machine dispenses into a can", unit: "ml", claim: 330, sd: 3, d: 0, story: "The machine is designed to dispense 330 ml." },
-  { what: "time to assemble a chair at a factory", unit: "minutes", claim: 45, sd: 5, d: 1, story: "The factory plans on 45 minutes a chair." },
+  { what: "number of online orders a store processes a day", unit: "orders", claim: 700, sd: 156, d: 0, story: "The store believes it averages 700 orders a day.", item: "Day" },
+  { what: "weight of a box of cereal from the XL-22 machine", unit: "g", claim: 525, sd: 15, d: 2, story: "The machine is supposed to dispense 525 g.", item: "Box" },
+  { what: "amount of beer poured into a pint at a pub", unit: "ml", claim: 568, sd: 15, d: 1, story: "A pint should be 568 ml.", item: "Pint" },
+  { what: "distance a mortar shot travels", unit: "miles", claim: 2, sd: 0.1, d: 3, story: "The mortar is designed to strike at 2 miles, but someone bumped into it.", item: "Shot" },
+  { what: "volume of liquid a machine dispenses into a can", unit: "ml", claim: 330, sd: 3, d: 0, story: "The machine is designed to dispense 330 ml.", item: "Can" },
+  { what: "time to assemble a chair at a factory", unit: "minutes", claim: 45, sd: 5, d: 1, story: "The factory plans on 45 minutes a chair.", item: "Chair" },
 ];
 const level2: BlockMaker = {
   key: "l14.ci-sigma",
@@ -133,7 +133,7 @@ const level2: BlockMaker = {
     const ltol = Math.max(0.0001, 0.004 * se);
 
     const S = new Sheet();
-    const t = S.table("C", TOP, ["Day", "Value"], xs.map((x, i) => [i + 1, x]));
+    const t = S.table("C", TOP, [c.item, "Value"], xs.map((x, i) => [i + 1, x]));
     const data = t.cols.Value.range;
     const r = (i: number) => TOP + i;
     S.header(`F${r(0)}`, "Given").header(`H${r(0)}`, "Value");
@@ -179,7 +179,7 @@ const level2: BlockMaker = {
       tab: "Sigma known", title: "Confidence interval 2: σ known, true mean unknown",
       text: [
         `The ${c.what} has standard deviation ${c.sd} ${c.unit}. The true mean is unknown. ${c.story}`,
-        `A sample of ${n} is shown in column D. Inside what interval is there ${aPct(a1)} chance the true mean belongs? And ${aPct(a2)} chance?`,
+        `A sample of ${n} (in ${c.unit}) is shown in column D. Inside what interval is there ${aPct(a1)} chance the true mean belongs? And ${aPct(a2)} chance?`,
         "Fill the yellow cells with formulas that point at the data and the givens.",
       ],
       cells: S.cells, parts: S.parts,

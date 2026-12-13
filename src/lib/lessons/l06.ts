@@ -127,7 +127,7 @@ const bins: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        "Run Data > Data Analysis > Histogram with Input Range = column B and Bin Range = column D (tick Chart Output). Self-check: its Frequency column matches your answers.",
+        `Run Data > Data Analysis > Histogram: Input Range B${TOP}:B${last}, Bin Range D${TOP}:D${r + k - 1} (both with their header, and not the More row), tick Labels, Output Range an empty cell such as G${TOP}, and tick Chart Output. Self-check: its Frequency column matches your answers.`,
         "Tidy the chart as in class: a concise title, axis titles with units (\"Frequency\" up the side, the measured variable and its unit along the bottom), no distracting features (set the gap width to 0 so the bars touch, and delete the legend).",
       ],
     };
@@ -221,7 +221,7 @@ const outliers: BlockMaker = {
       text: [
         `${n} students guessed their professor's age (column C), as in the "How old is Dr Phil" sheet. Some guesses may be typos or jokes.`,
         "Find the mean, standard deviation, quartiles and IQR, then use the notes' two definitions: an extreme outlier has a Z-score > 3 or < −3; an outlier (IQR rule) is more than Q3 + 1.5·IQR or less than Q1 − 1.5·IQR.",
-        "Use STDEV.S, and QUARTILE.INC (QUARTILE.EXC answers are accepted too).",
+        "Use STDEV.S, and QUARTILE.INC (QUARTILE.EXC answers are accepted too). Do not round; type Yes or No for the last two.",
       ],
       cells: S.cells, parts: S.parts,
       manual: ["Add a Z-score column D with =(C9-$F$9)/$F$10 filled down, and a boxplot of column C. Self-check: points drawn beyond the boxplot's whiskers are your IQR-rule outliers (Excel's quartiles can differ slightly from QUARTILE.INC)."],
@@ -292,7 +292,7 @@ const describe: BlockMaker = {
       cells: S.cells, parts: S.parts,
       manual: [
         "Fill column C with =(B9-$F$9)/$F$14 and drag it down. Self-check: the Z-score of the maximum matches your answer.",
-        "Make a Toolpak histogram of column B with the bins in column H. Self-check: the tallest bar is at your mode, and describe the shape (symmetric, skewed, bimodal).",
+        `Make a Toolpak histogram: Data > Data Analysis > Histogram, Input Range B${TOP}:B${last}, Bin Range H${TOP}:H${TOP + 10} (both with their header), tick Labels, Output Range an empty cell such as J${TOP}, tick Chart Output. Self-check: the tallest bar is at your mode. Describe the shape (symmetric, skewed, bimodal).`,
       ],
     };
   },

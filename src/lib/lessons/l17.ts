@@ -395,7 +395,7 @@ const paired: BlockMaker = {
       text: [
         `${ctx.story} for ${n} cases. Complete the Difference column (${ctx.a.toLowerCase()} − ${ctx.b.toLowerCase()}).`,
         "For the differences find (a) the sample mean, (b) the sample standard deviation, (c) the T-statistic assuming the true mean is zero.",
-        `Test the null hypothesis that the mean of the differences is zero with α = ${alpha}: find the lower and upper critical values and make a decision (R or DR).`,
+        `Test the null hypothesis that the true mean of the differences is zero (H₀: μ_D = 0, two-tailed) with α = ${alpha}: find the lower and upper critical values and make a decision (R or DR).`,
       ],
       cells: S.cells, parts: S.parts,
     };
@@ -450,8 +450,8 @@ const varsim: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        "Make a Toolpak histogram of the row means and one of the row variances (find the MIN and MAX first to choose bins). Self-check: the means are roughly symmetric around μ; the variances are right-skewed, bunched below σ² with a long tail to the right.",
-        `Practise the RNG: simulate 10 columns × 100 rows of Normal(mean ${sim.mu}, std_dev ${sim.sd}) yourself and repeat. That right-skewed shape is the chi-squared distribution of Lesson 18.`,
+        "Make a Toolpak histogram of the row means and one of the row variances: find the MIN and MAX first and type a column of bins between them, then Data > Data Analysis > Histogram with Input Range = the means (or variances) column, Bin Range = your bins, Labels unticked, Chart Output ticked, Output options = New Worksheet Ply. Self-check: the means are roughly symmetric around μ; the variances are right-skewed, bunched below σ² with a long tail to the right.",
+        `Practise the RNG: Random Number Generation with Number of Variables = 10, Number of Random Numbers = 100, Distribution = Normal, Mean = ${sim.mu}, Standard deviation = ${sim.sd} (10 columns × 100 rows), then repeat the summary yourself. That right-skewed shape is the chi-squared distribution of Lesson 18.`,
       ],
     };
   },

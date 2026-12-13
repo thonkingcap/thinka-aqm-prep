@@ -3,7 +3,7 @@
 // column C, the answer cells right under it with a label to their left, data tables on the right headed "Table k").
 //   Confidence intervals I [11]   1 standard error and Pr(x̄ < a) (L13)  2 the 1 − α range for x̄ at 80/90/95/99% (L13)
 //                                 3 the lab's x̄: inside or outside the 95% and 99% ranges (L13)
-//                                 4 doubt the claim? does it depend on α (L13, written)
+//                                 4 doubt the claim at α = 0.05? at α = 0.01? (L13, written)
 //                                 5 σ known: 95% interval for the true mean (L14)
 //                                 6 must Questions 3 and 5 agree? (L14, written)  7 which is a parameter (L14, multiple choice)
 //   Confidence intervals II [9]   8 nothing known: 90% t interval with STDEV.S and T.INV, ν = n − 1 (L15)
@@ -153,7 +153,7 @@ const ci1: DSection = (() => {
     "which there is a (1 − α) chance the lab's sample mean will belong, if the maker is right. [2]",
   );
   const g0 = w.row;
-  label(c, `C${g0}`, "alpha α"); label(c, `D${g0}`, "lower limit"); label(c, `E${g0}`, "upper limit"); label(c, `F${g0}`, "chance inside");
+  label(c, `C${g0}`, "alpha"); label(c, `D${g0}`, "lower limit"); label(c, `E${g0}`, "upper limit"); label(c, `F${g0}`, "chance inside");
   const grid = AL.map((a, i) => {
     const row = g0 + 1 + i;
     c[`C${row}`] = { v: a, role: "data", align: "left" };
@@ -173,8 +173,8 @@ const ci1: DSection = (() => {
   w.skip();
   // ---- Q4 ----
   w.ask(4,
-    `Should the lab doubt the maker's claim that μ = ${MU1} hours? Does your answer depend on the`,
-    "significance α? Explain your answer. [1]",
+    `Using your answers to Question 3, should the lab doubt the maker's claim that μ = ${MU1} hours if`,
+    "it uses the significance α = 0.05? What if it uses α = 0.01? Explain your answer. [1]",
   );
   const q4 = w.box("Your answer");
   w.skip();
@@ -185,15 +185,15 @@ const ci1: DSection = (() => {
   );
   w.skip();
   w.ask(5,
-    "Given the sample in Table 1, construct an interval inside which there is a 95% chance the true",
+    "Using the sample in Table 1, construct an interval inside which there is a 95% chance the true",
     "mean battery life belongs. [3]",
   );
   const q5 = { a: w.ans("alpha"), n: w.ans("n"), z: w.ans("Z"), s: w.ans("sigma"), m: w.ans("X^bar"), lo: w.ans("lower limit"), hi: w.ans("upper limit") };
   w.skip();
   // ---- Q6 ----
   w.ask(6,
-    `Is ${MU1} hours inside your interval in Question 5? Must this be the same as your answer about the`,
-    "95% interval in Question 3? Explain your answer. [1]",
+    `Is μ = ${MU1} hours inside your interval in Question 5? Must this answer agree with your answer in`,
+    "Question 3, about whether the sample mean is inside the 95% interval? Explain your answer. [1]",
   );
   const q6 = w.box("Your answer");
   w.skip();
@@ -228,10 +228,10 @@ const ci1: DSection = (() => {
       { kind: "q", n: 2, text: "Before the lab tests the phones, for each significance α = 0.2, 0.1, 0.05 and 0.01 construct the interval inside which there is a (1 − α) chance the lab's sample mean will belong, if the maker is right.", points: 2 },
       { kind: "lead", text: `Table 1 shows the battery lives, in hours, that the lab recorded for its ${N1} phones.` },
       { kind: "q", n: 3, text: "Find the lab's sample mean. Is it inside or outside your 95% interval from Question 2? And your 99% interval?", points: 1 },
-      { kind: "q", n: 4, text: `Should the lab doubt the maker's claim that μ = ${MU1} hours? Does your answer depend on the significance α? Explain your answer.`, points: 1 },
+      { kind: "q", n: 4, text: `Using your answers to Question 3, should the lab doubt the maker's claim that μ = ${MU1} hours if it uses the significance α = 0.05? What if it uses α = 0.01? Explain your answer.`, points: 1 },
       { kind: "lead", text: `The lab begins to suspect that the true mean battery life is not ${MU1} hours. It does, however, continue to trust that the standard deviation is σ = ${SIG1} hours.` },
-      { kind: "q", n: 5, text: "Given the sample in Table 1, construct an interval inside which there is a 95% chance the true mean battery life belongs.", points: 3 },
-      { kind: "q", n: 6, text: `Is ${MU1} hours inside your interval in Question 5? Must this be the same as your answer about the 95% interval in Question 3? Explain your answer.`, points: 1 },
+      { kind: "q", n: 5, text: "Using the sample in Table 1, construct an interval inside which there is a 95% chance the true mean battery life belongs.", points: 3 },
+      { kind: "q", n: 6, text: `Is μ = ${MU1} hours inside your interval in Question 5? Must this answer agree with your answer in Question 3, about whether the sample mean is inside the 95% interval? Explain your answer.`, points: 1 },
       { kind: "q", n: 7, text: `Which one of the following is a parameter? A. The sample mean battery life of the ${N1} phones in Table 1. B. The true mean battery life of all phones of this model. C. The lower limit of your interval in Question 5. D. The sample standard deviation of the ${N1} battery lives in Table 1.`, points: 1 },
     ],
     cells: c, widths: WIDTHS,
@@ -242,7 +242,7 @@ const ci1: DSection = (() => {
           traps: [{ value: SIG1 / N1, why: "Divided by n instead of √n." }, { value: SIG1 * SIG1 / N1, why: "That is σ²/n, the variance of X̄: take its square root." }] }),
         part({ label: `Pr(sample mean < ${A1})`, cell: q1.p, tone: "blue", format: "prob", answer: pA, formula: `=NORM.DIST(${A1},${MU1},${q1.se},TRUE)`,
           explain: `Left tail for X̄, with the standard error as its standard deviation: NORM.DIST(${A1}, ${MU1}, ${r4(se)}, TRUE) = ${r4(pA)}.`,
-          traps: [{ value: ndist(A1, MU1, SIG1), why: "Used σ = 2.4: the sample mean's standard deviation is the standard error." }, { value: 1 - pA, why: "That is the probability of more than 25.5 hours." }] }),
+          traps: [{ value: ndist(A1, MU1, SIG1), why: `Used σ = ${SIG1}: the sample mean's standard deviation is the standard error.` }, { value: 1 - pA, why: `That is Pr(sample mean > ${A1}); the question asks for less than ${A1} hours.` }] }),
       ] },
       { n: 2, points: 2, lesson: 13, title: "The (1 − α) range for the sample mean at 80/90/95/99%", parts: gridParts },
       { n: 3, points: 1, lesson: 13, title: "Is the lab's sample mean inside the range?", parts: [
@@ -252,13 +252,13 @@ const ci1: DSection = (() => {
         { label: "Inside or outside the 99% interval", cell: q3.i99, tone: "pink", options: INOUT, answer: in99 ? "Inside" : "Outside", formula: in99 ? "\"Inside\"" : "\"Outside\"",
           explain: `x̄ = ${r2(m1)} is ${in99 ? "inside" : "outside"} the wider 99% interval ${r2(lims[3][0])} to ${r2(lims[3][1])} (cells ${g99.lo}:${g99.hi}).` },
       ] },
-      { n: 4, points: 1, lesson: 13, title: "Doubt the claim? It depends on α", parts: [
-        { label: "Doubt the claim, and does it depend on α", cell: q4.cell, box: q4.box, tone: "pink", formula: "",
-          answer: `It depends on α. If the maker is right, a sample mean as low as ${r2(m1)} hours lands outside the 95% interval only 5% of the time, so at α = 0.05 the lab should doubt the claim; but it is inside the 99% interval, so with α = 0.01 it is not suspicious enough. Either way this is not proof: a true claim gives a sample mean outside the 95% interval 5% of the time.`,
+      { n: 4, points: 1, lesson: 13, title: "Doubt the claim at α = 0.05 and at α = 0.01", parts: [
+        { label: "Doubt the claim at α = 0.05? At α = 0.01?", cell: q4.cell, box: q4.box, tone: "pink", formula: "",
+          answer: `At α = 0.05, yes. If the maker is right, the sample mean lands outside the 95% interval (${r2(lims[2][0])} to ${r2(lims[2][1])}) only 5% of the time, and the lab's x̄ = ${r2(m1)} hours is outside it, so the lab should doubt the claim. At α = 0.01, no. The lab's x̄ is inside the 99% interval (${r2(lims[3][0])} to ${r2(lims[3][1])}), so the result is not suspicious enough. Even at α = 0.05 this is not proof: a true claim gives a sample mean outside the 95% interval 5% of the time.`,
           written: [
-            `At α = 0.05 (or 0.1, 0.2): x̄ = ${r2(m1)} is outside the 95% interval, an outcome with only a 5% chance if μ = ${MU1}, so the lab should doubt the claim`,
-            `At α = 0.01: x̄ is inside the 99% interval (${r2(lims[3][0])} to ${r2(lims[3][1])}), so it is not suspicious enough to doubt the claim`,
-            "α is the small probability we deem suspiciously small, so the answer depends on the α chosen",
+            `At α = 0.05: yes. x̄ = ${r2(m1)} is outside the 95% interval, an outcome with only a 5% chance if μ = ${MU1}, so the lab should doubt the claim`,
+            `At α = 0.01: no. x̄ is inside the 99% interval (${r2(lims[3][0])} to ${r2(lims[3][1])}), so it is not suspicious enough to doubt the claim`,
+            "α is the small probability we deem suspiciously small: a smaller α needs a more unusual sample mean before we doubt the claim",
             "Landing outside is not proof the claim is false: it happens α of the time even when the claim is true",
           ],
           explain: "His Lesson 13 definition: the significance α is a small probability which you deem suspiciously small; S26 Exam 3 Q2: a sample mean outside the interval is a reason to suspect, not proof." },
@@ -280,14 +280,14 @@ const ci1: DSection = (() => {
           traps: [{ value: MU1 + z95 * se, why: "Centred on 26.5: centre on the sample mean." }, { value: m1 + z95 * SIG1, why: "Used σ instead of σ/√n." }, { value: m1 + tinv(0.975, N1 - 1) * se, why: "Used T.INV: σ is known, so use NORM.S.INV." }] }),
       ] },
       { n: 6, points: 1, lesson: 14, title: "Must Questions 3 and 5 agree?", parts: [
-        { label: "Is 26.5 inside, and must it agree with Q3", cell: q6.cell, box: q6.box, tone: "pink", formula: "",
-          answer: `${muIn ? "Yes" : "No"}, ${MU1} is ${muIn ? "inside" : "above"} the interval ${r2(lo5)} to ${r2(hi5)}, and yes, this must match Question 3. Both 95% intervals have the same half-width 1.96 × σ/√n = ${r2(z95 * se)} hours, one centred on μ = ${MU1} and the other on x̄ = ${r2(m1)}, so x̄ is outside the first exactly when ${MU1} is outside the second: both say the two are ${r2(Math.abs(m1 - MU1))} hours apart, more than ${r2(z95 * se)}.`,
+        { label: `Is ${MU1} inside, and must it agree with Q3`, cell: q6.cell, box: q6.box, tone: "pink", formula: "",
+          answer: `${muIn ? "Yes" : "No"}: ${MU1} is ${muIn ? "inside" : "above"} the interval ${r2(lo5)} to ${r2(hi5)}. And yes, this must agree with Question 3, where x̄ was ${in95 ? "inside" : "outside"} the 95% interval. Both 95% intervals reach the same distance, 1.96 × σ/√n = ${r2(z95 * se)} hours, either side of their centre: one is centred on μ = ${MU1} and the other on x̄ = ${r2(m1)}. So x̄ is outside the first interval exactly when ${MU1} is outside the second. Both say the same thing: x̄ and μ are ${r2(Math.abs(m1 - MU1))} hours apart, ${Math.abs(m1 - MU1) > z95 * se ? "more" : "less"} than ${r2(z95 * se)}.`,
           written: [
-            `${MU1} is ${muIn ? "inside" : "outside (above)"} the interval ${r2(lo5)} to ${r2(hi5)}, matching x̄ being ${in95 ? "inside" : "outside"} the 95% range in Question 3`,
-            "Yes, they must agree: both intervals use the same σ = 2.4, n and Z = 1.96, so the same half-width 1.96·σ/√n",
-            `One is centred on μ, the other on x̄: x̄ is outside μ ± ${r2(z95 * se)} exactly when μ is outside x̄ ± ${r2(z95 * se)} (|x̄ − μ| = ${r2(Math.abs(m1 - MU1))} > ${r2(z95 * se)})`,
+            `${MU1} is ${muIn ? "inside" : "outside (above)"} the interval ${r2(lo5)} to ${r2(hi5)}, matching x̄ being ${in95 ? "inside" : "outside"} the 95% interval in Question 3`,
+            `Yes, they must agree: both intervals use the same σ = ${SIG1}, n and Z = 1.96, so both reach 1.96·σ/√n = ${r2(z95 * se)} either side of their centre`,
+            `One is centred on μ, the other on x̄: x̄ is outside μ ± ${r2(z95 * se)} exactly when μ is outside x̄ ± ${r2(z95 * se)} (x̄ and μ are ${r2(Math.abs(m1 - MU1))} apart, ${Math.abs(m1 - MU1) > z95 * se ? "more" : "less"} than ${r2(z95 * se)})`,
           ],
-          explain: `Like his "Must your answers to Questions 7 and 8 be the same?", but here the answer is yes: the distance |x̄ − μ| = ${r4(Math.abs(m1 - MU1))} (Z = ${r2(zObs)}) is compared with the same half-width both times.` },
+          explain: `Like his "Must your answers to Questions 7 and 8 be the same?", but here the answer is yes: both times the distance between x̄ and μ (${r4(Math.abs(m1 - MU1))} hours, Z = ${zObs < 0 ? "−" : ""}${r2(Math.abs(zObs))}) is compared with the same 1.96·σ/√n.` },
       ] },
       { n: 7, points: 1, lesson: 14, title: "Parameter or statistic?", parts: [
         { label: "Which is a parameter", cell: q7, tone: "pink", options: ABCD, answer: "B", formula: "\"B\"",
@@ -320,7 +320,7 @@ const ci2: DSection = (() => {
   w.say(
     `A bank's service target is that customers at its branches wait ${TARGET} minutes on average to be seen.`,
     `Table 2 shows the waiting times, in minutes, of ${N2} customers chosen at random at one branch.`,
-    "We know neither the true mean nor the true standard deviation of the waiting times.",
+    "Waiting times are normally distributed, but we don't know their true mean or standard deviation.",
   );
   w.skip();
   w.ask(8,
@@ -365,21 +365,21 @@ const ci2: DSection = (() => {
   w.skip();
   // ---- Q12 ----
   w.ask(12,
-    "Which of your first two answers in Question 11 is closer to the true variance? Does that make",
-    "it the better estimator of σ²? Explain, using the words biased and unbiased. [1]",
+    "Which of your first two answers in Question 11 is closer to the true variance? Does this make",
+    "that formula the better way to estimate σ²? Explain, using the words biased and unbiased. [1]",
   );
   const q12 = w.box("Your answer");
 
   return {
     tab: "Confidence intervals II", title: "Confidence intervals II",
     items: [
-      { kind: "lead", text: `A bank's service target is that customers at its branches wait ${TARGET} minutes on average to be seen. Table 2 shows the waiting times, in minutes, of ${N2} customers chosen at random at one branch. We know neither the true mean nor the true standard deviation of the waiting times.` },
+      { kind: "lead", text: `A bank's service target is that customers at its branches wait ${TARGET} minutes on average to be seen. Table 2 shows the waiting times, in minutes, of ${N2} customers chosen at random at one branch. Waiting times are normally distributed, but we don't know their true mean or standard deviation.` },
       { kind: "q", n: 8, text: "Construct a confidence interval inside which there is a 90% chance the true mean waiting time at the branch belongs.", points: 3 },
       { kind: "q", n: 9, text: "A colleague used NORM.S.INV instead of T.INV in Question 8. Would her interval be wider or narrower than yours? Why is T.INV the right function here?", points: 1 },
       { kind: "q", n: 10, text: `(a) The branch manager says your interval in Question 8 means that 90% of the branch's customers wait between your lower and upper limits. Is she right? Explain. (b) What does your interval tell the bank about its ${TARGET}-minute target at this branch?`, points: 2 },
       { kind: "lead", text: `A cereal company's filling machine puts an amount of cereal into each box which is normally distributed with standard deviation σ = ${SIG3} g. Table 3 shows the fill weights, in grams, of ${N3} boxes taken at random from one shift.` },
       { kind: "q", n: 11, text: "Find the sample variance of the fill weights, the \"dumb variance\" (which divides by n instead of n − 1), and the true variance of the fill weights.", points: 2 },
-      { kind: "q", n: 12, text: "Which of your first two answers in Question 11 is closer to the true variance? Does that make it the better estimator of σ²? Explain, using the words biased and unbiased.", points: 1 },
+      { kind: "q", n: 12, text: "Which of your first two answers in Question 11 is closer to the true variance? Does this make that formula the better way to estimate σ²? Explain, using the words biased and unbiased.", points: 1 },
     ],
     cells: c, widths: WIDTHS,
     questions: [
@@ -407,7 +407,7 @@ const ci2: DSection = (() => {
           written: [
             `Narrower: NORM.S.INV(0.95) = ${round(z90, 3)} < T.INV(0.95, ${nu}) = ${round(t90, 3)}`,
             "σ is unknown, so the standard error uses the sample's S instead of σ",
-            `With S in place of σ the statistic (x̄ − μ)/(S/√n) follows the t-distribution with ν = n − 1 = ${nu}, which is more spread out than N(0,1)`,
+            `With S in place of σ the statistic (x̄ − μ)/(S/√n) follows the t-distribution with ν = n − 1 = ${nu}, which is more spread out than the standard normal`,
             "So the Z interval would be too narrow: its real chance of holding the true mean is less than 90%",
           ],
           explain: "His Lesson 15: if you don't know σ you don't know the standard error or the Z-score; T.DIST and T.INV work like the normal ones but need the degrees of freedom." },
@@ -442,11 +442,11 @@ const ci2: DSection = (() => {
           traps: [{ value: SIG3, why: "That is σ: square it." }] }),
       ] },
       { n: 12, points: 1, lesson: 15, title: "Closer this time is not unbiased", parts: [
-        { label: "Closer, and is it the better estimator", cell: q12.cell, box: q12.box, tone: "pink", formula: "",
-          answer: `Here the dumb variance ${r2(vP)} is closer to σ² = ${V3} than the sample variance ${r2(vS)}, but that does not make it better: one sample can land either side. The dumb variance is biased, since on average it is only (n − 1)/n × ${V3} = ${r2(vDumbMean)}, while the sample variance is unbiased: averaged over many samples it equals ${V3}.`,
+        { label: "Closer, and is it the better formula", cell: q12.cell, box: q12.box, tone: "pink", formula: "",
+          answer: `Here the dumb variance ${r2(vP)} is closer to σ² = ${V3} than the sample variance ${r2(vS)}, but that does not make it the better formula: one sample can land either side of σ². The dumb variance is biased, since on average it is only (n − 1)/n × ${V3} = ${r2(vDumbMean)}, while the sample variance is unbiased: averaged over many samples it equals ${V3}.`,
           written: [
             `In this sample the dumb variance (${r2(vP)}) is closer to ${V3} than the sample variance (${r2(vS)})`,
-            "No: one sample doesn't decide which estimator is better; any estimate misses in a single sample",
+            "No: one sample doesn't decide which formula is better; any estimate misses in a single sample",
             `The sample variance (divide by n − 1) is unbiased: on average over many samples it equals σ² = ${V3}`,
             `The dumb variance (divide by n) is biased: on average it is (n − 1)/n × σ² = ${r2(vDumbMean)}, too small`,
           ],

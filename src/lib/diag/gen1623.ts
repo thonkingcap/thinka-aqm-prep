@@ -101,7 +101,7 @@ const T2 = (() => {
   throw new Error("gen1623: no email data");
 })();
 // Table 3: each of 10 servers' average tip (% of the bill) on evenings without and with "Thank you!" on the bill.
-// The paired test rejects H0 : μ ≤ 0; a pooled test on the same numbers would not (Question 11).
+// The paired test rejects H₀ : μ ≤ 0; a pooled test on the same numbers would not (Question 11).
 const N3 = 10, FB_MEAN = 1, FB_SD = 1.2;
 const T3 = (() => {
   const rng = mulberry32(202616232);
@@ -173,7 +173,7 @@ const ht: DSection = (() => {
     `in mm, by ${N1} tyres chosen at random from her vans after 20,000 miles.`,
   );
   w.skip();
-  w.ask(1, `Trusting the maker's σ = ${SIG1}, test the null hypothesis H0 : μ ≤ ${MU1} with α = 0.05. [3]`);
+  w.ask(1, `Trusting σ = ${SIG1}, test H₀ : μ ≤ ${MU1} with α = 0.05, where μ is the true mean tread lost (mm). [3]`);
   const q1 = { n: w.ans("n"), a: w.ans("alpha"), st: w.ans("Test statistic"), cv: w.ans("Critical value"), p: w.ans("p-value"), d: w.ans("Decision", RDR) };
   w.skip();
   w.ask(2,
@@ -186,7 +186,7 @@ const ht: DSection = (() => {
     "The maker measured σ on a test track, so the fleet manager decides not to trust it.",
   );
   w.skip();
-  w.ask(3, `Use the sample in Table 1 alone to test the null hypothesis H0 : μ ≤ ${MU1} with α = 0.05. [3]`);
+  w.ask(3, `Use the sample in Table 1 alone to test the null hypothesis H₀ : μ ≤ ${MU1} with α = 0.05. [3]`);
   const q3 = { n: w.ans("n"), a: w.ans("alpha"), s: w.ans("Sample std dev"), st: w.ans("Test statistic"), cv: w.ans("Critical value"), p: w.ans("p-value"), d: w.ans("Decision", RDR) };
   w.skip();
   w.ask(4,
@@ -200,7 +200,7 @@ const ht: DSection = (() => {
     "tread lost varies more than the maker claims. Assume the tread lost is normally distributed.",
   );
   w.skip();
-  w.ask(5, `Use Table 1 to test the null hypothesis H0 : σ² ≤ ${V1} (that is, σ ≤ ${SIG1}) with α = 0.05. [3]`);
+  w.ask(5, `Use Table 1 to test the null hypothesis H₀ : σ² ≤ ${V1} (that is, σ ≤ ${SIG1}) with α = 0.05. [3]`);
   const q5 = { n: w.ans("n"), a: w.ans("alpha"), v: w.ans("Sample variance"), st: w.ans("Test statistic"), cv: w.ans("Critical value"), p: w.ans("p-value"), d: w.ans("Decision", RDR) };
   w.skip();
   w.ask(6, "In the light of Question 5, should the fleet manager rely on Question 1 or on Question 3?", "Explain your answer. [1]");
@@ -210,7 +210,7 @@ const ht: DSection = (() => {
     tab: "Hypothesis testing", title: "Hypothesis testing",
     items: [
       { kind: "lead", text: `A tyre maker claims that its new van tyre loses a mean of ${MU1} mm of tread in its first 20,000 miles, with a known standard deviation of σ = ${SIG1} mm. A delivery company's fleet manager suspects that the tyres wear faster on delivery routes. Table 1 shows the tread lost, in mm, by ${N1} tyres chosen at random from her vans after 20,000 miles.` },
-      { kind: "q", n: 1, text: `Trusting the maker's σ = ${SIG1}, test the null hypothesis H_{0} : μ ≤ ${MU1} with α = 0.05.`, points: 3 },
+      { kind: "q", n: 1, text: `Trusting the maker's σ = ${SIG1}, test the null hypothesis H_{0} : μ ≤ ${MU1} with α = 0.05, where μ is the true mean tread lost (mm).`, points: 3 },
       { kind: "q", n: 2, text: "Your decision in Question 1 may be wrong. Which type of error (Type I or Type II) could the fleet manager have made, and what would it mean for the company?", points: 1 },
       { kind: "lead", text: "The maker measured σ on a test track, so the fleet manager decides not to trust it." },
       { kind: "q", n: 3, text: `Use the sample in Table 1 alone to test the null hypothesis H_{0} : μ ≤ ${MU1} with α = 0.05.`, points: 3 },
@@ -228,22 +228,22 @@ const ht: DSection = (() => {
           explain: `σ = ${SIG1} is trusted, so Z = (x̄ − ${MU1})/(σ/√n) = (${r4(m1)} − ${MU1})/(${SIG1}/√${N1}) = ${r4(z)}.`,
           traps: [{ value: (m1 - MU1) / SIG1, why: "Divided by σ instead of the standard error σ/√n." }, { value: t, why: `Used the sample's S: this question trusts σ = ${SIG1}.` }, { value: -z, why: "Subtracted the wrong way: Z = (x̄ − μ₀)/(σ/√n)." }] }),
         part({ label: "Critical value", cell: q1.cv, tone: "blue", answer: zc, formula: `=NORM.S.INV(1-${q1.a})`,
-          explain: `H0 : μ ≤ ${MU1} is rejected only by a large Z: right tail, NORM.S.INV(1 − α) = ${r4(zc)}.`,
-          traps: [{ value: -zc, why: "Wrong tail: H0 with ≤ is rejected in the right tail, so the critical value is positive." }, { value: normInv(0.975), why: "Used α/2, but this test is one-tailed." }, { value: tinv(0.95, N1 - 1), why: "Used T.INV: σ is known, so use NORM.S.INV." }] }),
+          explain: `H₀ : μ ≤ ${MU1} is rejected only by a large Z: right tail, NORM.S.INV(1 − α) = ${r4(zc)}.`,
+          traps: [{ value: -zc, why: "Wrong tail: H₀ with ≤ is rejected in the right tail, so the critical value is positive." }, { value: normInv(0.975), why: "Used α/2, but this test is one-tailed." }, { value: tinv(0.95, N1 - 1), why: "Used T.INV: σ is known, so use NORM.S.INV." }] }),
         part({ label: "p-value", cell: q1.p, tone: "blue", format: "prob", answer: pz, formula: `=1-NORM.S.DIST(${q1.st},TRUE)`,
           explain: `Right tail: 1 − NORM.S.DIST(Z, TRUE) = ${r4(pz)}.`,
-          traps: [{ value: 1 - pz, why: `Took the left tail: H0 : μ ≤ ${MU1} is a right-tail test.` }, { value: 2 * pz, why: "Doubled it, but this test is one-tailed." }, { value: 1 - tcdf(z, N1 - 1), why: "Used T.DIST: σ is known, so use NORM.S.DIST." }] }),
+          traps: [{ value: 1 - pz, why: `Took the left tail: H₀ : μ ≤ ${MU1} is a right-tail test.` }, { value: 2 * pz, why: "Doubled it, but this test is one-tailed." }, { value: 1 - tcdf(z, N1 - 1), why: "Used T.DIST: σ is known, so use NORM.S.DIST." }] }),
         { label: "Decision", cell: q1.d, tone: "pink", options: DECISIONS, answer: decide(rz), formula: DEC(rz),
-          explain: `p = ${r4(pz)} < 0.05 (Z = ${r4(z)} > ${r4(zc)}): reject H0; with σ = ${SIG1} there is evidence the tyres lose more than ${MU1} mm on average.` },
+          explain: `p = ${r4(pz)} < 0.05 (Z = ${r4(z)} > ${r4(zc)}): reject H₀; with σ = ${SIG1} there is evidence the tyres lose more than ${MU1} mm on average.` },
       ] },
       { n: 2, points: 1, lesson: 16, title: "Which error could have been made", parts: [
         { label: "Which error, and what it means", cell: q2.cell, box: q2.box, tone: "pink", formula: "",
-          answer: `A Type I error, because Question 1 rejected H0 and a Type II error can only happen when H0 is not rejected. It would mean concluding that the tyres lose more than ${MU1} mm of tread on average on delivery routes when really they don't, so the company might complain to the maker or switch tyres for nothing. Its probability, if H0 is true, is α = 5%.`,
+          answer: `A Type I error, because Question 1 rejected H₀ and a Type II error can only happen when H₀ is not rejected. It would mean concluding that the tyres lose more than ${MU1} mm of tread on average on delivery routes when really they don't, so the company might complain to the maker or switch tyres for nothing. Its probability, if H₀ is true, is α = 5%.`,
           written: [
-            "Type I: Question 1 rejected H0, and only a rejection can be a Type I error (a Type II error needs a DR)",
+            "Type I: Question 1 rejected H₀, and only a rejection can be a Type I error (a Type II error needs a DR)",
             `It would mean concluding the mean tread lost is above ${MU1} mm when really it is not (the tyres are fine)`,
             "A consequence for the company: e.g. complaining to the maker or switching tyres for nothing",
-            "Its chance, when H0 is true, is α = 0.05",
+            "Its chance, when H₀ is true, is α = 0.05",
           ],
           explain: "A Type I error is rejecting a true null hypothesis; a Type II error is not rejecting a false one." },
       ] },
@@ -260,9 +260,9 @@ const ht: DSection = (() => {
           traps: [{ value: -tc, why: "Wrong sign: a right-tail critical value is positive." }, { value: tinv(0.975, N1 - 1), why: "Used α/2, but this test is one-tailed." }, { value: zc, why: "Used NORM.S.INV: σ is unknown, so T.INV with n − 1 degrees of freedom." }, { value: tinv(0.95, N1), why: "Used n degrees of freedom; it is n − 1." }] }),
         part({ label: "p-value", cell: q3.p, tone: "blue", format: "prob", answer: pt, formula: `=1-T.DIST(${q3.st},${q3.n}-1,TRUE)`,
           explain: `Right tail: 1 − T.DIST(T, ${N1 - 1}, TRUE) = ${r4(pt)}.`,
-          traps: [{ value: 1 - pt, why: `Took the left tail: H0 : μ ≤ ${MU1} is a right-tail test.` }, { value: 2 * pt, why: "Doubled it, but this test is one-tailed." }, { value: 1 - normCdf(t), why: "Used NORM.S.DIST: σ is unknown, so T.DIST." }, { value: 1 - tcdf(t, N1), why: "Used n degrees of freedom; it is n − 1." }] }),
+          traps: [{ value: 1 - pt, why: `Took the left tail: H₀ : μ ≤ ${MU1} is a right-tail test.` }, { value: 2 * pt, why: "Doubled it, but this test is one-tailed." }, { value: 1 - normCdf(t), why: "Used NORM.S.DIST: σ is unknown, so T.DIST." }, { value: 1 - tcdf(t, N1), why: "Used n degrees of freedom; it is n − 1." }] }),
         { label: "Decision", cell: q3.d, tone: "pink", options: DECISIONS, answer: decide(rt), formula: DEC(rt),
-          explain: `p = ${r4(pt)} > 0.05 (T = ${r4(t)} < ${r4(tc)}): do not reject H0; with the sample's own S there is not enough evidence the tyres wear faster.` },
+          explain: `p = ${r4(pt)} > 0.05 (T = ${r4(t)} < ${r4(tc)}): do not reject H₀; with the sample's own S there is not enough evidence the tyres wear faster.` },
       ] },
       { n: 4, points: 1, lesson: 17, title: "Why the two decisions differ", parts: [
         { label: "Why the decisions differ", cell: q4.cell, box: q4.box, tone: "pink", formula: "",
@@ -272,7 +272,7 @@ const ht: DSection = (() => {
             `Different distribution: the T critical value ${r3(tc)} (t with ${N1 - 1} df, fatter tails) is bigger than the Z critical value ${r3(zc)}`,
             `So Z = ${r2(z)} > ${r3(zc)} (R) but T = ${r2(t)} < ${r3(tc)} (DR); equivalently p = ${round(pz, 3)} < 0.05 but p = ${round(pt, 3)} > 0.05`,
           ],
-          explain: "Like his Exam 3 question \"Must your answers to Questions 7 and 8 be the same?\": the same H0 can be decided differently by a Z test and a T test." },
+          explain: "His Exam 3 asked the same kind of question (must a Z test and a T test give the same answer?): the same H₀ can be decided differently by a Z test and a T test." },
       ] },
       { n: 5, points: 3, lesson: 18, title: "Chi-squared test for a variance, right tail", parts: [
         part({ label: "n", cell: q5.n, tone: "pink", answer: N1, tol: 0, formula: `=COUNT(${R1})`, explain: `${N1} tyres in Table 1.` }),
@@ -280,23 +280,23 @@ const ht: DSection = (() => {
         part({ label: "Sample variance", cell: q5.v, tone: "blue", answer: v1, formula: `=VAR.S(${R1})`, explain: `VAR.S: the sample variance S² (divides by n − 1) = ${r4(v1)}.`,
           traps: [{ value: s1, why: "That is S; the test uses the variance S²." }, { value: v1 * (N1 - 1) / N1, why: "VAR.P divides by n; use VAR.S." }] }),
         part({ label: "Test statistic", cell: q5.st, tone: "blue", answer: chi, formula: `=(${q5.n}-1)*${q5.v}/${V1}`,
-          explain: `χ² = (n − 1)S²/σ0² = ${N1 - 1} × ${r4(v1)}/${V1} = ${r4(chi)}.`,
-          traps: [{ value: N1 * v1 / V1, why: "Used n instead of n − 1." }, { value: (N1 - 1) * v1 / SIG1, why: `Divided by σ0 = ${SIG1} instead of σ0² = ${V1}.` }, { value: (N1 - 1) * s1 / SIG1, why: "Used S and σ; the statistic uses the variances S² and σ0²." }] }),
+          explain: `χ² = (n − 1)S²/σ₀² = ${N1 - 1} × ${r4(v1)}/${V1} = ${r4(chi)}.`,
+          traps: [{ value: N1 * v1 / V1, why: "Used n instead of n − 1." }, { value: (N1 - 1) * v1 / SIG1, why: `Divided by σ₀ = ${SIG1} instead of σ₀² = ${V1}.` }, { value: (N1 - 1) * s1 / SIG1, why: "Used S and σ; the statistic uses the variances S² and σ₀²." }] }),
         part({ label: "Critical value", cell: q5.cv, tone: "blue", answer: cc, formula: `=CHISQ.INV(1-${q5.a},${q5.n}-1)`,
-          explain: `H0 : σ² ≤ ${V1} is rejected only by a large statistic: right tail, CHISQ.INV(1 − α, n − 1) = CHISQ.INV(0.95, ${N1 - 1}) = ${r4(cc)}.`,
-          traps: [{ value: chisqInv(0.05, N1 - 1), why: `Used the left tail: H0 : σ² ≤ ${V1} is a right-tail test.` }, { value: chisqInv(0.95, N1), why: "Used n degrees of freedom; it is n − 1." }, { value: chisqInv(0.975, N1 - 1), why: "Used α/2, but this test is one-tailed." }] }),
+          explain: `H₀ : σ² ≤ ${V1} is rejected only by a large statistic: right tail, CHISQ.INV(1 − α, n − 1) = CHISQ.INV(0.95, ${N1 - 1}) = ${r4(cc)}.`,
+          traps: [{ value: chisqInv(0.05, N1 - 1), why: `Used the left tail: H₀ : σ² ≤ ${V1} is a right-tail test.` }, { value: chisqInv(0.95, N1), why: "Used n degrees of freedom; it is n − 1." }, { value: chisqInv(0.975, N1 - 1), why: "Used α/2, but this test is one-tailed." }] }),
         part({ label: "p-value", cell: q5.p, tone: "blue", format: "prob", answer: pc, formula: `=1-CHISQ.DIST(${q5.st},${q5.n}-1,TRUE)`,
           explain: `Right tail: 1 − CHISQ.DIST(χ², ${N1 - 1}, TRUE) = ${r4(pc)}.`,
-          traps: [{ value: 1 - pc, why: `Took the left tail: H0 : σ² ≤ ${V1} is a right-tail test.` }, { value: 1 - chisqCdf(chi, N1), why: "Used n degrees of freedom; it is n − 1." }, { value: 2 * pc, why: "Doubled it, but this test is one-tailed." }] }),
+          traps: [{ value: 1 - pc, why: `Took the left tail: H₀ : σ² ≤ ${V1} is a right-tail test.` }, { value: 1 - chisqCdf(chi, N1), why: "Used n degrees of freedom; it is n − 1." }, { value: 2 * pc, why: "Doubled it, but this test is one-tailed." }] }),
         { label: "Decision", cell: q5.d, tone: "pink", options: DECISIONS, answer: decide(rc), formula: DEC(rc),
-          explain: `p = ${r4(pc)} < 0.05 (χ² = ${r4(chi)} > ${r4(cc)}): reject H0; evidence that σ is bigger than the maker's ${SIG1} mm.` },
+          explain: `p = ${r4(pc)} < 0.05 (χ² = ${r4(chi)} > ${r4(cc)}): reject H₀; evidence that σ is bigger than the maker's ${SIG1} mm.` },
       ] },
       { n: 6, points: 1, lesson: 18, title: "Which test to rely on", parts: [
         { label: "Question 1 or Question 3", cell: q6.cell, box: q6.box, tone: "pink", formula: "",
           answer: `Question 3. Question 5 rejects σ ≤ ${SIG1}: there is evidence that the true standard deviation is bigger than the maker's figure (the sample has S = ${r3(s1)}). Question 1 assumed σ = ${SIG1}, so its standard error σ/√n was too small and its Z too big, which is why it rejected. The T test in Question 3 uses the sample's own S and does not reject, so there is not enough evidence that the tyres wear faster.`,
           written: [
             "Rely on Question 3 (the T test)",
-            `Question 5 rejected H0 : σ ≤ ${SIG1}: evidence σ is larger than the maker's ${SIG1} (S = ${r3(s1)})`,
+            `Question 5 rejected H₀ : σ ≤ ${SIG1}: evidence σ is larger than the maker's ${SIG1} (S = ${r3(s1)})`,
             `Question 1's Z test assumed σ = ${SIG1}, so its standard error was too small and Z overstated, making a rejection too easy`,
             "Question 3 uses the sample's S, so its DR stands: not enough evidence of faster wear",
           ],
@@ -337,14 +337,18 @@ const two: DSection = (() => {
     `(version A) on ${NA} days and a version with a new subject line (version B) on ${NB} days.`,
     "Table 2 shows the revenue, in $, that each day's emails brought in. From last year's",
     `campaigns the standard deviation of this revenue is known to be $${SIG2} for either version,`,
-    `so σ_A² = σ_B² = ${VAR2}.`,
+    `so σ_A² = σ_B² = ${VAR2}. Let μ_A and μ_B be the true mean daily revenues of A and B.`,
   );
   w.skip();
   w.ask(7,
-    "Use the Toolpak's z-Test: Two Sample for Means, with version A as Variable 1, to test the null",
-    "hypothesis that the mean revenue is the same for both versions, with α = 0.05. [2]",
+    "Test H₀ : μ_A = μ_B with α = 0.05 using the Toolpak's z-Test: Two Sample for Means, output to",
+    `cell N4: Variable 1 Range ${RA.replace(/\d+:/, "4:")} (A), Variable 2 Range ${RB.replace(/\d+:/, "4:")} (B), Labels ticked. [2]`,
   );
-  const q7 = { st: w.ans("Test statistic z", "You may refer to your Toolpak output"), p: w.ans("p-value (two-tail)"), d: w.ans("Decision", RDR) };
+  const q7 = {
+    st: w.ans("Test statistic z", `Hypothesized Mean Difference 0; both Variances (known) ${VAR2}`),
+    p: w.ans("p-value (two-tail)", "Alpha 0.05"),
+    d: w.ans("Decision", RDR),
+  };
   w.skip();
   w.say(
     "The marketing team doubts that last year's standard deviation still applies. Assume instead that",
@@ -352,11 +356,16 @@ const two: DSection = (() => {
   );
   w.skip();
   w.ask(8,
-    "Test the same null hypothesis with a two-sample T test assuming equal variances, α = 0.05.",
-    "You may use S_p² = ((n_A − 1)S_A² + (n_B − 1)S_B²)/(n_A + n_B − 2) and",
-    "T = (x̄_A − x̄_B)/√(S_p²(1/n_A + 1/n_B)), with n_A + n_B − 2 degrees of freedom. [3]",
+    "Test H₀ : μ_A = μ_B again, now with a two-sample T test assuming equal variances, α = 0.05.",
+    "Use S_p² = ((n_A − 1)S_A² + (n_B − 1)S_B²)/(n_A + n_B − 2), with S_A² and S_B² from VAR.S,",
+    "and T = (x̄_A − x̄_B)/√(S_p²(1/n_A + 1/n_B)), with n_A + n_B − 2 degrees of freedom. [3]",
   );
-  const q8 = { vA: w.ans("Variance of A"), vB: w.ans("Variance of B"), sp: w.ans("Pooled variance"), df: w.ans("Degrees of freedom"), st: w.ans("Test statistic"), p: w.ans("p-value (two-tail)"), d: w.ans("Decision", RDR) };
+  const q8 = {
+    vA: w.ans("Variance of A", "Optional check: the Toolpak's t-Test: Two-Sample Assuming Equal Variances,"),
+    vB: w.ans("Variance of B", "with the same ranges and Labels as Question 7, Hypothesized Mean Difference 0,"),
+    sp: w.ans("Pooled variance", "Alpha 0.05, output to cell R4."),
+    df: w.ans("Degrees of freedom"), st: w.ans("Test statistic"), p: w.ans("p-value (two-tail)"), d: w.ans("Decision", RDR),
+  };
   w.skip();
   // ---- Table 3 starts beside the tips context ----
   const t3 = w.row;
@@ -374,7 +383,7 @@ const two: DSection = (() => {
   w.ask(9, "Complete the D column of Table 3. [1]");
   w.skip();
   w.ask(10,
-    "Test the null hypothesis H0 : μ ≤ 0 with α = 0.05, where μ is the true mean of D. [3]",
+    "Test the null hypothesis H₀ : μ ≤ 0 with α = 0.05, where μ is the true mean of D. [3]",
     "Note: if you could not complete the D column you can obtain partial credit for this question",
     `by using x̄ = ${FB_MEAN} and S = ${FB_SD} for the differences.`,
   );
@@ -391,10 +400,10 @@ const two: DSection = (() => {
   return {
     tab: "Two-sample tests", title: "Two-sample tests",
     items: [
-      { kind: "lead", text: `An online car-parts retailer runs an A/B test of its promotional email. On each of ${NA + NB} days it sent one version of the email to 1,000 customers chosen at random: the current email (version A) on ${NA} days and a version with a new subject line (version B) on ${NB} days. Table 2 shows the revenue, in $, that each day's emails brought in. From last year's campaigns the standard deviation of this revenue is known to be $${SIG2} for either version, so σ_{A}^{2} = σ_{B}^{2} = ${VAR2}.` },
-      { kind: "q", n: 7, text: "Use the Toolpak's z-Test: Two Sample for Means, with version A as Variable 1, to test the null hypothesis that the mean revenue is the same for both versions, with α = 0.05.", points: 2 },
+      { kind: "lead", text: `An online car-parts retailer runs an A/B test of its promotional email. On each of ${NA + NB} days it sent one version of the email to 1,000 customers chosen at random: the current email (version A) on ${NA} days and a version with a new subject line (version B) on ${NB} days. Table 2 shows the revenue, in $, that each day's emails brought in. From last year's campaigns the standard deviation of this revenue is known to be $${SIG2} for either version, so σ_{A}^{2} = σ_{B}^{2} = ${VAR2}. Let μ_{A} and μ_{B} be the true mean daily revenues of versions A and B.` },
+      { kind: "q", n: 7, text: `Test H_{0} : μ_{A} = μ_{B} (the mean revenue is the same for both versions) with α = 0.05, using the Toolpak's z-Test: Two Sample for Means with its output at cell N4. Settings: Variable 1 Range ${RA.replace(/\d+:/, "4:")} (version A), Variable 2 Range ${RB.replace(/\d+:/, "4:")} (version B), Labels ticked, Hypothesized Mean Difference 0, Variable 1 Variance (known) and Variable 2 Variance (known) both ${VAR2}, Alpha 0.05.`, points: 2 },
       { kind: "lead", text: "The marketing team doubts that last year's standard deviation still applies. Assume instead that the revenues of the two versions have the same, unknown, variance." },
-      { kind: "q", n: 8, text: "Test the same null hypothesis with a two-sample T test assuming equal variances, α = 0.05. You may use S_{p}^{2} = ((n_{A} − 1)S_{A}^{2} + (n_{B} − 1)S_{B}^{2})/(n_{A} + n_{B} − 2) and T = (x̄_{A} − x̄_{B})/√(S_{p}^{2}(1/n_{A} + 1/n_{B})), with n_{A} + n_{B} − 2 degrees of freedom.", points: 3 },
+      { kind: "q", n: 8, text: "Test H_{0} : μ_{A} = μ_{B} again, now with a two-sample T test assuming equal variances, α = 0.05. Use S_{p}^{2} = ((n_{A} − 1)S_{A}^{2} + (n_{B} − 1)S_{B}^{2})/(n_{A} + n_{B} − 2), where S_{A}^{2} and S_{B}^{2} are the sample variances (VAR.S), and T = (x̄_{A} − x̄_{B})/√(S_{p}^{2}(1/n_{A} + 1/n_{B})), with n_{A} + n_{B} − 2 degrees of freedom. Optional check: the Toolpak's t-Test: Two-Sample Assuming Equal Variances with the same ranges and Labels as Question 7, Hypothesized Mean Difference 0, Alpha 0.05, output to cell R4.", points: 3 },
       { kind: "lead", text: `A restaurant group asked ${N3} of its servers to write "Thank you!" on the bill on some evenings and not on others. Table 3 shows each server's average tip, as a percentage of the bill, on the evenings without and with the message. Let D = With − Without, so D is positive if a server's tips went up.` },
       { kind: "q", n: 9, text: "Complete the D column of Table 3.", points: 1 },
       { kind: "q", n: 10, text: `Test the null hypothesis H_{0} : μ ≤ 0 with α = 0.05, where μ is the true mean of D. Note: if you could not complete the D column you can obtain partial credit for this question by using x̄ = ${FB_MEAN} and S = ${FB_SD} for the differences.`, points: 3 },
@@ -410,7 +419,7 @@ const two: DSection = (() => {
           explain: `The Toolpak's "P(Z<=z) two-tail". Equal means is a two-tailed test and z is ${z < 0 ? "negative: 2·NORM.S.DIST(z, TRUE)" : "positive: 2·(1 − NORM.S.DIST(z, TRUE))"} = ${r4(pz)}.`,
           traps: [{ value: pz / 2, why: "That is the one-tail p-value; equal means is a two-tailed test." }, { value: 2 - pz, why: "Took the wrong side: double the tail beyond z." }] }),
         { label: "Decision", cell: q7.d, tone: "pink", options: DECISIONS, answer: decide(rz), formula: DEC(rz),
-          explain: `p = ${r4(pz)} ${rz ? "<" : ">"} 0.05: ${rz ? "reject H0; the mean revenue differs between the two versions (B is higher)" : "do not reject H0"}.` },
+          explain: `p = ${r4(pz)} ${rz ? "<" : ">"} 0.05: ${rz ? "reject H₀; the mean revenue differs between the two versions (B is higher)" : "do not reject H₀"}.` },
       ] },
       { n: 8, points: 3, lesson: 18, title: "Pooled two-sample T test", parts: [
         part({ label: "Variance of A", cell: q8.vA, tone: "blue", answer: vA, formula: `=VAR.S(${RA})`, explain: `S_A² = VAR.S of version A = ${r4(vA)}.`,
@@ -429,7 +438,7 @@ const two: DSection = (() => {
           explain: `Two tails and T is ${tp < 0 ? "negative: 2·T.DIST(T, " + df + ", TRUE)" : "positive: 2·(1 − T.DIST(T, " + df + ", TRUE))"} = ${r4(pp)} (the Toolpak's "P(T<=t) two-tail").`,
           traps: [{ value: pp / 2, why: "That is the one-tail p-value; equal means is a two-tailed test." }, { value: tp < 0 ? 2 * normCdf(tp) : 2 * (1 - normCdf(tp)), why: "Used NORM.S.DIST: the variances are estimated, so use T.DIST." }, { value: tp < 0 ? 2 * tcdf(tp, NB - 1) : 2 * (1 - tcdf(tp, NB - 1)), why: `Used ${NB - 1} degrees of freedom; the pooled test has n_A + n_B − 2 = ${df}.` }] }),
         { label: "Decision", cell: q8.d, tone: "pink", options: DECISIONS, answer: decide(rp), formula: DEC(rp),
-          explain: `p = ${r4(pp)} ${rp ? "<" : ">"} 0.05: ${rp ? "reject H0; again the evidence says the two versions bring in different mean revenue" : "do not reject H0"}.` },
+          explain: `p = ${r4(pp)} ${rp ? "<" : ">"} 0.05: ${rp ? "reject H₀; again the evidence says the two versions bring in different mean revenue" : "do not reject H₀"}.` },
       ] },
       { n: 9, points: 1, lesson: 18, title: "The differences D", parts: dParts },
       { n: 10, points: 3, lesson: 18, title: "Paired test: T test on D, right tail", parts: [
@@ -444,13 +453,13 @@ const two: DSection = (() => {
           explain: `T = (x̄ − 0)/(S/√n) = ${r4(md)}/(${r4(sd)}/√${N3}) = ${r4(t)} (with the partial-credit x̄ = ${FB_MEAN}, S = ${FB_SD}: ${r4(tFb)}, also accepted).`,
           traps: [{ value: md / sd, why: "Divided by S instead of S/√n." }, { value: tq, why: "Ran a pooled two-sample test: the samples are paired, so test the differences D." }] }),
         part({ label: "Critical value", cell: q10.cv, tone: "blue", answer: tc, formula: `=T.INV(1-${q10.a},${q10.n}-1)`,
-          explain: `H0 : μ ≤ 0 is a right-tail test: T.INV(1 − α, n − 1) = T.INV(0.95, ${N3 - 1}) = ${r4(tc)}.`,
+          explain: `H₀ : μ ≤ 0 is a right-tail test: T.INV(1 − α, n − 1) = T.INV(0.95, ${N3 - 1}) = ${r4(tc)}.`,
           traps: [{ value: -tc, why: "Wrong sign: a right-tail critical value is positive." }, { value: tinv(0.975, N3 - 1), why: "Used α/2, but this test is one-tailed." }, { value: tinv(0.95, 2 * N3 - 2), why: `Used ${2 * N3 - 2} degrees of freedom (pooled); paired data has n − 1 = ${N3 - 1}.` }, { value: normInv(0.95), why: "Used NORM.S.INV: σ is unknown, so T.INV." }] }),
         part({ label: "p-value", cell: q10.p, tone: "blue", format: "prob", answer: p, alts: [pFb], formula: `=1-T.DIST(${q10.st},${q10.n}-1,TRUE)`,
           explain: `Right tail: 1 − T.DIST(T, ${N3 - 1}, TRUE) = ${r4(p)} (partial-credit values give ${r4(pFb)}, also accepted).`,
-          traps: [{ value: 1 - p, why: "Took the left tail: H0 : μ ≤ 0 is a right-tail test." }, { value: 2 * p, why: "Doubled it, but this test is one-tailed." }, { value: pq, why: "That is a pooled two-sample p-value: test the paired differences instead." }] }),
+          traps: [{ value: 1 - p, why: "Took the left tail: H₀ : μ ≤ 0 is a right-tail test." }, { value: 2 * p, why: "Doubled it, but this test is one-tailed." }, { value: pq, why: "That is a pooled two-sample p-value: test the paired differences instead." }] }),
         { label: "Decision", cell: q10.d, tone: "pink", options: DECISIONS, answer: decide(rej), formula: DEC(rej),
-          explain: `p = ${r4(p)} < 0.05 (T = ${r4(t)} > ${r4(tc)}): reject H0; evidence the message raises servers' average tips.` },
+          explain: `p = ${r4(p)} < 0.05 (T = ${r4(t)} > ${r4(tc)}): reject H₀; evidence the message raises servers' average tips.` },
       ] },
       { n: 11, points: 1, lesson: 18, title: "Paired, not two independent samples", parts: [
         { label: "Why the paired test", cell: q11.cell, box: q11.box, tone: "pink", formula: "",
@@ -515,10 +524,10 @@ const reg: DSection = (() => {
   const q14b = w.box("(b) The y-intercept", 3);
   w.skip();
   w.ask(15,
-    "Use the Regression feature of the Data Analysis Toolpak (output it to cell N24) to find SST, SSR",
-    "and SSE. Then give the standard error and the R-squared score. [3]",
+    "Use the Toolpak's Regression, output to cell N24, to find SST, SSR and SSE, then give the standard",
+    "error and the R-squared score. Keep the default 95% confidence level (Confidence Level unticked). [3]",
   );
-  const q15 = { sst: w.ans("SST"), ssr: w.ans("SSR"), sse: w.ans("SSE"), se: w.ans("Standard error"), r2: w.ans("R-squared") };
+  const q15 = { sst: w.ans("SST", `Input Y Range K4:K${last} (cars sold), Input X Range L4:L${last} (advertising), Labels ticked`), ssr: w.ans("SSR"), sse: w.ans("SSE"), se: w.ans("Standard error"), r2: w.ans("R-squared") };
   w.skip();
   w.ask(16, "Interpret (a) the R-squared score and (b) the standard error in the context of the dealership. [2]");
   const q16a = w.box("(a) R-squared", 3);
@@ -527,7 +536,7 @@ const reg: DSection = (() => {
   w.skip();
   w.say(
     "We will test the null hypothesis that there is no linear relationship between advertising",
-    "and cars sold, H0 : β₁ = 0.",
+    "and cars sold, H₀ : β₁ = 0.",
   );
   w.skip();
   w.ask(17,
@@ -546,7 +555,7 @@ const reg: DSection = (() => {
       { kind: "q", n: 12, text: "Produce an appropriate chart showing how the number of cars sold depends on advertising. Include a trendline. Put the chart beside Table 4, from cell N3.", points: 1 },
       { kind: "q", n: 13, text: `Find the y-intercept and the slope of the line of best fit and use them to predict the number of cars sold in a month with $${X0},000 of advertising.`, points: 3 },
       { kind: "q", n: 14, text: "(a) Interpret the slope in the context of the dealership. (b) What does the y-intercept predict, and should the dealership trust that prediction?", points: 2 },
-      { kind: "q", n: 15, text: "Use the Regression feature of the Data Analysis Toolpak (output it to cell N24) to find SST, SSR and SSE. Then give the standard error and the R-squared score.", points: 3 },
+      { kind: "q", n: 15, text: `Use the Regression feature of the Data Analysis Toolpak (output it to cell N24) to find SST, SSR and SSE. Then give the standard error and the R-squared score. Settings: Input Y Range K4:K${last} (cars sold), Input X Range L4:L${last} (advertising), Labels ticked, and keep the default 95% confidence level (leave the Confidence Level box unticked).`, points: 3 },
       { kind: "q", n: 16, text: "Interpret (a) the R-squared score and (b) the standard error in the context of the dealership.", points: 2 },
       { kind: "lead", text: "We will test the null hypothesis that there is no linear relationship between advertising and cars sold, H_{0} : β_{1} = 0." },
       { kind: "q", n: 17, text: `For a significance of α = ${ALPHA4} decide whether to reject (R) or don't reject (DR) the null hypothesis by performing a critical value test.`, points: 3 },
@@ -621,19 +630,19 @@ const reg: DSection = (() => {
           explain: `The t Stat in the Advertising row: coefficient ÷ its standard error = ${r4(b1)}/${r4(seB1)} = ${r4(tS)} (with the Toolpak output, = the coefficient cell / its standard error cell).`,
           traps: [{ value: o.t[0], why: "Used the Intercept row; the test is about the slope (the Advertising row)." }, { value: b1 / o.s, why: "Divided by the regression's Standard Error; divide by the slope's own standard error." }] }),
         part({ label: "Lower critical value", cell: q17.lo, tone: "blue", answer: -tcU, formula: `=T.INV(${q17.a}/2,${q17.df})`,
-          explain: `Two tails (H0 : β₁ = 0): T.INV(α/2, n − 2) = T.INV(${ALPHA4 / 2}, ${df}) = ${r4(-tcU)}.`,
+          explain: `Two tails (H₀ : β₁ = 0): T.INV(α/2, n − 2) = T.INV(${ALPHA4 / 2}, ${df}) = ${r4(-tcU)}.`,
           traps: [{ value: tinv(ALPHA4, df), why: "Used α instead of α/2: the slope test is two-tailed." }, { value: tinv(ALPHA4 / 2, n - 1), why: "Used n − 1 degrees of freedom; it is n − 2." }, { value: normInv(ALPHA4 / 2), why: "Used NORM.S.INV: the slope test uses the t-distribution." }] }),
         part({ label: "Upper critical value", cell: q17.hi, tone: "blue", answer: tcU, formula: `=T.INV(1-${q17.a}/2,${q17.df})`,
           explain: `T.INV(1 − α/2, n − 2) = T.INV(${1 - ALPHA4 / 2}, ${df}) = ${r4(tcU)}.`,
           traps: [{ value: tinv(1 - ALPHA4, df), why: "Used α instead of α/2: the slope test is two-tailed." }, { value: tinv(1 - ALPHA4 / 2, n - 1), why: "Used n − 1 degrees of freedom; it is n − 2." }, { value: tinv(0.975, df), why: "Used α = 0.05; this test uses α = 0.01." }] }),
         { label: "Decision", cell: q17.d, tone: "pink", options: DECISIONS, answer: decide(rej), formula: DEC(rej),
-          explain: `t = ${r4(tS)} is beyond the upper critical value ${r4(tcU)}, in the rejection tail: reject H0 : β₁ = 0.` },
+          explain: `t = ${r4(tS)} is beyond the upper critical value ${r4(tcU)}, in the rejection tail: reject H₀ : β₁ = 0.` },
       ] },
       { n: 18, points: 1, lesson: 22, title: "What the slope test means", parts: [
         { label: "What the decision means", cell: q18.cell, box: q18.box, tone: "pink", formula: "",
-          answer: `H0 : β₁ = 0 says advertising has no linear relationship with cars sold: knowing the advertising spend tells you nothing about sales. We rejected it even at α = 1% (t = ${r2(tS)} > ${r3(tcU)}), so there is strong statistical evidence that months with more advertising sell more cars. This is evidence of a relationship, not proof that advertising causes the extra sales.`,
+          answer: `H₀ : β₁ = 0 says advertising has no linear relationship with cars sold: knowing the advertising spend tells you nothing about sales. We rejected it even at α = 1% (t = ${r2(tS)} > ${r3(tcU)}), so there is strong statistical evidence that months with more advertising sell more cars. This is evidence of a relationship, not proof that advertising causes the extra sales.`,
           written: [
-            "H0 says the true slope is 0: advertising has no linear relationship with (tells us nothing about) cars sold",
+            "H₀ says the true slope is 0: advertising has no linear relationship with (tells us nothing about) cars sold",
             `Rejected at α = 0.01 (t = ${r2(tS)} beyond ±${r3(tcU)}): strong evidence that advertising and sales are linearly related, with more advertising going with more cars sold`,
             "It shows a relationship, not that advertising causes the sales (and it relies on the LINE assumptions)",
           ],
@@ -669,11 +678,11 @@ const multi: DSection = (() => {
   );
   w.skip();
   w.ask(19,
-    "Perform a multiple regression analysis of cars sold on advertising and salespeople using",
-    "the Data Analysis Toolpak, and output the results to cell O3. Give the y-intercept and",
-    "the two coefficients. [2]",
+    "Perform a multiple regression of cars sold (Y) on advertising (X1) and salespeople (X2) with",
+    `the Toolpak's Regression, output to cell O3: Input Y Range K4:K${last}, Input X Range L4:M${last} (X1 and`,
+    "X2 together), Labels ticked. Give the y-intercept and the two coefficients. [2]",
   );
-  const q19 = { b0: w.ans("y-intercept"), b1: w.ans("Advertising coefficient"), b2: w.ans("Salespeople coefficient") };
+  const q19 = { b0: w.ans("y-intercept", "Keep the default 95% confidence level"), b1: w.ans("Advertising coefficient"), b2: w.ans("Salespeople coefficient") };
   w.skip();
   w.ask(20, `Predict the number of cars sold in a month with $${PX1},000 of advertising and ${PX2} salespeople. [1]`);
   const q20 = w.ans("Predicted cars sold");
@@ -699,12 +708,12 @@ const multi: DSection = (() => {
   w.ask(23, "Complete the last column of Table 6 with the base-10 logarithm of each month's enquiries. [1]");
   w.skip();
   w.ask(24,
-    "Perform a regression of the logarithm on the month: give its y-intercept and slope, and use them",
-    `to predict the number of enquiries in month ${M0}. [2]`,
+    "Fit a line of best fit with LOG(Enquiries) as y and the month as x: give its y-intercept and",
+    `slope, and use them to predict the number of enquiries in month ${M0}. [2]`,
   );
   const q24 = { b0: w.ans("y-intercept"), b1: w.ans("slope"), p: w.ans(`Enquiries in month ${M0}`) };
   w.skip();
-  w.ask(25, "Why does the dealership take the logarithm before fitting a line, and what does 10^β₁", "tell it? [1]");
+  w.ask(25, "Why does the dealership take the logarithm before fitting a line? What does 10^β₁ tell it,", "where β₁ is your slope from Question 24? [1]");
   const q25 = w.box("Your answer", 4);
 
   const pl = lo.b[0] + lo.b[1] * M0, predEnq = 10 ** pl, g = 10 ** lo.b[1];
@@ -717,14 +726,14 @@ const multi: DSection = (() => {
     tab: "Multiple regression and logs", title: "Multiple regression and logs",
     items: [
       { kind: "lead", text: "The dealership also recorded how many salespeople were on the showroom floor each month. Table 5 repeats the cars sold (Y) and advertising (X1) of Table 4 beside the number of salespeople (X2)." },
-      { kind: "q", n: 19, text: "Perform a multiple regression analysis of cars sold on advertising and salespeople using the Data Analysis Toolpak, and output the results to cell O3. Give the y-intercept and the two coefficients.", points: 2 },
+      { kind: "q", n: 19, text: `Perform a multiple regression analysis of cars sold (Y) on advertising (X1) and salespeople (X2) using the Data Analysis Toolpak, and output the results to cell O3. Settings: Input Y Range K4:K${last}, Input X Range L4:M${last} (X1 and X2 together), Labels ticked, keep the default 95% confidence level. Give the y-intercept and the two coefficients.`, points: 2 },
       { kind: "q", n: 20, text: `Predict the number of cars sold in a month with $${PX1},000 of advertising and ${PX2} salespeople.`, points: 1 },
       { kind: "q", n: 21, text: "Which of the two variables are significant at α = 0.05?", points: 1 },
       { kind: "q", n: 22, text: "Interpret the salespeople coefficient in the context of the dealership.", points: 1 },
       { kind: "lead", text: `Table 6 shows the number of online enquiries the dealership received in each of the first ${N6} months after it started selling cars online. A scatter chart of enquiries against month curves upwards.` },
       { kind: "q", n: 23, text: "Complete the last column of Table 6 with the base-10 logarithm of each month's enquiries.", points: 1 },
-      { kind: "q", n: 24, text: `Perform a regression of the logarithm on the month: give its y-intercept and slope, and use them to predict the number of enquiries in month ${M0}.`, points: 2 },
-      { kind: "q", n: 25, text: "Why does the dealership take the logarithm before fitting a line, and what does 10^{β_{1}} tell it?", points: 1 },
+      { kind: "q", n: 24, text: `Fit a line of best fit with LOG(Enquiries) as y and the month as x: give its y-intercept and slope, and use them to predict the number of enquiries in month ${M0}.`, points: 2 },
+      { kind: "q", n: 25, text: "Why does the dealership take the logarithm before fitting a line? What does 10^{β_{1}} tell it, where β_{1} is your slope from Question 24?", points: 1 },
     ],
     cells: c, widths: { ...WIDTHS, 10: 12, 11: 21, 12: 16 },
     questions: [

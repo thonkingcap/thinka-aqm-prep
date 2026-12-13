@@ -23,7 +23,7 @@ const linear: DSection = (() => {
   label(c, "I5", "Price"); data(c, "J5", P);
   label(c, "I8", "Theo's price"); data(c, "J8", TP);
   label(c, "I9", "Theo's daily sales"); data(c, "J9", TQ);
-  label(c, "I12", "quantity (daily)"); label(c, "J12", "profit");
+  label(c, "I12", "quantity (daily)"); label(c, "J12", "monthly profit");
   data(c, "I13", Q1d); data(c, "J13", Pi1);
   data(c, "I14", Q2d); data(c, "J14", Pi2);
   qn(c, 1, 3); qn(c, 2, 5); qn(c, 3, 7); qn(c, 4, 9); qn(c, 5, 11);
@@ -33,12 +33,12 @@ const linear: DSection = (() => {
     tab: "Linear models", title: "Linear models",
     items: [
       { kind: "lead", text: "Marisol runs a smoothie stand at the town market. She has fixed costs of $4800 a month and sells each smoothie for $6. The cost of making each smoothie is $2.40. For these questions assume there are 30 days in a month." },
-      { kind: "q", n: 1, text: "If Marisol sells 40 smoothies every day how much money does she make or lose each month? If the answer is a loss, make sure your answer is negative.", points: 2 },
+      { kind: "q", n: 1, text: "If Marisol sells 40 smoothies every day, how much money does she make or lose each month? If the answer is a loss, make sure your answer is negative.", points: 2 },
       { kind: "q", n: 2, text: "What is the least number of smoothies Marisol must sell a month in order to make a profit?", points: 3 },
       { kind: "q", n: 3, text: "Produce a chart with two separate lines for the total revenue and cost for the smoothie stand. The number of smoothies sold should range from 0 to 3000 a month. Paste your chart into the “Charts” sheet in the space provided.", points: 3 },
       { kind: "lead", text: "Marisol has a rival, Theo, who runs a juice bar across the square and sells his smoothies for $9. Theo’s bar is quieter: it only sells 25 smoothies each day." },
       { kind: "q", n: 4, text: "Marisol assumes that Theo is only just breaking even. If she assumes that Theo has the same fixed costs as herself, then how much does each smoothie cost Theo to make?", points: 2 },
-      { kind: "q", n: 5, text: "Theo tells Marisol that he loses $3240 each month when he only sells 12 smoothies a day but makes a profit of $8100 when he sells 75 smoothies a day. Marisol can now work out her rival’s fixed and variable costs: what are they?", points: 4 },
+      { kind: "q", n: 5, text: "Theo tells Marisol that he loses $3240 a month when he sells only 12 smoothies a day, and makes a profit of $8100 a month when he sells 75 smoothies a day (these two points are in the table next to the question). Marisol can now work out Theo’s fixed cost (per month) and variable cost (per smoothie): what are they?", points: 4 },
     ],
     cells: c,
     questions: [
@@ -119,7 +119,7 @@ const rv: DSection = (() => {
   c.K13 = { v: 10, role: "title" }; text(c, "M13", "Paste your chart into the Charts sheet");
   qn(c, 8, 14);
   table(c, "D14", "Table 3");
-  label(c, "D15", "Purchase"); label(c, "E15", "Cashback %"); label(c, "F15", "Cashback");
+  label(c, "D15", "Purchase ($)"); label(c, "E15", "Cashback rate X"); label(c, "F15", "Cashback ($)");
   col(c, "D", R0, BUYS);
   const example: Record<string, Cell> = {};
   SIM.forEach((x, i) => { example[`E${R0 + i}`] = { v: x, role: "data" }; });
@@ -147,16 +147,16 @@ const rv: DSection = (() => {
   return {
     tab: "Random variables", title: "Random variables",
     items: [
-      { kind: "lead", text: `Priya pays for everything with a cashback credit card. The cashback rate on a purchase depends on the type of shop, and is a random variable X with sample space {${XS.map(pc).join(", ")}} with probabilities` },
+      { kind: "lead", text: `Priya pays for everything with a cashback credit card. The cashback rate on a purchase depends on the type of shop. It is a random variable X with sample space {${XS.map(pc).join(", ")}}. The cashback on a purchase is the purchase amount × X. Table 1 lists the rates as decimals (0.01 = 1%). The probabilities are` },
       ...XS.map((x, i) => ({ kind: "lead" as const, text: `Pr(X=${pc(x)}) = ${PS[i]}` })),
-      { kind: "q", n: 6, text: "Complete the entries in Table 1 and use this to find the expectation and variance of X and insert your answers into Table 2.", points: 4 },
+      { kind: "q", n: 6, text: "Complete the (x-E[X])^2 column of Table 1. Use it to find the expectation E[X] and the variance Var[X] of X, and enter them in Table 2.", points: 4 },
       { kind: "q", n: 7, text: "If every purchase Priya makes is $80, what is the average amount of cashback she earns per purchase?", points: 1 },
       { kind: "lead", text: "Table 3 shows the list of purchases that Priya made on the card in the last year." },
-      { kind: "q", n: 8, text: "Use the random number generator to simulate 1000 trials of the cashback rate X and input these results into the second column of Table 3. Use these numbers to calculate the actual cashback earned on each purchase and enter these into the third column.", points: 2 },
-      { kind: "q", n: 9, text: "For the actual cashback amounts find and enter the corresponding numerical descriptive measures into Table 4.", points: 4 },
+      { kind: "q", n: 8, text: "Use the Random Number Generation tool of the Data Analysis Toolpak to simulate 1000 values of the cashback rate X. Set Number of Variables = 1, Number of Random Numbers = 1000, Distribution = Discrete, Value and Probability Input Range = D4:E8 (the x and Pr(X=x) columns of Table 1) and Output Range = E16 (the top of the Cashback rate X column of Table 3). Then, in the Cashback ($) column, calculate the cashback earned on each purchase.", points: 2 },
+      { kind: "q", n: 9, text: "For the cashback amounts in the Cashback ($) column of Table 3, find the numerical descriptive measures listed in Table 4 and enter them there.", points: 4 },
       // [3], not the real paper's [4]: his Random variables questions add to 15 under a "[14 points]" heading, so one
       // point comes off the (unmarked) histogram to keep the section at 14 and the paper at 42.
-      { kind: "q", n: 10, text: "Use the Data Analysis Toolpak to produce a histogram of the cashback amounts and paste this image into the “Charts” sheet in the space provided. In the space near your chart describe the shape. (If you do not have an answer to question 8 then you can obtain half credit by producing a histogram of the purchase amounts instead.)", points: 3 },
+      { kind: "q", n: 10, text: "Use the Histogram tool of the Data Analysis Toolpak to produce a histogram of the cashback amounts. First type a column of bin values (upper limits) in blank cells. Set Input Range = F16:F1015 (the cashback amounts, without the header, so leave Labels unticked), Bin Range = your bin column, Output Range = a blank cell on this sheet, and tick Chart Output. Paste the chart into the “Charts” sheet in the space provided, and describe its shape in the comment cell next to it (K16). (If you do not have an answer to question 8, you can obtain half credit by producing a histogram of the purchase amounts, D16:D1015, instead.)", points: 3 },
     ],
     cells: c, example,
     questions: [
@@ -256,11 +256,11 @@ const emp: DSection = (() => {
   return {
     tab: "Empirical probability", title: "Empirical Probability and data handling",
     items: [
-      { kind: "lead", text: "Table 5 contains a sample of orders taken from a food-delivery company showing the cuisine ordered by different customers and whether they ordered on the app or the website." },
+      { kind: "lead", text: "Table 5 contains a sample of 800 orders taken from a food-delivery company. For each order it shows whether the customer ordered on the app or the website, the cuisine ordered, the customer’s age, the day and the delivery time in minutes." },
       { kind: "lead", text: "In the following questions you are encouraged to use blank space in the spreadsheet to make full use of Excel’s functionality. Please however, do not alter the location of the answer cells." },
       { kind: "q", n: 11, text: "Complete the entries in Table 6 to show the number of app and website orders for each cuisine.", points: 3 },
       { kind: "q", n: 12, text: "Produce a single chart which appropriately displays the data presented in Table 6. Paste this image into the “Charts” sheet in the space provided.", points: 3 },
-      { kind: "lead", text: "A customer is classed as: a student if their age is ≤22; or a young professional if their age is ≤34; or established if their age is >34." },
+      { kind: "lead", text: "A customer is classed as a student if their age is 22 or under, a young professional if their age is 23 to 34, and established if their age is over 34. You may record this in the Age classification column of Table 5 (column P)." },
       { kind: "lead", text: "In the following questions you are to use the empirical probabilities implied by the sample. You are encouraged, but not required, to fill in Table 7." },
       { kind: "q", n: 13, text: "What is the probability an order is placed on the app?", points: 1 },
       { kind: "q", n: 14, text: "What is the probability an order is for sushi?", points: 1 },
@@ -278,14 +278,14 @@ const emp: DSection = (() => {
         unmarked: "One clustered column (bar) chart of Table 6's counts without the totals: the three cuisines along the axis and one series each for app and website (or the other way round), with a chart title, axis titles and a legend. Not a pie chart: there are two groups to compare." },
       { n: 13, points: 1, lesson: 8, title: "Marginal probability (platform)", parts: [pr("Pr(app)", "D19", nApp / N_ORD, "=H4/H6", `App orders over all orders: ${nApp}/800.`)] },
       { n: 14, points: 1, lesson: 8, title: "Marginal probability (cuisine)", parts: [pr("Pr(sushi)", "D21", nSushi / N_ORD, "=F6/H6", `Sushi orders over all orders: ${nSushi}/800.`)] },
-      { n: 15, points: 1, lesson: 8, title: "Conditional probability (given the platform)", parts: [pr("Pr(tacos | website)", "D23", webTacos / nWeb, "=G5/H5",
+      { n: 15, points: 1, lesson: 8, title: "Conditional probability (given the platform)", parts: [pr("Pr(tacos given website)", "D23", webTacos / nWeb, "=G5/H5",
         `Given the website, the sample shrinks to the ${nWeb} website orders: ${webTacos}/${nWeb}.`,
-        [{ value: webTacos / nTacos, why: "That is Pr(website | tacos): divide by the website total, not the tacos total." }, { value: webTacos / N_ORD, why: "That is Pr(website and tacos): divide by the website total." }])] },
-      { n: 16, points: 2, lesson: 8, title: "Conditional probability (given an age band)", parts: [pr("Pr(pizza | student)", "D25", stuPizza / nStu,
+        [{ value: webTacos / nTacos, why: "That is Pr(website given tacos): divide by the website total, not the tacos total." }, { value: webTacos / N_ORD, why: "That is Pr(website and tacos): divide by the website total." }])] },
+      { n: 16, points: 2, lesson: 8, title: "Conditional probability (given an age band)", parts: [pr("Pr(pizza given student)", "D25", stuPizza / nStu,
         `=COUNTIFS(${L},"Pizza",${M},"<=22")/COUNTIF(${M},"<=22")`,
         `Classify each age (VLOOKUP on a band table 0 / 23 / 35, or IF), then pizza students over all students: ${stuPizza}/${nStu}. COUNTIFS with "<=22" on the ages gives the same.`,
-        [{ value: stuPizza / cnt((o) => o.cuisine === "Pizza"), why: "That is Pr(student | pizza): divide by the number of students." }])] },
-      { n: 17, points: 1, lesson: 8, title: "Not … or …", parts: [pr("Pr(sushi or tacos | not student)", "D27", notStuST / notStu,
+        [{ value: stuPizza / cnt((o) => o.cuisine === "Pizza"), why: "That is Pr(student given pizza): divide by the number of students." }])] },
+      { n: 17, points: 1, lesson: 8, title: "Not … or …", parts: [pr("Pr(sushi or tacos given not student)", "D27", notStuST / notStu,
         `=(COUNTIFS(${L},"Sushi",${M},">22")+COUNTIFS(${L},"Tacos",${M},">22"))/COUNTIF(${M},">22")`,
         `Given not a student, keep the ${notStu} young professionals and established customers; ${notStuST} of them ordered sushi or tacos (from Table 7: SUM of the sushi and tacos counts in those two rows over their totals).`,
         [{ value: (nSushi + nTacos) / N_ORD, why: "That is Pr(sushi or tacos) for everyone: the question only asks about customers who are not students." }])] },

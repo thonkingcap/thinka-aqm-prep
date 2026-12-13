@@ -461,11 +461,14 @@ const s2: DSection = (() => {
   const a11 = { n: w.ans("Outliers (IQR rule)"), z: w.ans("Z, longest wait"), e: w.ans("Extreme outliers") };
   w.skip();
   // Q12
+  const h12 = w.row + 4;
   w.ask(12,
-    "Complete Table 4 with the frequency of each bin, as the Data Analysis Toolpak's Histogram tool",
-    "counts them: a bin counts the waits above the previous bin, up to and including its own. [2]",
+    "Complete Table 4 with the frequency of each bin. A bin counts the waits above the previous bin,",
+    "up to and including its own value (this is how the Data Analysis Toolpak's Histogram tool counts).",
+    `Use COUNTIF/COUNTIFS, or the Histogram tool with Input Range K${B0}:K${B9}, Bin Range C${h12 + 2}:C${h12 + 1 + BINS.length},`,
+    "Labels not ticked and Output Range M4, then type its frequencies into Table 4. [2]",
   );
-  const h12 = w.row;
+  if (w.row !== h12) throw new Error("gen0110: Table 4 row");
   table(c, `C${h12}`, "Table 4");
   table(c, `C${h12 + 1}`, "Bin (min)"); table(c, `D${h12 + 1}`, "Frequency", "center");
   BINS.forEach((b, i) => { c[`C${h12 + 2 + i}`] = { v: b, role: "data" }; });
@@ -511,8 +514,8 @@ const s2: DSection = (() => {
       { kind: "lead", text: "The park's newest roller coaster, the Cyclone, has had long queues. Table 3 shows the time, in minutes, that 50 riders chosen at random during one week waited in line." },
       { kind: "q", n: 9, text: "Find the mean, median, mode, variance, standard deviation, range, Q1, Q3 and IQR of the wait times.", points: 4 },
       { kind: "q", n: 10, text: "Find where the whiskers of a boxplot of the wait times end (upper: the smaller of the maximum and Q3 + 1.5·IQR; lower: the larger of the minimum and Q1 − 1.5·IQR). Then find the wait time that 90% of riders waited less than.", points: 3 },
-      { kind: "q", n: 11, text: "How many outliers are there by the IQR rule? What is the Z-score of the longest wait? How many extreme outliers (|Z| > 3) are there?", points: 3 },
-      { kind: "q", n: 12, text: "Complete Table 4 with the frequency of each bin (10, 20, …, 60 and More), as the Toolpak's Histogram tool counts them.", points: 2 },
+      { kind: "q", n: 11, text: "An outlier is a wait below Q1 − 1.5·IQR or above Q3 + 1.5·IQR (the IQR rule); an extreme outlier has a Z-score greater than 3 or less than −3. How many outliers are there by the IQR rule? What is the Z-score of the longest wait? How many extreme outliers are there?", points: 3 },
+      { kind: "q", n: 12, text: `Complete Table 4 with the frequency of each bin (10, 20, …, 60 and More). A bin counts the waits above the previous bin, up to and including its own value. Use COUNTIF/COUNTIFS, or the Toolpak's Histogram tool with Input Range K${B0}:K${B9}, Bin Range C${h12 + 2}:C${h12 + 1 + BINS.length}, Labels not ticked and Output Range M4, then type its frequencies into Table 4.`, points: 2 },
       { kind: "q", n: 13, text: "(a) Describe the shape of the histogram of the wait times. (b) Explain how your mean and median in Question 9 support your answer.", points: 3 },
       { kind: "q", n: 14, text: `The ${brk}-minute wait happened while the Cyclone was stopped for repairs. Is it an outlier by both definitions in Question 11? Should the park include it when it advertises its typical wait time? Explain your answer.`, points: 2 },
       { kind: "q", n: 15, text: "A new bag check adds exactly 5 minutes to every wait. What would the mean and the standard deviation of the 50 wait times become?", points: 2 },
@@ -571,11 +574,11 @@ const s2: DSection = (() => {
       ] },
       { n: 14, points: 2, lesson: 6, title: "Outliers are subjective", parts: [
         written("Outlier by both definitions, and keep it?", b14,
-          `Yes: ${brk} is above Q3 + 1.5·IQR = ${r2(hiF)} and its Z-score is ${r2(zMax)} > 3, so it is an outlier and an extreme outlier. It is a real wait, not a typing error, but it was caused by a breakdown, so it does not describe a typical ride; the park could leave it out (or quote the median, ${md} minutes, which it barely affects) and report breakdowns separately. Outliers are subjective: the rules only flag values, judgement decides.`,
+          `Yes: ${brk} is above Q3 + 1.5·IQR = ${r2(hiF)} and its Z-score is ${r2(zMax)} > 3, so it is an outlier and an extreme outlier. No, the park should not include it in its advertised typical wait. It is a real wait, not a typing error, but it was caused by a breakdown, so it does not describe a typical ride. The park should leave it out (or quote the median, ${md} minutes, which it barely affects) and report breakdowns separately. Outliers are subjective: the rules only flag values, and judgement decides.`,
           [
             `It is an outlier by both rules: above Q3 + 1.5·IQR = ${r2(hiF)}, and Z = ${r2(zMax)} > 3`,
             `The other IQR-rule outlier (${other} minutes) is not an extreme outlier: the definitions need not agree`,
-            "It is real data, not an error, but caused by a breakdown, so it is not a typical wait: reasonable to leave it out of the advertised typical wait, or use the median",
+            "No, leave it out of the advertised typical wait (or quote the median): it is real data, not an error, but it was caused by a breakdown, so it is not a typical wait",
             "Outliers are subjective: the rules are guides and judgement decides what to remove",
           ],
           "Lesson 6 notes: \"Outliers are subjective. There are some common definitions.\""),
@@ -604,7 +607,8 @@ const s3: DSection = (() => {
   w.say(
     "Spokes & Co. is a bike shop that assembles and sells one commuter bike model. Table 5 shows its",
     "price and, for two months, the number of bikes sold and the shop's total cost. Assume the shop's",
-    "total cost is linear in the number of bikes sold: TC = V·Q + F.",
+    "total cost is linear in the number of bikes sold: TC = V·Q + F, where Q is the number of bikes",
+    "sold in a month, V is the variable cost of each bike and F is the shop's fixed cost per month.",
   );
   w.skip();
   w.ask(16, "Find the variable cost V of each bike and the shop's fixed cost F per month. [2]");
@@ -644,7 +648,8 @@ const s3: DSection = (() => {
   const [p1, p2, sA, sB, dA, dB] = [`J${t7 + 2}`, `J${t7 + 3}`, `K${t7 + 2}`, `K${t7 + 3}`, `L${t7 + 2}`, `L${t7 + 3}`];
   w.say(
     "Spokes & Co. also sells refurbished bikes. Table 7 shows the monthly supply of refurbished bikes",
-    "in the city and the demand for them at two prices. Assume Supply = c + d·P and Demand = a + b·P.",
+    "in the city and the demand for them at two prices. Assume Supply = c + d·P and Demand = a + b·P,",
+    "where P is the price in dollars and Supply and Demand are numbers of bikes per month.",
   );
   w.skip();
   w.ask(22, "Find the slope and intercept of the supply and demand lines, then the equilibrium price and", "the number of refurbished bikes sold at that price. [3]");
@@ -671,14 +676,14 @@ const s3: DSection = (() => {
   return {
     tab: "Linear models", title: "Linear models",
     items: [
-      { kind: "lead", text: `Spokes & Co. is a bike shop that assembles and sells one commuter bike model for $${P}. In March it sold ${Qa} bikes and its total cost was $${TCa}; in April it sold ${Qb} bikes and its total cost was $${TCb}. Assume total cost is linear in the number of bikes sold: TC = V·Q + F.` },
+      { kind: "lead", text: `Spokes & Co. is a bike shop that assembles and sells one commuter bike model for $${P}. In March it sold ${Qa} bikes and its total cost was $${TCa}; in April it sold ${Qb} bikes and its total cost was $${TCb}. Assume total cost is linear in the number of bikes sold: TC = V·Q + F, where Q is the number of bikes sold in a month, V is the variable cost of each bike and F is the shop's fixed cost per month.` },
       { kind: "q", n: 16, text: "Find the variable cost V of each bike and the shop's fixed cost F per month.", points: 2 },
       { kind: "q", n: 17, text: `In May the shop sold ${may} bikes. How much money did it make or lose? If it is a loss, make your answer negative.`, points: 2 },
       { kind: "q", n: 18, text: "(a) What is the least number of bikes the shop must sell in a month to make a profit? (b) Explain why this is found by rounding up, and not by rounding to the nearest whole number.", points: 3 },
       { kind: "q", n: 19, text: "Complete Table 6 with the total revenue, total cost and profit for 0, 30, 60, 90 and 120 bikes.", points: 2 },
       { kind: "q", n: 20, text: `In a winter month the shop expects to sell only ${winter} bikes. What is the least price per bike it should charge to make sure it does not make a loss selling ${winter} bikes?`, points: 2 },
       { kind: "q", n: 21, text: "Explain what the slope and the intercept of the total cost line mean for the bike shop.", points: 2 },
-      { kind: "lead", text: `Spokes & Co. also sells refurbished bikes. At a price of $${P1} the monthly supply of refurbished bikes in the city is ${S1} and the demand ${D1}; at $${P2} the supply is ${S2} and the demand ${D2}. Assume Supply = c + d·P and Demand = a + b·P.` },
+      { kind: "lead", text: `Spokes & Co. also sells refurbished bikes. At a price of $${P1} the monthly supply of refurbished bikes in the city is ${S1} and the demand ${D1}; at $${P2} the supply is ${S2} and the demand ${D2}. Assume Supply = c + d·P and Demand = a + b·P, where P is the price in dollars.` },
       { kind: "q", n: 22, text: "Find the slope and intercept of the supply and demand lines, then the equilibrium price and the number of refurbished bikes sold at that price.", points: 3 },
       { kind: "q", n: 23, text: `If refurbished bikes sell for $${X}, is there a surplus or a shortage, and of how many bikes?`, points: 2 },
       { kind: "q", n: 24, text: "Your supply line has a negative intercept. What does it predict at a price of $20, and what does that tell you about using the line far from the prices given?", points: 2 },
@@ -791,14 +796,16 @@ const s4: DSection = (() => {
   w.skip(4);
   w.skip();
   w.ask(26,
-    "In the following questions use the empirical probabilities implied by the sample. What is the",
-    "probability that a festival-goer…",
+    "In Questions 26 to 28 use the empirical probabilities implied by the sample. Below, VIP means",
+    "\"has a VIP ticket\", and Food truck, Bar and Merch mean \"made their first purchase there\".",
+    "What is the probability that a festival-goer…",
     "(a) has a VIP ticket?",
     "(b) made their first purchase at the Bar?",
     "(c) has a VIP ticket and made their first purchase at the Bar?",
     "(d) made their first purchase at the Bar, given that they have a VIP ticket?",
     "(e) made their first purchase at the Merch stand, given that they are under 21?",
-    "(f) first bought from a Food truck or the Merch stand, given that they are 21 or over? [6]",
+    "(f) made their first purchase at a Food truck or the Merch stand, given that they are 21 or",
+    "     over? [6]",
   );
   const a26 = ["a", "b", "c", "d", "e", "f"].map((k) => w.ans(`(${k}) Probability`));
   w.skip();
@@ -838,7 +845,7 @@ const s4: DSection = (() => {
     items: [
       { kind: "lead", text: "Table 8 shows a sample of 80 festival-goers at the Riverside Sound music festival: their ticket (General or VIP), their age, and the vendor where they made their first purchase (a Food truck, the Bar or the Merch stand). Festival-goers under 21 cannot buy from the Bar." },
       { kind: "q", n: 25, text: "Complete Table 9 with the number of festival-goers of each ticket type whose first purchase was at each vendor.", points: 3 },
-      { kind: "q", n: 26, text: "Using the empirical probabilities implied by the sample, what is the probability that a festival-goer (a) has a VIP ticket; (b) made their first purchase at the Bar; (c) has a VIP ticket and made their first purchase at the Bar; (d) made their first purchase at the Bar, given that they have a VIP ticket; (e) made their first purchase at the Merch stand, given that they are under 21; (f) made their first purchase at a Food truck or the Merch stand, given that they are 21 or over?", points: 6 },
+      { kind: "q", n: 26, text: "In Questions 26 to 28, VIP means \"has a VIP ticket\", and Food truck, Bar and Merch mean \"made their first purchase there\". Using the empirical probabilities implied by the sample, what is the probability that a festival-goer (a) has a VIP ticket; (b) made their first purchase at the Bar; (c) has a VIP ticket and made their first purchase at the Bar; (d) made their first purchase at the Bar, given that they have a VIP ticket; (e) made their first purchase at the Merch stand, given that they are under 21; (f) made their first purchase at a Food truck or the Merch stand, given that they are 21 or over?", points: 6 },
       { kind: "q", n: 27, text: "Are the events \"has a VIP ticket\" and \"first purchase at the Bar\" independent? Use your answers to Question 26 to justify your answer.", points: 2 },
       { kind: "q", n: 28, text: "(a) What is the probability that a festival-goer has a VIP ticket or made their first purchase at the Bar? (b) Explain why Pr(Bar or Merch) = Pr(Bar) + Pr(Merch), but Pr(VIP or Bar) is not Pr(VIP) + Pr(Bar).", points: 3 },
       { kind: "q", n: 29, text: "The probabilities in Question 26 are examples of which kind of probability? A. A priori. B. Empirical. C. Subjective. D. None of these.", points: 1 },
@@ -858,7 +865,7 @@ const s4: DSection = (() => {
         part({ label: "(e) Pr(Merch given under 21)", cell: a26[4], tone: "blue", format: "prob", answer: nUM / nU, formula: `=COUNTIFS(${M},"Merch",${L},"<21")/COUNTIF(${L},"<21")`,
           explain: `${nU} festival-goers are under 21 and ${nUM} of them started at the Merch stand: ${r4(nUM / nU)}.`,
           traps: [{ value: nUM / N4, why: "Divided by everyone; divide by the number under 21." }, { value: cnt((r) => r.age <= 21 && r.v === 2) / cnt((r) => r.age <= 21), why: "Used ≤ 21: under 21 is < 21." }] }),
-        part({ label: "(f) Pr(Food or Merch given 21+)", cell: a26[5], tone: "blue", format: "prob", answer: nOFM / nO,
+        part({ label: "(f) Pr(Food truck or Merch given 21 or over)", cell: a26[5], tone: "blue", format: "prob", answer: nOFM / nO,
           formula: `=(COUNTIFS(${M},"Food truck",${L},">=21")+COUNTIFS(${M},"Merch",${L},">=21"))/COUNTIF(${L},">=21")`,
           explain: `Universe: the ${nO} aged 21 or over; ${nOFM} of them started at a Food truck or the Merch stand (no one is both): ${r4(nOFM / nO)}.`,
           traps: [{ value: nOFM / N4, why: "Divided by everyone; the question is given 21 or over." }, { value: cnt((r) => r.v !== 1) / N4, why: "Ignored the age condition." }] }),
@@ -924,8 +931,9 @@ const s5: DSection = (() => {
   const a31 = { a: w.ans("(a) Per visit ($)"), b: w.ans("(b) Weekend ($)") };
   w.skip();
   w.ask(32,
-    "The Bar's manager uses the Random Number Generation tool to simulate 1,000 visits from Table 10",
-    `and finds that the average number of tokens is ${sim}. Must this equal your E[X]? Explain. [2]`,
+    "The Bar's manager uses the Data Analysis Toolpak's Random Number Generation tool to simulate",
+    `1,000 visits from Table 10 and gets an average of ${sim} tokens. Must this equal your E[X]?`,
+    "Explain your answer. [2]",
   );
   const b32 = w.box("Your answer");
   w.skip();
@@ -936,12 +944,13 @@ const s5: DSection = (() => {
   label(c, `J${t11 + 3}`, "Highest wait b (min)"); c[`K${t11 + 3}`] = { v: ub, role: "data" };
   const UA = `K${t11 + 2}`, UB = `K${t11 + 3}`;
   w.ask(33,
-    `The time a festival-goer waits at a food truck is uniformly distributed between ${ua} and ${ub} minutes`,
-    "(Table 11). (a) What is the height of the probability density function p(x) between a and b?",
+    `The time W, in minutes, that a festival-goer waits at a food truck is uniformly distributed between`,
+    `a = ${ua} and b = ${ub} minutes (Table 11).`,
+    "(a) What is the height of the density p(x) of W between a and b?",
     `(b) What is the probability that a festival-goer waits more than ${ucut} minutes?`,
     `(c) What is the probability that a festival-goer waits exactly ${ucut} minutes? Explain. [3]`,
   );
-  const a33 = { h: w.ans("(a) Height of p(x)"), p: w.ans(`(b) Pr(X > ${ucut})`) };
+  const a33 = { h: w.ans("(a) Height of p(x)"), p: w.ans(`(b) Pr(W > ${ucut})`) };
   const b33 = w.box("(c) Your answer", 3);
   w.skip();
   // Table 12 beside Q34
@@ -951,8 +960,8 @@ const s5: DSection = (() => {
   label(c, `J${t12 + 3}`, "Std deviation σ ($)"); c[`K${t12 + 3}`] = { v: sd, role: "data" };
   const MU = `$K$${t12 + 2}`, SG = `$K$${t12 + 3}`;
   w.say(
-    "The total a festival-goer spends at the vendors over the weekend is normally distributed with",
-    `mean $${mu} and standard deviation $${sd} (Table 12).`,
+    "The total Y, in dollars, that a festival-goer spends at the vendors over the weekend is normally",
+    `distributed with mean μ = $${mu} and standard deviation σ = $${sd} (Table 12).`,
   );
   w.skip();
   w.ask(34,
@@ -962,7 +971,7 @@ const s5: DSection = (() => {
     "(d) How much must a festival-goer spend to be in the top 10% of spenders?",
     `(e) What is the Z-score of a festival-goer who spends $${xz}? [5]`,
   );
-  const a34 = { a: w.ans(`(a) Pr(X < ${xa})`), b: w.ans(`(b) Pr(X > ${xb})`), c: w.ans("(c) Probability"), d: w.ans("(d) Top 10% from ($)"), e: w.ans("(e) Z-score") };
+  const a34 = { a: w.ans(`(a) Pr(Y < ${xa})`), b: w.ans(`(b) Pr(Y > ${xb})`), c: w.ans(`(c) Pr(${xc1} < Y < ${xc2})`), d: w.ans("(d) Top 10% from ($)"), e: w.ans("(e) Z-score") };
   w.skip();
   w.ask(35, `Three festival-goers are chosen at random, independently. What is the probability that all three`, `spend at least $${xa}? [1]`);
   const a35 = w.ans("Probability");
@@ -989,10 +998,10 @@ const s5: DSection = (() => {
     items: [
       { kind: "lead", text: "At the festival's Bar, drinks are paid for with tokens. The number of tokens X that a festival-goer buys in one visit to the Bar is a random variable with the probability distribution in Table 10. One probability is missing." },
       { kind: "q", n: 30, text: "Complete Table 10 (the missing probability and the (x − E[X])² column), and find the expectation, variance and standard deviation of X.", points: 4 },
-      { kind: "q", n: 31, text: `Each token costs $${TOKEN_PRICE}. (a) What is the expected amount a festival-goer spends on tokens per visit? (b) The Bar expects ${VISITS} visits over the weekend. What token revenue should it expect?`, points: 2 },
-      { kind: "q", n: 32, text: `The Bar's manager simulates 1,000 visits from Table 10 and finds that the average number of tokens is ${sim}. Must this equal your E[X]? Explain.`, points: 2 },
-      { kind: "q", n: 33, text: `The time a festival-goer waits at a food truck is uniformly distributed between ${ua} and ${ub} minutes. (a) What is the height of the probability density function? (b) What is the probability of waiting more than ${ucut} minutes? (c) What is the probability of waiting exactly ${ucut} minutes? Explain.`, points: 3 },
-      { kind: "lead", text: `The total a festival-goer spends at the vendors over the weekend is normally distributed with mean $${mu} and standard deviation $${sd}.` },
+      { kind: "q", n: 31, text: `Each token costs $${TOKEN_PRICE}. (a) What is the expected amount a festival-goer spends on tokens per visit? (b) The Bar expects ${VISITS.toLocaleString("en-US")} visits over the weekend. What token revenue should it expect?`, points: 2 },
+      { kind: "q", n: 32, text: `The Bar's manager uses the Data Analysis Toolpak's Random Number Generation tool to simulate 1,000 visits from Table 10 and gets an average of ${sim} tokens. Must this equal your E[X]? Explain.`, points: 2 },
+      { kind: "q", n: 33, text: `The time W, in minutes, that a festival-goer waits at a food truck is uniformly distributed between a = ${ua} and b = ${ub} minutes. (a) What is the height of the density p(x) of W between a and b? (b) What is the probability of waiting more than ${ucut} minutes? (c) What is the probability of waiting exactly ${ucut} minutes? Explain.`, points: 3 },
+      { kind: "lead", text: `The total Y, in dollars, that a festival-goer spends at the vendors over the weekend is normally distributed with mean μ = $${mu} and standard deviation σ = $${sd}.` },
       { kind: "q", n: 34, text: `(a) What is the probability that a festival-goer spends less than $${xa}? (b) More than $${xb}? (c) Between $${xc1} and $${xc2}? (d) How much must a festival-goer spend to be in the top 10%? (e) What is the Z-score of a festival-goer who spends $${xz}?`, points: 5 },
       { kind: "q", n: 35, text: `Three festival-goers are chosen at random, independently. What is the probability that all three spend at least $${xa}?`, points: 1 },
       { kind: "q", n: 36, text: `A sponsor says: "About 95% of festival-goers spend between $${mu - 2 * sd} and $${mu + 2 * sd} at the vendors." Is the sponsor right? Explain using the normal distribution.`, points: 2 },
@@ -1026,35 +1035,35 @@ const s5: DSection = (() => {
       { n: 33, points: 3, lesson: 10, title: "A uniform continuous random variable", parts: [
         part({ label: "(a) Height of p(x)", cell: a33.h, tone: "blue", answer: h, tol: 1e-6, formula: `=1/(${UB}-${UA})`, explain: `Total area 1: a rectangle of width ${ub} − ${ua} = ${ub - ua} has height 1/${ub - ua} = ${r4(h)}.`,
           traps: [{ value: 1 / ub, why: "The width of the rectangle is b − a, not b." }] }),
-        part({ label: `(b) Pr(X > ${ucut})`, cell: a33.p, tone: "blue", format: "prob", answer: (ub - ucut) * h, formula: `=(${UB}-${ucut})*${a33.h}`,
+        part({ label: `(b) Pr(W > ${ucut})`, cell: a33.p, tone: "blue", format: "prob", answer: (ub - ucut) * h, formula: `=(${UB}-${ucut})*${a33.h}`,
           explain: `Area of the rectangle from ${ucut} to ${ub}: (${ub} − ${ucut}) × ${r4(h)} = ${r4((ub - ucut) * h)}.`,
-          traps: [{ value: (ucut - ua) * h, why: "That is Pr(X < " + ucut + "); \"more than\" is the area to the right." }] }),
-        written(`(c) Pr(X = ${ucut})`, b33,
-          `Zero. X is continuous, so probabilities are areas under p(x); the area above a single point is a line with width 0, so Pr(X = ${ucut}) = 0, even though a wait of ${ucut} minutes is possible. Only intervals, like more than ${ucut} minutes, have positive probability.`,
+          traps: [{ value: (ucut - ua) * h, why: "That is Pr(W < " + ucut + "); \"more than\" is the area to the right." }] }),
+        written(`(c) Pr(W = ${ucut})`, b33,
+          `Zero. W is continuous, so probabilities are areas under p(x); the area above a single point is a line with width 0, so Pr(W = ${ucut}) = 0, even though a wait of ${ucut} minutes is possible. Only intervals, like more than ${ucut} minutes, have positive probability.`,
           [
-            `Pr(X = ${ucut}) = 0`,
+            `Pr(W = ${ucut}) = 0`,
             "For a continuous random variable a probability is an area under the density; a single value has width 0, so area 0",
             "It is still possible, it just has probability 0; only intervals have positive probability",
           ],
           "Lesson 10: the arrow on the 100 cm stick: Pr(X = 50cm) = 0 but still technically possible."),
       ] },
       { n: 34, points: 5, lesson: 10, title: "Normal probabilities and values", parts: [
-        part({ label: `(a) Pr(X < ${xa})`, cell: a34.a, tone: "blue", format: "prob", answer: Fa, formula: `=NORM.DIST(${xa},${MU},${SG},TRUE)`, explain: `NORM.DIST(${xa}, ${mu}, ${sd}, TRUE) = ${r4(Fa)}.`,
-          traps: [{ value: 1 - Fa, why: "That is Pr(X > " + xa + "); \"less than\" is NORM.DIST itself." }] }),
-        part({ label: `(b) Pr(X > ${xb})`, cell: a34.b, tone: "blue", format: "prob", answer: 1 - Fb, formula: `=1-NORM.DIST(${xb},${MU},${SG},TRUE)`, explain: `Right tail: 1 − NORM.DIST(${xb}, ${mu}, ${sd}, TRUE) = ${r4(1 - Fb)}.`,
-          traps: [{ value: Fb, why: "Forgot the 1 −: NORM.DIST alone is Pr(X < x)." }] }),
-        part({ label: `(c) Pr(${xc1} < X < ${xc2})`, cell: a34.c, tone: "blue", format: "prob", answer: Fc, formula: `=NORM.DIST(${xc2},${MU},${SG},TRUE)-NORM.DIST(${xc1},${MU},${SG},TRUE)`,
+        part({ label: `(a) Pr(Y < ${xa})`, cell: a34.a, tone: "blue", format: "prob", answer: Fa, formula: `=NORM.DIST(${xa},${MU},${SG},TRUE)`, explain: `NORM.DIST(${xa}, ${mu}, ${sd}, TRUE) = ${r4(Fa)}.`,
+          traps: [{ value: 1 - Fa, why: "That is Pr(Y > " + xa + "); \"less than\" is NORM.DIST itself." }] }),
+        part({ label: `(b) Pr(Y > ${xb})`, cell: a34.b, tone: "blue", format: "prob", answer: 1 - Fb, formula: `=1-NORM.DIST(${xb},${MU},${SG},TRUE)`, explain: `Right tail: 1 − NORM.DIST(${xb}, ${mu}, ${sd}, TRUE) = ${r4(1 - Fb)}.`,
+          traps: [{ value: Fb, why: "Forgot the 1 −: NORM.DIST alone is Pr(Y < " + xb + ")." }] }),
+        part({ label: `(c) Pr(${xc1} < Y < ${xc2})`, cell: a34.c, tone: "blue", format: "prob", answer: Fc, formula: `=NORM.DIST(${xc2},${MU},${SG},TRUE)-NORM.DIST(${xc1},${MU},${SG},TRUE)`,
           explain: `Area below ${xc2} minus area below ${xc1}: ${r4(Fc)}.`,
-          traps: [{ value: nd(xc2, mu, sd), why: "Only found Pr(X < " + xc2 + "); subtract Pr(X < " + xc1 + ")." }] }),
+          traps: [{ value: nd(xc2, mu, sd), why: "Only found Pr(Y < " + xc2 + "); subtract Pr(Y < " + xc1 + ")." }] }),
         part({ label: "(d) Top 10% starts at", cell: a34.d, tone: "blue", answer: top, formula: `=NORM.INV(0.9,${MU},${SG})`, explain: `The top 10% starts where 90% are below: NORM.INV(0.9, ${mu}, ${sd}) = ${r4(top)}.`,
           traps: [{ value: ninv(0.1, mu, sd), why: "NORM.INV(0.1, …) is the bottom 10%; the top 10% needs 0.9." }] }),
-        part({ label: `(e) Z-score of ${xz}`, cell: a34.e, tone: "blue", answer: z, tol: 1e-6, formula: `=(${xz}-${MU})/${SG}`, explain: `Z = (x − μ)/σ = (${xz} − ${mu})/${sd} = ${r4(z)}: ${r4(Math.abs(z))} standard deviations below the mean.`,
-          traps: [{ value: -z, why: "Subtracted the wrong way round: Z = (x − μ)/σ." }, { value: (xz - mu) / (sd * sd), why: "Divided by the variance; divide by σ." }] }),
+        part({ label: `(e) Z-score of ${xz}`, cell: a34.e, tone: "blue", answer: z, tol: 1e-6, formula: `=(${xz}-${MU})/${SG}`, explain: `Z = (y − μ)/σ = (${xz} − ${mu})/${sd} = ${r4(z)}: ${r4(Math.abs(z))} standard deviations below the mean.`,
+          traps: [{ value: -z, why: "Subtracted the wrong way round: Z = (y − μ)/σ." }, { value: (xz - mu) / (sd * sd), why: "Divided by the variance; divide by σ." }] }),
       ] },
       { n: 35, points: 1, lesson: 10, title: "Independent events: multiply", parts: [
         part({ label: "Pr(all three at least)", cell: a35, tone: "blue", format: "prob", answer: (1 - Fa) ** 3, formula: `=(1-${a34.a})^3`,
           explain: `Each spends at least $${xa} with probability 1 − ${r4(Fa)} = ${r4(1 - Fa)}; independent, so multiply: ${r4(1 - Fa)}³ = ${r4((1 - Fa) ** 3)}.`,
-          traps: [{ value: Fa ** 3, why: "That is the chance all three spend LESS than $" + xa + "." }, { value: 1 - Fa ** 3, why: "That is the chance not all three spend less: cube Pr(X ≥ " + xa + ") instead." }, { value: 3 * (1 - Fa), why: "Independent events multiply, they don't add." }] }),
+          traps: [{ value: Fa ** 3, why: "That is the chance all three spend LESS than $" + xa + "." }, { value: 1 - Fa ** 3, why: "That is the chance not all three spend less: cube Pr(Y ≥ " + xa + ") instead." }, { value: 3 * (1 - Fa), why: "Independent events multiply, they don't add." }] }),
       ] },
       { n: 36, points: 2, lesson: 10, title: "The empirical rule", parts: [
         written("Is the sponsor right?", b36,

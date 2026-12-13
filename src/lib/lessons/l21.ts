@@ -4,7 +4,7 @@
 // residual output for the LINE assumptions (judged in Lesson 22).
 import { Sheet, int, pick, round, shuffle, gauss, TOP, type BlockMaker, type Block, type Rng } from "./kit.ts";
 import type { Lesson } from "./types.ts";
-import { ols, writeReport, put, simpleData, pickX0, meanOf, correl, noise, SIMPLE, UNITS } from "./regkit.ts";
+import { ols, writeReport, put, simpleData, pickX0, meanOf, correl, noise, regSettings, withHeader, SIMPLE, UNITS } from "./regkit.ts";
 
 /** Data with R² inside [lo, hi). */
 function dataWithR2(rng: Rng, ctx: (typeof SIMPLE)[number], n: number, lo: number, hi: number) {
@@ -99,7 +99,7 @@ const sums: BlockMaker = {
         "Use them to find SST, SSE and SSR, verify SST = SSE + SSR, then the standard error and R². Formulas only, no rounding.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: ["Run Data Analysis > Regression on the data. Self-check: the ANOVA SS column shows Regression = SSR, Residual = SSE, Total = SST; Standard Error and R Square match yours."],
+      manual: [`${regSettings(withHeader(Y, top, T.last), withHeader(X, top, T.last))}. Self-check: the ANOVA SS column shows Regression = SSR, Residual = SSE, Total = SST; Standard Error and R Square match yours.`],
     };
   },
 };
@@ -155,7 +155,7 @@ const report: BlockMaker = {
         "Formulas only, no rounding.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: ["Produce the report yourself: Data > Data Analysis > Regression, Input Y Range = the y column with its header, Input X Range = the x column with its header, tick Labels. Self-check: it matches the sheet."],
+      manual: [`Produce the report yourself: ${regSettings(withHeader(T.cols[ctx.y].c, top, T.last), withHeader(T.cols[ctx.x].c, top, T.last))}. Self-check: it matches the report in the sheet.`],
     };
   },
 };
@@ -211,11 +211,11 @@ const quartet: BlockMaker = {
     });
     const OPTS = sets.map((_, j) => `Set ${j + 1}`);
     const q0 = r0 + 6;
-    S.header(`B${q0}`, "Which set is…").header(`H${q0}`, "Your answer");
+    S.header(`B${q0}`, "Question").header(`H${q0}`, "Your answer");
     (["curve", "outlier", "leverage"] as Kind[]).forEach((k, i) => {
       const j = kinds.indexOf(k);
       put(S, `B${q0 + 1 + i}`, {
-        label: `${KIND_TEXT[k]}? (Set 1–4)`, cell: `H${q0 + 1 + i}`, answer: OPTS[j], options: OPTS, formula: `"${OPTS[j]}"`,
+        label: `Which set shows this? ${KIND_TEXT[k]} (${OPTS.join(" / ")})`, cell: `H${q0 + 1 + i}`, answer: OPTS[j], options: OPTS, formula: `"${OPTS[j]}"`,
         explain: k === "curve" ? "The points bend: a straight line is the wrong shape however good R² looks."
           : k === "outlier" ? "All points but one lie on a near-perfect line; the one far-off point drags the trendline (and R²) away from it."
             : "Every x is the same except one: that single point alone decides the slope.",

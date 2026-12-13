@@ -82,7 +82,7 @@ const orders: BlockMaker = {
       traps: [{ value: sum(Q), why: "Summed the Quantity column instead of Order Cost." }],
     });
     parts.push({
-      label: "Average number of payments", answer: mean(P), formula: `=AVERAGE(${R("Payments")})`,
+      label: "Average number of payments (Payments column)", answer: mean(P), formula: `=AVERAGE(${R("Payments")})`,
       explain: "AVERAGE of the Payments column. Leave it unrounded.",
     });
     parts.push({
@@ -97,7 +97,7 @@ const orders: BlockMaker = {
     });
     const cp = P.filter((x) => x < payCut).length, cpe = P.filter((x) => x <= payCut).length;
     parts.push({
-      label: `Number of payments < ${payCut}`, answer: cp, tol: 0, formula: `=COUNTIF(${R("Payments")},"<${payCut}")`,
+      label: `Number of orders with Payments < ${payCut}`, answer: cp, tol: 0, formula: `=COUNTIF(${R("Payments")},"<${payCut}")`,
       explain: `The criterion "<${payCut}" goes in quotes because it contains an operator.`,
       traps: keep(cp, [{ value: cpe, why: `Used "<=${payCut}": that also counts payments of exactly ${payCut}.` }]),
     });
@@ -140,7 +140,7 @@ const orders: BlockMaker = {
       manual: [
         "Add an ORDER SIZE column in H: type =IF(E9>=10000,\"Large\",\"Small\") in H9 and fill it down to the last order. Self-check: COUNTIF of that column for \"Large\" equals your count of Large orders.",
       ],
-      colWidths: [3, 11, 18, 20, 10, 12, 10, 3, 3, 40, 14],
+      colWidths: [3, 11, 18, 20, 10, 12, 10, 12, 3, 40, 14],
     };
   },
 };
@@ -189,7 +189,7 @@ const sales: BlockMaker = {
     parts.push({ label: `Number of customers that purchased a ${prod}`, answer: np, tol: 0, formula: `=COUNTIF(${R("Product")},"${prod}")`, explain: "COUNTIF on the Product column." });
     const bh = rows.filter((r) => r[6] >= 8 && r[6] < 16).length;
     parts.push({
-      label: "Number of orders during business hours (8:00AM-4:00PM)", answer: bh, tol: 0,
+      label: "Number of orders during business hours (from 8:00AM up to, not including, 4:00PM)", answer: bh, tol: 0,
       formula: `=COUNTIFS(${R("Hour")},">=8",${R("Hour")},"<16")`,
       explain: "Hour 8 means 8:00–8:59 and hour 16 starts at 4:00PM, so business hours are Hour >= 8 and Hour < 16: two criteria on the same column with COUNTIFS.",
       traps: keep(bh, [
@@ -229,7 +229,7 @@ const sales: BlockMaker = {
     return {
       tab: "Online sales", title: "Online sales",
       text: [
-        `The table shows ${n} online purchases. Hour is the hour of the day the order was placed (0 = midnight to 12:59AM, 13 = 1:00PM to 1:59PM).`,
+        `The table shows ${n} online purchases, one row per customer. Hour is the hour of the day the order was placed (0 = midnight to 12:59AM, 13 = 1:00PM to 1:59PM).`,
         "Use Excel functions that point at the table to calculate each yellow cell. Do not round.",
       ],
       cells: S.cells, parts: S.parts,
@@ -377,15 +377,15 @@ const lookup: BlockMaker = {
     const yi = int(rng, 0, n - 1);
     const yes = amts[yi] > avg ? "Yes" : "No";
     S.ask(`E${r++}`, {
-      label: `Is order ${yi + 1} above the average amount? (Yes or No)`, cell: `G${r - 1}`, answer: yes, options: ["Yes", "No"],
+      label: `Is order ${yi + 1} above the average amount of all ${n} orders? (Yes or No)`, cell: `G${r - 1}`, answer: yes, options: ["Yes", "No"],
       formula: `=IF(${Ac}${T.first + yi}>AVERAGE(${Ar}),"Yes","No")`,
       explain: "IF(test, value if true, value if false), with the average computed inside the test.",
     });
     return {
       tab: "Lookup", title: "Classify with VLOOKUP",
       text: [
-        `Orders under $${t1} are small, from $${t1} up to $${t2} medium, from $${t2} up to $${t3} large, and $${t3} or more very large. The lookup table in E:F holds each size's lower limit.`,
-        "Answer with formulas: VLOOKUP(amount, table, 2, TRUE) for a size, COUNTIF/COUNTIFS for the counts, IF for the Yes/No.",
+        `Orders under $${t1} are small; from $${t1} to under $${t2}, medium; from $${t2} to under $${t3}, large; $${t3} or more, very large. The lookup table in E:F holds each size's lower limit.`,
+        "Answer with formulas: VLOOKUP(amount, table, 2, TRUE) for a size (it returns small, medium, large or very large), COUNTIF/COUNTIFS for the counts, IF for the Yes/No.",
       ],
       cells: S.cells, parts: S.parts,
       manual: [

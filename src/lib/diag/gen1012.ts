@@ -36,6 +36,7 @@ function part(p: DPart): DPart {
 const r4 = (x: number) => round(x, 4);
 const r2 = (x: number) => round(x, 2);
 const pct = (p: number) => `${round(100 * p, 1)}%`;
+const usd = (x: number) => `$${x.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })}`;
 const nd = (x: number, m: number, s: number) => normCdf((x - m) / s);
 const npdf = (x: number, m: number, s: number) => Math.exp(-(((x - m) / s) ** 2) / 2) / (s * Math.sqrt(2 * Math.PI));
 const ninv = (p: number, m: number, s: number) => m + s * normInv(p);
@@ -178,8 +179,8 @@ const norm: DSection = (() => {
   const pAll = (1 - pCut) ** NB, pHi = nd(LHI, LMU, LSD), pOne = 1 - pHi ** NB;
 
   w.say(
-    "A hotel records the lead time of each booking: the number of days between the day a room is",
-    `booked and the day the guest arrives. Lead times are normally distributed with mean μ = ${LMU} days`,
+    "A hotel records the lead time X of each booking: the number of days between the day a room",
+    `is booked and the day the guest arrives. X is normally distributed with mean μ = ${LMU} days`,
     `and standard deviation σ = ${LSD} days (Table 1). Give your answers as Excel formulas.`,
   );
   w.skip();
@@ -191,7 +192,7 @@ const norm: DSection = (() => {
   w.skip();
   w.ask(7,
     `The hotel gives an early-booking discount to the ${Math.round(TOP * 100)}% of bookings made furthest ahead.`,
-    "At least how many days ahead must a guest book to get the discount? [1]",
+    "What is the shortest lead time, in days, that gets the discount? Do not round. [1]",
   );
   const q7 = w.ans("Days ahead");
   w.skip();
@@ -217,10 +218,10 @@ const norm: DSection = (() => {
   return {
     tab: "The normal distribution", title: "The normal distribution",
     items: [
-      { kind: "lead", text: `A hotel records the lead time of each booking: the number of days between the day a room is booked and the day the guest arrives. Lead times are normally distributed with mean μ = ${LMU} days and standard deviation σ = ${LSD} days (Table 1).` },
+      { kind: "lead", text: `A hotel records the lead time X of each booking: the number of days between the day a room is booked and the day the guest arrives. X is normally distributed with mean μ = ${LMU} days and standard deviation σ = ${LSD} days (Table 1).` },
       { kind: "q", n: 5, text: `What is the probability that a booking is made less than ${LCUT} days ahead?`, points: 1 },
       { kind: "q", n: 6, text: `What is the probability that a booking is made between ${LLO} and ${LHI} days ahead?`, points: 1 },
-      { kind: "q", n: 7, text: `The hotel gives an early-booking discount to the ${Math.round(TOP * 100)}% of bookings made furthest ahead. At least how many days ahead must a guest book to get the discount?`, points: 1 },
+      { kind: "q", n: 7, text: `The hotel gives an early-booking discount to the ${Math.round(TOP * 100)}% of bookings made furthest ahead. What is the shortest lead time, in days, that gets the discount? Do not round.`, points: 1 },
       { kind: "q", n: 8, text: `The revenue manager says that about 95% of bookings are made between ${lo2} and ${hi2} days ahead. (a) Find the Z-score of a booking made ${hi2} days ahead. (b) Find the exact probability that a booking is made between ${lo2} and ${hi2} days ahead. (c) Is the manager right? Explain using (a) and (b).`, points: 3 },
       { kind: "q", n: 9, text: `Five bookings are chosen at random, independently of each other. What is the probability that (a) all five were made at least ${LCUT} days ahead, (b) at least one was made more than ${LHI} days ahead?`, points: 2 },
       { kind: "q", n: 10, text: "Your answers to Question 9 multiply probabilities together. What must be true of the five bookings for this to be right? Give one reason why it might not hold for bookings at a hotel.", points: 1 },
@@ -296,8 +297,8 @@ const clt: DSection = (() => {
   const pNeg = nd(0, CMU, CSD);
 
   w.say(
-    `An insurer's records show that its home-contents claims have mean size μ = $${CMU.toLocaleString("en-US")} and standard`,
-    `deviation σ = $${CSD.toLocaleString("en-US")}. Claim sizes are strongly right-skewed: most claims are a few thousand`,
+    `An insurer's records show that its home-contents claims have mean size μ = ${usd(CMU)} and standard`,
+    `deviation σ = ${usd(CSD)}. Claim sizes are strongly right-skewed: most claims are a few thousand`,
     "dollars, but a few are very large. Treat a sample of claims as independent, identical",
     "random variables.",
   );
@@ -306,15 +307,15 @@ const clt: DSection = (() => {
   const q11 = w.ans("Standard error");
   w.skip();
   w.ask(12,
-    `Use μ = $${CMU.toLocaleString("en-US")} and σ = $${CSD.toLocaleString("en-US")}. (a) What is the probability that the mean of ${CN} claims`,
-    `is more than $${CCUT.toLocaleString("en-US")}? (b) Below what value does the mean of ${CN} claims fall`,
+    `Use μ = ${usd(CMU)} and σ = ${usd(CSD)}, and let x̄ be the mean of a random sample of ${CN} claims.`,
+    `(a) What is the probability that x̄ is more than ${usd(CCUT)}? (b) Below what value does x̄ fall`,
     `with probability ${CQ}? [2]`,
   );
   const q12 = { a: w.ans(`(a) Pr(x̄ > ${CCUT})`), b: w.ans("(b) Value ($)") };
   w.skip();
   w.ask(13,
     `Table 2 shows the sizes of ${CN} claims made this month. (a) Find their sample mean.`,
-    `(b) If μ and σ are still $${CMU.toLocaleString("en-US")} and $${CSD.toLocaleString("en-US")}, what is the probability that the mean of ${CN}`,
+    `(b) If μ and σ are still ${usd(CMU)} and ${usd(CSD)}, what is the probability that the mean of ${CN}`,
     "claims is at least as large as this month's? (c) What does (b) suggest to the insurer? [3]",
   );
   const q13 = { m: w.ans("(a) Sample mean"), p: w.ans("(b) Probability"), e: w.box("(c) Your answer", 3) };
@@ -322,7 +323,7 @@ const clt: DSection = (() => {
   w.ask(14,
     "(a) Claim sizes are far from normally distributed. Why could you still use NORM.DIST in",
     `Questions 12 and 13? (b) Would =1-NORM.DIST(${CCUT},${CMU},${CSD},TRUE) give the probability that`,
-    `a single claim is more than $${CCUT.toLocaleString("en-US")}? Explain your answer. [2]`,
+    `a single claim is more than ${usd(CCUT)}? Explain your answer. [2]`,
   );
   const q14a = w.box("(a) Your answer", 3);
   w.skip();
@@ -331,11 +332,11 @@ const clt: DSection = (() => {
   return {
     tab: "Central Limit Theorem", title: "The Central Limit Theorem",
     items: [
-      { kind: "lead", text: `An insurer's records show that its home-contents claims have mean size μ = $${CMU} and standard deviation σ = $${CSD}. Claim sizes are strongly right-skewed: most claims are a few thousand dollars, but a few are very large. Treat a sample of claims as independent, identical random variables.` },
+      { kind: "lead", text: `An insurer's records show that its home-contents claims have mean size μ = ${usd(CMU)} and standard deviation σ = ${usd(CSD)}. Claim sizes are strongly right-skewed: most claims are a few thousand dollars, but a few are very large. Treat a sample of claims as independent, identical random variables.` },
       { kind: "q", n: 11, text: `What is the standard error of the mean of a random sample of ${CN} claims?`, points: 1 },
-      { kind: "q", n: 12, text: `Use μ = $${CMU} and σ = $${CSD}. (a) What is the probability that the mean of ${CN} claims is more than $${CCUT}? (b) Below what value does the mean of ${CN} claims fall with probability ${CQ}?`, points: 2 },
-      { kind: "q", n: 13, text: `Table 2 shows the sizes of ${CN} claims made this month. (a) Find their sample mean. (b) If μ and σ are still $${CMU} and $${CSD}, what is the probability that the mean of ${CN} claims is at least as large as this month's? (c) What does (b) suggest to the insurer?`, points: 3 },
-      { kind: "q", n: 14, text: `(a) Claim sizes are far from normally distributed. Why could you still use NORM.DIST in Questions 12 and 13? (b) Would =1-NORM.DIST(${CCUT},${CMU},${CSD},TRUE) give the probability that a single claim is more than $${CCUT}? Explain your answer.`, points: 2 },
+      { kind: "q", n: 12, text: `Use μ = ${usd(CMU)} and σ = ${usd(CSD)}, and let x̄ be the mean of a random sample of ${CN} claims. (a) What is the probability that x̄ is more than ${usd(CCUT)}? (b) Below what value does x̄ fall with probability ${CQ}?`, points: 2 },
+      { kind: "q", n: 13, text: `Table 2 shows the sizes of ${CN} claims made this month. (a) Find their sample mean. (b) If μ and σ are still ${usd(CMU)} and ${usd(CSD)}, what is the probability that the mean of ${CN} claims is at least as large as this month's? (c) What does (b) suggest to the insurer?`, points: 3 },
+      { kind: "q", n: 14, text: `(a) Claim sizes are far from normally distributed. Why could you still use NORM.DIST in Questions 12 and 13? (b) Would =1-NORM.DIST(${CCUT},${CMU},${CSD},TRUE) give the probability that a single claim is more than ${usd(CCUT)}? Explain your answer.`, points: 2 },
     ],
     cells: c, widths: WIDTHS,
     questions: [
@@ -360,11 +361,11 @@ const clt: DSection = (() => {
           explain: `If μ = ${CMU}, x̄ ~ N(${CMU}, ${se}) approximately: Pr(x̄ ≥ ${r2(xbar)}) = 1 − NORM.DIST(${r2(xbar)}, ${CMU}, ${se}, TRUE) = ${r4(pX)}.`,
           traps: [{ value: 1 - nd(xbar, CMU, CSD), why: "Used σ = 2400: for a mean of 36 claims use the standard error." }, { value: 1 - pX, why: "That is the probability of a smaller mean; 'at least as large' is 1 − NORM.DIST." }] }),
         { label: "(c) What it suggests", cell: q13.e.cell, box: q13.e.box, tone: "pink", formula: "",
-          answer: `If the mean claim size were still $${CMU}, a mean of ${CN} claims as large as this month's $${r2(xbar)} would happen only about ${pct(pX)} of the time. That is unusual, so it suggests the mean claim size has gone up (or this month was exceptional), and the insurer should look into it; it does not prove the mean has changed.`,
+          answer: `If the mean claim size were still ${usd(CMU)}, a mean of ${CN} claims as large as this month's ${usd(r2(xbar))} would happen only about ${pct(pX)} of the time. That is unusual, so it suggests the mean claim size has gone up (or this month was exceptional), and the insurer should look into it; it does not prove the mean has changed.`,
           written: [
-            `Assuming μ = $${CMU} and σ = $${CSD}, a mean of ${CN} claims at least $${r2(xbar)} has probability only about ${round(pX, 3)} (${pct(pX)})`,
+            `Assuming μ = ${usd(CMU)} and σ = ${usd(CSD)}, a mean of ${CN} claims at least ${usd(r2(xbar))} has probability only about ${round(pX, 3)} (${pct(pX)})`,
             "That is unusual (under 5%), so this month's claims are larger than the records would lead you to expect",
-            "It suggests the true mean claim size may have risen above $3,800, though a small probability is evidence, not proof",
+            `It suggests the true mean claim size may have risen above ${usd(CMU)}, though a small probability is evidence, not proof`,
           ],
           explain: "A small probability for the observed mean, under the old μ, is evidence against the old μ (the idea behind the hypothesis tests of Lesson 16)." },
       ] },

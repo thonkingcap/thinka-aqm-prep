@@ -86,7 +86,7 @@ const T1 = (() => {
 // Table 2: a campus bookstore's orders in the first week of term.
 const CUST = ["Student", "Faculty", "Staff"] as const;
 const CATS = ["Textbook", "Stationery", "Apparel", "Snacks"] as const;
-const PAYS = ["Card", "Campus card", "Cash"] as const;
+const PAYS = ["Credit card", "Campus card", "Cash"] as const;
 const N2 = 30, B0 = 5, B9 = B0 + N2 - 1, THR = 40, DISC = 0.15;
 type Ord = { id: string; cust: string; cat: string; pay: string; amt: number };
 const T2: Ord[] = (() => {
@@ -175,7 +175,7 @@ const types: DSection = (() => {
   const VARS: { name: string; t: string; s: string; why: string }[] = [
     { name: "Region", t: "Categorical", s: "Nominal", why: "a region is just a name, with no order (like his US State example)" },
     { name: "Hours watched", t: "Numeric", s: "Continuous", why: "a measurement of time, which can in theory be subdivided again and again (like his average screen time example)" },
-    { name: "Number of profiles", t: "Numeric", s: "Discrete", why: "a count: there is no 2.5 profiles, so there are gaps (like his number of pets example)" },
+    { name: "Profiles", t: "Numeric", s: "Discrete", why: "a count of profiles (2 or 3, never 2.5), so there are gaps (like his number of pets example)" },
     { name: "Satisfaction", t: "Categorical", s: "Ordinal", why: "words with an implicit ranking, Very unhappy < Unhappy < Neutral < Happy < Very happy (like his survey responses example)" },
     { name: "Favourite genre", t: "Categorical", s: "Nominal", why: "a genre is just a name, with no order (like his favorite sport example)" },
   ];
@@ -200,7 +200,7 @@ const types: DSection = (() => {
     tab: "Types of data", title: "Types of data",
     items: [
       { kind: "lead", text: "A streaming service surveyed its subscribers. Table 1 shows the answers of 10 of them: their region, the hours they watched last week, the number of profiles on their account, how satisfied they are with the service and their favourite genre." },
-      { kind: "q", n: 1, text: "For each variable (Region, Hours watched, Number of profiles, Satisfaction, Favourite genre) type Categorical or Numeric, then Nominal, Ordinal, Discrete or Continuous.", points: 2 },
+      { kind: "q", n: 1, text: "For each variable (Region, Hours watched, Profiles, Satisfaction, Favourite genre) type Categorical or Numeric, then Nominal, Ordinal, Discrete or Continuous.", points: 2 },
       { kind: "q", n: 2, text: "A colleague says Region is ordinal, because Excel can sort the regions from A to Z. Is she right? Explain.", points: 1 },
     ],
     cells: c, widths: { ...WIDTHS, 9: 10, 10: 11, 11: 13, 12: 9, 13: 13, 14: 15 },
@@ -360,7 +360,7 @@ const excel: DSection = (() => {
       { n: 6, points: 2, lesson: 2, title: "An IF column with an absolute reference", parts: q6 },
       { n: 7, points: 1, lesson: 2, title: "Why the $ signs", parts: [
         { label: "Why $D$ in the formula", cell: q7.cell, box: q7.box, tone: "pink", formula: "",
-          answer: `When a formula is filled down, a relative reference moves with it: D${dr} in O5 would become D${dr + 1} in O6, D${dr + 2} in O7 and so on, cells that are empty or hold other answers, so the students below the first row would get no (or a wrong) discount. $D$${dr} is an absolute reference: it stays on the discount cell in every row, while K5 and N5 move down a row each time as they should.`,
+          answer: `When a formula is filled down, a relative reference moves with it: D${dr} in O5 would become D${dr + 1} in O6, D${dr + 2} in O7 and so on, cells that are empty or hold other answers. The students in those rows would then get no discount, or a wrong one. $D$${dr} is an absolute reference: it stays on the discount cell in every row, while K5 and N5 move down a row each time as they should.`,
           written: [
             `Filling down moves a relative reference one row at a time: D${dr} would become D${dr + 1}, D${dr + 2}, … in the rows below`,
             "Those cells don't hold the discount (they are empty or hold other answers), so later students get no discount or a wrong amount",
@@ -407,14 +407,14 @@ const charts: DSection = (() => {
   w.skip();
   w.ask(10,
     "Explain what the June entry for the Campus store in Table 6 means, and say which store's",
-    "loyalty-card sales grew the most between January and June. [1]",
+    "loyalty-card drinks grew the most, in percentage terms, between January and June. [1]",
   );
   const q10 = w.box("Your answer", 3);
   w.skip();
   w.ask(11, "In the space below produce a chart showing the percentage change of all four stores", "from February to June. [1]");
   hint(c, `D${w.row}`, "Insert your chart for Question 11 here.");
   w.skip(16);
-  w.ask(12, "What share of the chain's June loyalty-card drinks was bought at each store? [1]");
+  w.ask(12, "What share of the chain's June loyalty-card drinks was bought at each store? Give each", "share as a decimal (0.25 for a quarter). [1]");
   const q12 = STORES.map((s) => w.ans(`${s} share of June`));
   w.skip();
   w.ask(13,
@@ -458,9 +458,9 @@ const charts: DSection = (() => {
     items: [
       { kind: "lead", text: "The coffee chain has four stores. Table 5 shows the number of drinks bought with a loyalty card at each store in each month from January to June." },
       { kind: "q", n: 9, text: "Complete Table 6 to show each store's percentage change since January, given by (current month/January) − 1, as a decimal (0.05 for a 5% rise). Use one formula in K14, filled down and across.", points: 2 },
-      { kind: "q", n: 10, text: "Explain what the June entry for the Campus store in Table 6 means, and say which store's loyalty-card sales grew the most between January and June.", points: 1 },
-      { kind: "q", n: 11, text: "In the space provided produce a chart showing the percentage change of all four stores from February to June.", points: 1 },
-      { kind: "q", n: 12, text: "What share of the chain's June loyalty-card drinks was bought at each store?", points: 1 },
+      { kind: "q", n: 10, text: "Explain what the June entry for the Campus store in Table 6 means, and say which store's loyalty-card drinks grew the most, in percentage terms, between January and June.", points: 1 },
+      { kind: "q", n: 11, text: "In the space below produce a chart showing the percentage change of all four stores from February to June.", points: 1 },
+      { kind: "q", n: 12, text: "What share of the chain's June loyalty-card drinks was bought at each store? Give each share as a decimal (0.25 for a quarter).", points: 1 },
       { kind: "q", n: 13, text: "The streaming service in Table 1 wants a chart showing how the hours a subscriber watches per week depend on the number of profiles on their account. Which chart is most appropriate? A. Pie. B. Bar. C. Line. D. Scatter.", points: 1 },
       { kind: "q", n: 14, text: "The streaming service offers twelve genres. A manager wants a pie chart of the number of subscribers whose favourite genre is Drama, Comedy, Crime or Reality, the four most popular. Is a pie chart appropriate? Explain, and say which chart you would use instead.", points: 1 },
     ],

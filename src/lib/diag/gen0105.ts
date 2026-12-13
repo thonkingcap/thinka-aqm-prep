@@ -189,8 +189,8 @@ const quick: DSection = (() => {
   const c: Record<string, Cell> = {};
   const w = writer(c);
   w.say(
-    `A student business club surveyed its members. Table 5, on the "Descriptive statistics" tab, shows the`,
-    `answers of ${NC} members. Each column is a variable; each row holds one member's data.`,
+    `A student business club surveyed its members. Table 5, on the "Descriptive statistics" tab,`,
+    `shows the answers of ${NC} members. Each column is a variable; each row holds one member's data.`,
   );
   w.skip();
   // ---- Q1 ----
@@ -203,12 +203,12 @@ const quick: DSection = (() => {
     { name: "Events attended", ex: "7", sub: "Discrete", why: "a count of events: there are gaps (no 6.5 events), so discrete numeric" },
     { name: "Hours a week", ex: "3.5", sub: "Continuous", why: "a measurement of time, which can in theory be subdivided again and again: continuous numeric" },
   ];
-  const q1 = VARS.map((v) => w.ans(v.name, `e.g. ${v.ex}`));
+  const q1 = VARS.map((v) => w.ans(v.name, `values such as ${v.ex}`));
   w.skip();
   // ---- Q2 ----
   w.ask(2,
-    `The first column of Table 5 is each member's Member ID, a number such as ${CLUB.id[0]}. The club's treasurer says that`,
-    "because member IDs are numbers, their mean is a useful summary of the survey. Do you agree? Explain. [1]",
+    `The first column of Table 5 is each member's Member ID, a number such as ${CLUB.id[0]}. The club's`,
+    "treasurer says the mean member ID is useful because IDs are numbers. Do you agree? Explain. [1]",
   );
   const q2 = w.box("Your answer", 3);
   w.skip();
@@ -230,8 +230,8 @@ const quick: DSection = (() => {
   w.skip();
   // ---- Q5 ----
   w.ask(5,
-    "The numbers of events attended in Table 5 are all whole numbers. Must their median be a whole number?",
-    "Explain your answer. [1]",
+    "The numbers of events attended in Table 5 are all whole numbers. Must their median be a whole",
+    "number? Explain your answer. [1]",
   );
   const q5 = w.box("Your answer", 3);
 
@@ -334,8 +334,8 @@ const excel: DSection = (() => {
   w.ask(6, "Complete the Profit column of Table 1, where Profit = Resale price − Retail price. [2]");
   w.skip();
   // ---- Q7 ----
-  w.ask(7, "Use Excel formulas that refer to Table 1 to answer the following. [2]");
-  const q7 = { a: w.ans("Listings on StockX"), b: w.ans("New Nike listings"), c: w.ans("Resale above $300") };
+  w.ask(7, "Use Excel formulas on Table 1 to count the listings described by each label below. [2]");
+  const q7 = { a: w.ans("Listings on StockX"), b: w.ans("New Nike listings"), c: w.ans("Resale price above $300") };
   w.skip();
   // ---- Q8 ----
   w.ask(8,
@@ -346,9 +346,9 @@ const excel: DSection = (() => {
   w.skip();
   // ---- Q9 ----
   w.say(
-    "The reseller puts each listing in a price band by its resale price: under $150 is Budget,",
-    "from $150 up to (not including) $250 is Standard, from $250 up to $350 is Premium, and $350",
-    "or more is Grail. Table 2 lists the lowest resale price of each band.",
+    "The reseller puts each listing in a price band by its resale price: under $150 is Budget;",
+    "$150 up to (not including) $250 is Standard; $250 up to (not including) $350 is Premium; and",
+    "$350 or more is Grail. Table 2 lists the lowest resale price of each band.",
   );
   w.skip();
   w.ask(9, "Use VLOOKUP and Table 2 to complete the Price band column of Table 1. [2]");
@@ -372,10 +372,10 @@ const excel: DSection = (() => {
   );
   w.skip();
   w.ask(12,
-    "(a) Find the Z-score of the highest resale price in Table 1, using the mean and the standard",
-    "deviation of the resale prices. (b) In the cell below it, write an IF formula that shows Outlier",
-    "if the Z-score is greater than 2 and Not an outlier otherwise. (c) In a sentence, what does",
-    "the Z-score say about this listing? [3]",
+    "(a) Find the Z-score of the highest resale price in Table 1, from the mean and the standard",
+    `deviation of the resale prices (treat the ${NS} listings as a sample). (b) In the cell below it,`,
+    "write an IF formula that shows Outlier if the Z-score is greater than 2 and Not an outlier",
+    "otherwise. (c) In a sentence, what does the Z-score say about this listing? [3]",
   );
   const q12 = { z: w.ans("(a) Z-score"), f: w.ans("(b) IF formula", "Outlier or Not an outlier") };
   const q12c = w.box("(c) What it means", 3);
@@ -397,12 +397,12 @@ const excel: DSection = (() => {
       { kind: "q", n: 6, text: "Complete the Profit column of Table 1, where Profit = Resale price − Retail price.", points: 2 },
       { kind: "q", n: 7, text: "Use Excel formulas that refer to Table 1 to find the number of listings sold on StockX, the number of New Nike listings, and the number of listings with a resale price above $300.", points: 2 },
       { kind: "q", n: 8, text: "Find the total profit on listings sold on eBay, the average resale price of Adidas listings, and the average profit of New listings sold on StockX.", points: 3 },
-      { kind: "lead", text: "The reseller puts each listing in a price band by its resale price: under $150 is Budget, from $150 up to (not including) $250 is Standard, from $250 up to $350 is Premium, and $350 or more is Grail. Table 2 lists the lowest resale price of each band." },
+      { kind: "lead", text: "The reseller puts each listing in a price band by its resale price: under $150 is Budget; $150 up to (not including) $250 is Standard; $250 up to (not including) $350 is Premium; and $350 or more is Grail. Table 2 lists the lowest resale price of each band." },
       { kind: "q", n: 9, text: "Use VLOOKUP and Table 2 to complete the Price band column of Table 1.", points: 2 },
       { kind: "q", n: 10, text: "How many listings are in the Premium band?", points: 1 },
       { kind: "q", n: 11, text: `You filled your Profit formula and your VLOOKUP formula down their columns. Explain why the lookup table in the VLOOKUP formula must be written with $ signs (${LOOK}) but the cells in the Profit formula must not.`, points: 2 },
       { kind: "lead", text: "A Z-score whose absolute value is greater than 2 is considered an outlier, and one whose absolute value is greater than 3 is considered an extreme outlier." },
-      { kind: "q", n: 12, text: "(a) Find the Z-score of the highest resale price in Table 1, using the mean and standard deviation of the resale prices. (b) Write an IF formula that shows Outlier if the Z-score is greater than 2 and Not an outlier otherwise. (c) In a sentence, what does the Z-score say about this listing?", points: 3 },
+      { kind: "q", n: 12, text: `(a) Find the Z-score of the highest resale price in Table 1, from the mean and the standard deviation of the resale prices (treat the ${NS} listings as a sample). (b) In the cell below it, write an IF formula that shows Outlier if the Z-score is greater than 2 and Not an outlier otherwise. (c) In a sentence, what does the Z-score say about this listing?`, points: 3 },
     ],
     cells: c, widths: { ...WIDTHS, 9: 8, 10: 12, 11: 10, 12: 10, 13: 10, 14: 10, 15: 10, 16: 11, 17: 3, 18: 10, 19: 10 },
     questions: [
@@ -413,7 +413,7 @@ const excel: DSection = (() => {
         part({ label: "New Nike listings", cell: q7.b, tone: "blue", answer: nNikeNew, tol: 0, formula: `=COUNTIFS(${BR},"Nike",${CO},"New")`,
           explain: `Two conditions, so COUNTIFS with a (range, criterion) pair for each: ${nNikeNew}.`,
           traps: [{ value: cnt((x) => x.brand === "Nike"), why: "Counted every Nike listing: add the condition New with COUNTIFS." }, { value: cnt((x) => x.cond === "New"), why: "Counted every New listing: add the brand Nike with COUNTIFS." }] }),
-        part({ label: "Resale above $300", cell: q7.c, tone: "blue", answer: nOver, tol: 0, formula: `=COUNTIF(${RS},">300")`,
+        part({ label: "Resale price above $300", cell: q7.c, tone: "blue", answer: nOver, tol: 0, formula: `=COUNTIF(${RS},">300")`,
           explain: `An operator goes inside the quotes: COUNTIF(…, ">300") = ${nOver}.`,
           traps: [{ value: nOverEq, why: "Used \">=300\": that also counts a resale of exactly $300." }, { value: NS - nOver, why: "Counted the listings at $300 or less." }] }),
       ] },
@@ -493,7 +493,7 @@ const charts: DSection = (() => {
     "one of these four tiers.",
   );
   w.skip();
-  w.ask(13, "Complete the Share of revenue column of Table 3: each tier's revenue as a share of the", "total revenue. [2]");
+  w.ask(13, "Complete the Share of revenue column of Table 3: each tier's revenue as a share of the", "total revenue. Format the cells as a percentage. [2]");
   w.skip();
   // ---- Q14 ----
   w.ask(14, "Would a pie chart be an appropriate chart for the revenue by tier in Table 3? Explain. [1]");
@@ -524,8 +524,8 @@ const charts: DSection = (() => {
   w.skip();
   // ---- Q18 ----
   w.ask(18,
-    "For each of the 18 shows, the promoter has the venue's capacity (number of seats) and the number of",
-    "tickets sold. Which chart best shows how the number of tickets sold depends on the venue's capacity? [1]",
+    "For each of the 18 shows, the promoter has the venue's capacity (number of seats) and the",
+    "tickets sold. Which chart best shows how the tickets sold depend on the venue's capacity? [1]",
     "A.   Pie chart",
     "B.   Bar chart",
     "C.   Line chart",
@@ -535,8 +535,8 @@ const charts: DSection = (() => {
   w.skip();
   // ---- Q19 ----
   w.ask(19,
-    "A colleague drew a pie chart of the ticket revenue of the tour's 5 best-selling shows. Why is a pie",
-    "chart not appropriate here, and which chart should they have used? [1]",
+    "A colleague drew a pie chart of the ticket revenue of the tour's 5 best-selling shows. Why is",
+    "a pie chart not appropriate here, and which chart should they have used? [1]",
   );
   const q19 = w.box("Your answer", 3);
 
@@ -555,7 +555,7 @@ const charts: DSection = (() => {
     tab: "Charts", title: "Charts",
     items: [
       { kind: "lead", text: "A pop singer is on an 18-show arena tour. Table 3 shows the tickets sold and the revenue, in dollars, for each seating tier of the opening show. Every ticket sold for the show is in one of these four tiers." },
-      { kind: "q", n: 13, text: "Complete the Share of revenue column of Table 3: each tier's revenue as a share of the total revenue.", points: 2 },
+      { kind: "q", n: 13, text: "Complete the Share of revenue column of Table 3: each tier's revenue as a share of the total revenue. Format the cells as a percentage.", points: 2 },
       { kind: "q", n: 14, text: "Would a pie chart be an appropriate chart for the revenue by tier in Table 3? Explain.", points: 1 },
       { kind: "lead", text: `Table 4 shows the tickets sold each week, in the ${NW} weeks before the show, in Austin and in Denver.` },
       { kind: "q", n: 15, text: "Complete the two Change since week 1 columns of Table 4, where the change is given by (tickets sold that week / tickets sold in week 1) − 1. Format the cells as a percentage.", points: 2 },
@@ -638,8 +638,8 @@ const desc: DSection = (() => {
 
   // ---- Q20 ----
   w.say(
-    `Table 5 shows the survey answers of ${NC} members of the student business club: how many hours a week`,
-    "each spends on club activities, and how many club events each attended this semester.",
+    `Table 5 shows the survey answers of ${NC} members (a sample) of the student business club: how many`,
+    "hours a week each spends on club activities, and how many events each attended this semester.",
   );
   w.skip();
   w.ask(20, "Find the mean, the median and the standard deviation of the hours a week. [2]");
@@ -672,7 +672,7 @@ const desc: DSection = (() => {
   w.skip();
   // ---- Q25 ----
   w.ask(25, `What proportion of the members spend more than ${HOURS_CUT} hours a week on club activities? [1]`);
-  const q25 = w.ans("Proportion");
+  const q25 = w.ans("Proportion", "As a decimal, e.g. 0.25 for 25%");
   w.skip();
   // ---- Q26 ----
   w.say(
@@ -694,7 +694,7 @@ const desc: DSection = (() => {
   return {
     tab: "Descriptive statistics", title: "Descriptive statistics",
     items: [
-      { kind: "lead", text: `Table 5 shows the survey answers of ${NC} members of the student business club: how many hours a week each spends on club activities, and how many club events each attended this semester.` },
+      { kind: "lead", text: `Table 5 shows the survey answers of ${NC} members of the student business club: how many hours a week each spends on club activities, and how many club events each attended this semester. Treat the ${NC} members as a sample of the club.` },
       { kind: "q", n: 20, text: "Find the mean, the median and the standard deviation of the hours a week.", points: 2 },
       { kind: "q", n: 21, text: "Is the distribution of hours a week skewed? Use your answers to Question 20 to explain, and say whether the mean or the median better describes the hours of a typical member.", points: 2 },
       { kind: "q", n: 22, text: "For the hours a week, find the first and third quartiles, the interquartile range, and the upper and lower whiskers of a boxplot.", points: 3 },

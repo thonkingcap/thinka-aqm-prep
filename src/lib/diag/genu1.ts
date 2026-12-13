@@ -283,13 +283,16 @@ const s1: DSection = (() => {
   const a4 = { v: w.ans("Variable cost V ($)"), f: w.ans("Fixed costs F ($)") };
   w.skip();
   w.say(
-    `In the city's market for kegs of craft beer, at a price of $${P1} a keg breweries are willing to supply`,
-    `${S1} kegs a week and bars want to buy ${D1}. At $${Q2p} a keg, ${S2} kegs are supplied and ${D2} are`,
-    "demanded (Table 3). Assume that supply and demand are both linear in the price.",
+    `In the city's market for kegs of craft beer, at a price of $${P1} a keg breweries are willing`,
+    `to supply ${S1} kegs a week and bars want to buy ${D1}. At $${Q2p} a keg, ${S2} kegs are supplied`,
+    `and ${D2} are demanded (Table 3). Assume that supply and demand are both linear in the price.`,
   );
   w.skip();
-  w.ask(5, "Find the supply and demand lines, the equilibrium price, and the number of kegs sold a week", "at the equilibrium price. [2]");
-  const a5 = { d: w.ans("Supply: slope"), c: w.ans("Supply: intercept"), b: w.ans("Demand: slope"), a: w.ans("Demand: intercept"), pe: w.ans("Equilibrium price ($)"), qe: w.ans("Kegs a week at P_E") };
+  w.ask(5,
+    "Find the supply and demand lines, each written as Kegs = intercept + slope × Price. Then find the",
+    "equilibrium price and the number of kegs sold a week at the equilibrium price. [2]",
+  );
+  const a5 = { d: w.ans("Supply: slope"), c: w.ans("Supply: intercept"), b: w.ans("Demand: slope"), a: w.ans("Demand: intercept"), pe: w.ans("Equilibrium price ($)"), qe: w.ans("Kegs a week at equilibrium") };
 
   const m1 = 30 * q1 * (P - V) - F, least = Math.ceil(qbe), least2 = Math.ceil(qbe2);
   const slopeR = (pb - pa) / (30 * (qb - qa));
@@ -304,7 +307,7 @@ const s1: DSection = (() => {
       { kind: "lead", text: `A rival brewery, Hopfield, sells its four-packs for $${Pr.toFixed(2)}. It loses $${money(-pa)} a month when it sells ${qa} four-packs a day, but makes a profit of $${money(pb)} a month when it sells ${qb} a day.` },
       { kind: "q", n: 4, text: "What are Hopfield's variable cost of brewing each four-pack and its fixed costs per month?", points: 2 },
       { kind: "lead", text: `In the city's market for kegs of craft beer, at $${P1} a keg ${S1} kegs a week are supplied and ${D1} demanded; at $${Q2p}, ${S2} are supplied and ${D2} demanded. Supply and demand are linear in the price.` },
-      { kind: "q", n: 5, text: "Find the supply and demand lines, the equilibrium price, and the number of kegs sold a week at the equilibrium price.", points: 2 },
+      { kind: "q", n: 5, text: "Find the supply and demand lines, each written as Kegs = intercept + slope × Price. Then find the equilibrium price and the number of kegs sold a week at the equilibrium price.", points: 2 },
     ],
     cells: c, widths: { ...BASE, 9: 30, 10: 16, 11: 15 },
     questions: [
@@ -347,10 +350,10 @@ const s1: DSection = (() => {
           traps: [{ value: -b, why: "Demand falls as the price rises, so the slope is negative." }] }),
         part({ label: "Demand intercept", cell: a5.a, tone: "blue", answer: a, formula: `=L19-${a5.b}*J19`, explain: `${D1} − (${b}) × ${P1} = ${a}.` }),
         part({ label: "Equilibrium price", cell: a5.pe, tone: "blue", answer: pe, formula: `=(${a5.a}-${a5.c})/(${a5.d}-${a5.b})`,
-          explain: `Supply = demand: ${cc} + ${d}P = ${a} + (${b})P, so P_E = (${a} − (${cc}))/(${d} − (${b})) = ${r4(pe)}.`,
-          traps: [{ value: (a - cc) / (d + b), why: "Sign slip: P_E = (a − c)/(d − b) with b negative." }] }),
+          explain: `Supply = demand: ${cc} + ${d}P = ${a} + (${b})P, so the equilibrium price is (${a} − (${cc}))/(${d} − (${b})) = ${r4(pe)}.`,
+          traps: [{ value: (a - cc) / (d + b), why: "Sign slip: the equilibrium price is (demand intercept − supply intercept)/(supply slope − demand slope), and the demand slope is negative." }] }),
         part({ label: "Kegs at equilibrium", cell: a5.qe, tone: "blue", answer: qe, formula: `=${a5.c}+${a5.d}*${a5.pe}`,
-          explain: `Put P_E into either line: ${cc} + ${d} × ${r4(pe)} = ${r4(qe)} kegs a week.`,
+          explain: `Put the equilibrium price into either line: ${cc} + ${d} × ${r4(pe)} = ${r4(qe)} kegs a week.`,
           traps: [{ value: pe, why: "That is the price; the question asks for the number of kegs." }] }),
       ] },
     ],
@@ -384,9 +387,10 @@ const s2: DSection = (() => {
   const rest = xs.filter((_, i) => i !== si), mRest = mean(rest), mdRest = pctInc(rest, 0.5);
 
   w.say(
-    "Pine Hollow is a ski resort. Table 4 shows the 40 lift tickets it sold at its ticket window on one",
-    "Saturday: the type of ticket, the skier's skill level, the number of lift rides scanned on the",
-    "ticket, the hours the skier spent on the mountain, and the price paid, in dollars.",
+    "Pine Hollow is a ski resort. Table 4 shows a random sample of 40 of the lift tickets it sold",
+    "at its ticket window on one Saturday: the type of ticket, the skier's skill level, the number",
+    "of lift rides scanned on the ticket, the hours the skier spent on the mountain, and the price",
+    "paid, in dollars.",
   );
   w.skip();
   // Q6
@@ -458,7 +462,7 @@ const s2: DSection = (() => {
     "morning class, and Leo, in the afternoon class, both scored 8.",
   );
   w.skip();
-  w.ask(12, "Find the mean and standard deviation of each class's scores, and Mia's and Leo's Z-scores within", "their own class. [2]");
+  w.ask(12, "Find the mean and the sample standard deviation (STDEV.S) of each class's scores, and Mia's", "and Leo's Z-scores within their own class. [2]");
   const a12 = { ma: w.ans("Morning: mean"), sa: w.ans("Morning: std deviation"), mp: w.ans("Afternoon: mean"), sp: w.ans("Afternoon: std deviation"), za: w.ans("Mia's Z-score"), zp: w.ans("Leo's Z-score") };
   w.skip();
   w.ask(13, "Relative to their own class, who did better on the quiz, Mia or Leo? Explain your answer. [2]");
@@ -484,7 +488,7 @@ const s2: DSection = (() => {
   return {
     tab: "Descriptive statistics", title: "Descriptive statistics",
     items: [
-      { kind: "lead", text: "Pine Hollow is a ski resort. Table 4 shows the 40 lift tickets it sold at its ticket window on one Saturday: the type of ticket, the skier's skill level, the number of lift rides scanned on the ticket, the hours the skier spent on the mountain, and the price paid, in dollars." },
+      { kind: "lead", text: "Pine Hollow is a ski resort. Table 4 shows a random sample of 40 of the lift tickets it sold at its ticket window on one Saturday: the type of ticket, the skier's skill level, the number of lift rides scanned on the ticket, the hours the skier spent on the mountain, and the price paid, in dollars." },
       { kind: "q", n: 6, text: "What type of data is each of the variables Type, Skill level, Lift rides and Hours? (Nominal, Ordinal, Discrete or Continuous.)", points: 2 },
       { kind: "q", n: 7, text: "Complete Table 5 with the number of tickets sold, the revenue, and the average number of lift rides for each type of ticket.", points: 2 },
       { kind: "q", n: 8, text: "The resort wants a chart that shows how the number of lift rides depends on the hours a skier spends on the mountain. Which chart is the most appropriate? A. A line chart. B. A pie chart. C. A scatter chart. D. A bar chart.", points: 1 },
@@ -492,7 +496,7 @@ const s2: DSection = (() => {
       { kind: "q", n: 10, text: `(a) How many tickets are outliers by the IQR rule? (b) What is the Z-score of the ticket with the most lift rides? (c) Ticket ${shId} was scanned ${sh.rides} times in ${sh.hours} hours, and a lift ride and the run back down take at least 10 minutes. Should the resort leave this ticket out when it reports the average number of lift rides per ticket? Explain.`, points: 3 },
       { kind: "q", n: 11, text: "Describe the shape of a histogram of the Lift rides column, and explain how your mean and median in Question 9 support your answer.", points: 2 },
       { kind: "lead", text: `Every beginner in the resort's ski school takes a safety quiz, scored out of 10. Table 6 shows the scores of the ${am.length} skiers in the morning class and the ${pm.length} in the afternoon class. Mia, in the morning class, and Leo, in the afternoon class, both scored 8.` },
-      { kind: "q", n: 12, text: "Find the mean and standard deviation of each class's scores, and Mia's and Leo's Z-scores within their own class.", points: 2 },
+      { kind: "q", n: 12, text: "Find the mean and the sample standard deviation (STDEV.S) of each class's scores, and Mia's and Leo's Z-scores within their own class.", points: 2 },
       { kind: "q", n: 13, text: "Relative to their own class, who did better on the quiz, Mia or Leo? Explain your answer.", points: 2 },
     ],
     cells: c, widths: { ...BASE, 9: 10, 10: 11, 11: 13, 12: 10, 13: 8, 14: 10 },
@@ -725,7 +729,7 @@ const s4: DSection = (() => {
     `(b) What is the probability that a cleaning takes between ${x2} and ${x3} minutes?`,
     "(c) Only 10% of cleanings take longer than how many minutes? [3]",
   );
-  const a20 = { a: w.ans(`(a) Pr(X > ${x1})`), b: w.ans("(b) Probability"), c: w.ans("(c) Minutes") };
+  const a20 = { a: w.ans(`(a) Pr(time > ${x1})`), b: w.ans("(b) Probability"), c: w.ans("(c) Minutes") };
   w.skip();
   w.ask(21,
     `Cleanings are booked in ${slot}-minute slots. One hygienist has 4 cleanings booked one morning; assume`,
@@ -781,16 +785,16 @@ const s4: DSection = (() => {
           "Lessons 9–11: his 1000 simulated dice rolls averaged 3.535 against E[X] = 3.5: close but not equal."),
       ] },
       { n: 20, points: 3, lesson: 10, title: "Normal probabilities and values", parts: [
-        part({ label: `(a) Pr(X > ${x1})`, cell: a20.a, tone: "blue", format: "prob", answer: F1, formula: `=1-NORM.DIST(${x1},${MU},${SG},TRUE)`, explain: `Right tail: 1 − NORM.DIST(${x1}, ${mu}, ${sd}, TRUE) = ${r4(F1)}.`,
-          traps: [{ value: 1 - F1, why: "Forgot the 1 −: NORM.DIST alone is Pr(X < x)." }] }),
-        part({ label: `(b) Pr(${x2} < X < ${x3})`, cell: a20.b, tone: "blue", format: "prob", answer: F2, formula: `=NORM.DIST(${x3},${MU},${SG},TRUE)-NORM.DIST(${x2},${MU},${SG},TRUE)`,
+        part({ label: `(a) Pr(time > ${x1})`, cell: a20.a, tone: "blue", format: "prob", answer: F1, formula: `=1-NORM.DIST(${x1},${MU},${SG},TRUE)`, explain: `Right tail: 1 − NORM.DIST(${x1}, ${mu}, ${sd}, TRUE) = ${r4(F1)}.`,
+          traps: [{ value: 1 - F1, why: `Forgot the 1 −: NORM.DIST alone is Pr(time < ${x1}).` }] }),
+        part({ label: `(b) Pr(${x2} < time < ${x3})`, cell: a20.b, tone: "blue", format: "prob", answer: F2, formula: `=NORM.DIST(${x3},${MU},${SG},TRUE)-NORM.DIST(${x2},${MU},${SG},TRUE)`,
           explain: `Area below ${x3} minus area below ${x2}: ${r4(nd(x3, mu, sd))} − ${r4(nd(x2, mu, sd))} = ${r4(F2)}.`,
-          traps: [{ value: nd(x3, mu, sd), why: `Only found Pr(X < ${x3}); subtract Pr(X < ${x2}).` }, { value: 1 - F2, why: "That is the probability of being outside the interval." }] }),
+          traps: [{ value: nd(x3, mu, sd), why: `Only found Pr(time < ${x3}); subtract Pr(time < ${x2}).` }, { value: 1 - F2, why: "That is the probability of being outside the interval." }] }),
         part({ label: "(c) Longest 10% start at", cell: a20.c, tone: "blue", answer: top, formula: `=NORM.INV(0.9,${MU},${SG})`, explain: `10% take longer means 90% take less: NORM.INV(0.9, ${mu}, ${sd}) = ${r4(top)} minutes.`,
           traps: [{ value: ninv(0.1, mu, sd), why: "NORM.INV(0.1, …) is the time the shortest 10% are below; use 0.9." }] }),
       ] },
       { n: 21, points: 2, lesson: 11, title: "Independent cleanings: all, and at least one", parts: [
-        part({ label: "(a) One finishes in its slot", cell: a21.a, tone: "blue", format: "prob", answer: pIn, formula: `=NORM.DIST(${SL},${MU},${SG},TRUE)`, explain: `Pr(X < ${slot}) = NORM.DIST(${slot}, ${mu}, ${sd}, TRUE) = ${r4(pIn)}.`,
+        part({ label: "(a) One finishes in its slot", cell: a21.a, tone: "blue", format: "prob", answer: pIn, formula: `=NORM.DIST(${SL},${MU},${SG},TRUE)`, explain: `Pr(time < ${slot}) = NORM.DIST(${slot}, ${mu}, ${sd}, TRUE) = ${r4(pIn)}.`,
           traps: [{ value: 1 - pIn, why: "That is the chance it runs over." }] }),
         part({ label: "(b) All 4 finish in their slots", cell: a21.b, tone: "blue", format: "prob", answer: all4, formula: `=${a21.a}^4`,
           explain: `Independent, so multiply: ${r4(pIn)}⁴ = ${r4(all4)}.`,

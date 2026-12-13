@@ -34,14 +34,15 @@ function modeOf(xs: number[]) {
 function part(p: DPart): DPart {
   if (!p.traps) return p;
   const tol = tolFor(p);
-  const traps = p.traps.filter((t) => Number.isFinite(t.value) && Math.abs(t.value - Number(p.answer)) > tol * 1.5 + 1e-12);
+  const keep = [Number(p.answer), ...(p.alts ?? []).map(Number)];
+  const traps = p.traps.filter((t) => Number.isFinite(t.value) && keep.every((a) => Math.abs(t.value - a) > tol * 1.5 + 1e-12));
   const q = { ...p };
   if (traps.length) q.traps = traps; else delete q.traps;
   return q;
 }
 const r4 = (x: number) => round(x, 4);
 const r2 = (x: number) => round(x, 2);
-const usd = (x: number) => `$${x.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+const usd = (x: number) => `$${x.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 })}`;
 const SHAPES = ["Symmetric", "Skewed right", "Skewed left"];
 /** Column widths (0-based index → Excel width): C holds labels, D the answers; C..I (97.5) fit a ~100-character line,
  * so lines on rows that have a table beside them (column J) are kept to ≤ 96 characters. */
@@ -94,6 +95,9 @@ const BAKE = (() => {
   throw new Error("gen0709: no bakery numbers");
 })();
 const QS = [0, 200, 400, 600, 800];
+// Partial-credit values for Questions 4 and 5 (for a student who couldn't do Question 3), as in his papers' notes.
+const FB_V = 4.5, FB_F = 2000;
+if (Math.abs(FB_V - (BAKE.C2 - BAKE.C1) / (BAKE.Q2 - BAKE.Q1)) < 0.05 || BAKE.P - FB_V <= 0 || Number.isInteger(FB_F / (BAKE.P - FB_V))) throw new Error("gen0709: bad partial-credit values");
 
 // Table 4: supply and demand for sourdough in town (two price points), equilibrium strictly between them.
 const SD = (() => {
@@ -226,18 +230,22 @@ const lin: DSection = (() => {
 
   // ---- numbers ----
   const V = (C2 - C1) / (Q2 - Q1), F = C1 - V * Q1, be = F / (P - V), least = Math.ceil(be);
+  const beFb = FB_F / (P - FB_V), leastFb = Math.ceil(beFb);
+  const fbNote = `with the partial-credit V = ${FB_V} and F = ${FB_F}`;
 
   w.say(
-    `An artisan bakery sells its sourdough loaves for ${usd(P)} each. Its weekly total cost is a linear`,
-    `function of the number of loaves Q it sells: in a week when it sold ${Q1} loaves its total cost`,
-    `was ${usd(C1)}, and in a week when it sold ${Q2} loaves it was ${usd(C2)} (see Table 2).`,
+    `An artisan bakery sells its sourdough loaves at a price P = ${usd(P)} each. Its weekly total cost is a`,
+    `linear function of the number of loaves Q it sells: in a week when it sold ${Q1} loaves its total`,
+    `cost was ${usd(C1)}, and in a week when it sold ${Q2} loaves it was ${usd(C2)} (see Table 2).`,
   );
   w.skip();
   w.ask(3, "Find the variable cost V of each loaf and the bakery's fixed cost F per week. [2]");
   const q3 = { v: w.ans("Variable cost V"), f: w.ans("Fixed cost F") };
   w.skip();
-  w.ask(4, "Complete Table 3 with the total revenue R and total cost TC for each number of loaves. [1]");
-  w.skip();
+  w.ask(4,
+    "Complete Table 3 with the total revenue R and total cost TC for each number of loaves. [1]",
+    `Note: if you could not answer Question 3, use V = ${usd(FB_V)} and F = ${usd(FB_F)} in Questions 4 and 5.`,
+  );
   w.ask(5, "Find the breakeven quantity, and the least number of loaves the bakery must sell in a week", "in order to make a profit. [2]");
   const q5 = { be: w.ans("Breakeven quantity"), l: w.ans("Least number of loaves") };
   w.skip();
@@ -275,8 +283,8 @@ const lin: DSection = (() => {
       part({ label: `R at Q = ${q}`, cell: `K${row}`, tone: "blue", answer: P * q, formula: `=$K$4*J${row}`,
         explain: i === 0 ? `R = P·Q with P = ${P}: =$K$4*J11, filled down.` : `${P} × ${q} = ${r2(P * q)}.`,
         traps: [{ value: V * q, why: "Used the variable cost V instead of the price P." }] }),
-      part({ label: `TC at Q = ${q}`, cell: `L${row}`, tone: "blue", answer: F + V * q, formula: `=${q3.f.replace(/(\D+)(\d+)/, "$$$1$$$2")}+${q3.v.replace(/(\D+)(\d+)/, "$$$1$$$2")}*J${row}`,
-        explain: i === 0 ? `TC = F + V·Q: the fixed cost ${r2(F)} at Q = 0 (anchor F and V with $ and fill down).` : `${r2(F)} + ${r2(V)} × ${q} = ${r2(F + V * q)}.`,
+      part({ label: `TC at Q = ${q}`, cell: `L${row}`, tone: "blue", answer: F + V * q, alts: [FB_F + FB_V * q], formula: `=${q3.f.replace(/(\D+)(\d+)/, "$$$1$$$2")}+${q3.v.replace(/(\D+)(\d+)/, "$$$1$$$2")}*J${row}`,
+        explain: i === 0 ? `TC = F + V·Q: at Q = 0 it is the fixed cost, ${r2(F)} (anchor F and V with $ and fill down). With the partial-credit V = ${FB_V} and F = ${FB_F}: ${FB_F}, also accepted.` : `${r2(F)} + ${r2(V)} × ${q} = ${r2(F + V * q)} (${fbNote}: ${r2(FB_F + FB_V * q)}, also accepted).`,
         traps: q > 0 ? [{ value: V * q, why: "Forgot the fixed cost F." }, { value: P * q, why: "That is revenue, not cost." }] : undefined }),
     ];
   });
@@ -284,9 +292,9 @@ const lin: DSection = (() => {
   return {
     tab: "Linear models", title: "Linear models",
     items: [
-      { kind: "lead", text: `An artisan bakery sells its sourdough loaves for ${usd(P)} each. Its weekly total cost is a linear function of the number of loaves Q it sells: in a week when it sold ${Q1} loaves its total cost was ${usd(C1)}, and in a week when it sold ${Q2} loaves it was ${usd(C2)} (see Table 2).` },
+      { kind: "lead", text: `An artisan bakery sells its sourdough loaves at a price P = ${usd(P)} each. Its weekly total cost is a linear function of the number of loaves Q it sells: in a week when it sold ${Q1} loaves its total cost was ${usd(C1)}, and in a week when it sold ${Q2} loaves it was ${usd(C2)} (see Table 2).` },
       { kind: "q", n: 3, text: "Find the variable cost V of each loaf and the bakery's fixed cost F per week.", points: 2 },
-      { kind: "q", n: 4, text: "Complete Table 3 with the total revenue R and total cost TC for each number of loaves.", points: 1 },
+      { kind: "q", n: 4, text: `Complete Table 3 with the total revenue R and total cost TC for each number of loaves. Note: if you could not answer Question 3, use V = ${usd(FB_V)} and F = ${usd(FB_F)} in Questions 4 and 5.`, points: 1 },
       { kind: "q", n: 5, text: "Find the breakeven quantity, and the least number of loaves the bakery must sell in a week in order to make a profit.", points: 2 },
       { kind: "q", n: 6, text: "(a) Explain what the slope and the y-intercept of the bakery's total cost line mean. (b) The owner says the least number of loaves for a profit is the breakeven quantity rounded to the nearest whole number. Is she right? Explain your answer.", points: 2 },
       { kind: "lead", text: `The bakeries in town all sell sourdough. At a price of ${usd(s1.p)} a loaf they are willing to supply ${s1.s} loaves a week and customers demand ${s1.dm}. At ${usd(s2.p)} the supply rises to ${s2.s} loaves and the demand falls to ${s2.dm} (Table 4).` },
@@ -304,11 +312,11 @@ const lin: DSection = (() => {
       ] },
       { n: 4, points: 1, lesson: 7, title: "The revenue and total cost lines", parts: tParts },
       { n: 5, points: 2, lesson: 8, title: "Breakeven and the least number to sell", parts: [
-        part({ label: "Breakeven quantity", cell: q5.be, tone: "blue", answer: be, formula: `=${q3.f}/(K4-${q3.v})`,
-          explain: `Q_BE = F/(P − V) = ${r2(F)}/(${P} − ${r4(V)}) = ${r4(be)} loaves.`,
+        part({ label: "Breakeven quantity", cell: q5.be, tone: "blue", answer: be, alts: [beFb], formula: `=${q3.f}/(K4-${q3.v})`,
+          explain: `Q_BE = F/(P − V) = ${r2(F)}/(${P} − ${r4(V)}) = ${r4(be)} loaves (${fbNote}: ${r4(beFb)}, also accepted).`,
           traps: [{ value: F / P, why: "Divided F by P; each loaf only contributes P − V towards the fixed cost." }, { value: F / V, why: "Divided F by V; use P − V." }] }),
-        part({ label: "Least number of loaves", cell: q5.l, tone: "blue", answer: least, tol: 0, formula: `=ROUNDUP(${q5.be},0)`,
-          explain: `A profit needs strictly more than ${r4(be)} loaves, so round up: ${least} (=ROUNDUP(…, 0), as in his Exam 1 solution).`,
+        part({ label: "Least number of loaves", cell: q5.l, tone: "blue", answer: least, alts: [leastFb], tol: 0, formula: `=ROUNDUP(${q5.be},0)`,
+          explain: `A profit needs strictly more than ${r4(be)} loaves, so round up: ${least} (=ROUNDUP(…, 0), as in his Exam 1 solution; ${fbNote}: ${leastFb}, also accepted).`,
           traps: [{ value: Math.floor(be), why: `Rounded down (or to the nearest): ${Math.floor(be)} loaves still make a loss.` }, { value: be, why: "Gave the exact breakeven; the answer is a whole number of loaves above it." }] }),
       ] },
       { n: 6, points: 2, lesson: 8, title: "Slope and intercept; rounding the breakeven", parts: [
@@ -447,10 +455,13 @@ const rv: DSection = (() => {
     "probability distribution, except for Pr(X = 8), which is missing.",
   );
   w.skip();
-  w.ask(10, "Complete Table 6: the missing probability and the (x − E[X])^2 column. [1]");
-  w.skip();
+  w.ask(10,
+    "Complete Table 6: the missing probability Pr(X = 8) and the (x − E[X])^2 column. [1]",
+    "E[X] is the expectation of X: find it first (Question 11, cell D9), then use it here.",
+  );
   w.ask(11, "Find the expectation, the variance and the standard deviation of X. [2]");
   const q11 = { e: w.ans("E[X]"), v: w.ans("Var[X]"), s: w.ans("Standard deviation") };
+  if (q11.e !== "D9") throw new Error("gen0709: Question 10's text names cell D9 for E[X]");
   w.skip();
   w.ask(12,
     `The shop charges ${usd(RATE)} an hour. What is the expected revenue from one rental, and what does`,
@@ -469,7 +480,7 @@ const rv: DSection = (() => {
     tab: "Random variables", title: "Random variables",
     items: [
       { kind: "lead", text: "An e-bike rental shop rents bikes by the hour. The length X, in hours, of a rental is a random variable with sample space {1, 2, 3, 4, 8}, where 8 is a full-day rental. Table 6 shows its probability distribution, except for Pr(X = 8), which is missing." },
-      { kind: "q", n: 10, text: "Complete Table 6: the missing probability and the (x − E[X])^{2} column.", points: 1 },
+      { kind: "q", n: 10, text: "Complete Table 6: the missing probability Pr(X = 8) and the (x − E[X])^{2} column. E[X] is the expectation of X: find it first (Question 11), then use it here.", points: 1 },
       { kind: "q", n: 11, text: "Find the expectation, the variance and the standard deviation of X.", points: 2 },
       { kind: "q", n: 12, text: `The shop charges ${usd(RATE)} an hour. What is the expected revenue from one rental, and what does this number mean for the shop? Will any single rental bring in exactly this amount?`, points: 1 },
     ],

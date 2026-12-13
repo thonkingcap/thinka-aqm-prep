@@ -135,8 +135,8 @@ const normal: DSection = (() => {
   const lim = ninv(1 - W_TOP, WMU, WSD), pB = nd(W_B, WMU, WSD), all4 = pB ** W_K, atl = 1 - (1 - pHi) ** W_K;
 
   w.say(
-    `The amount a customer withdraws from a bank's ATMs is normally distributed with mean ${fmtUSD(WMU)}`,
-    `and standard deviation ${fmtUSD(WSD)}. Give exact answers with Excel formulas and do not round.`,
+    "The amount X, in dollars, that a customer withdraws from a bank's ATMs is normally distributed",
+    `with mean ${fmtUSD(WMU)} and standard deviation ${fmtUSD(WSD)}. Use exact Excel formulas and do not round.`,
   );
   w.skip();
   w.ask(1, `What is the probability that a withdrawal is less than ${fmtUSD(W_LO)}? [1]`);
@@ -168,7 +168,7 @@ const normal: DSection = (() => {
   );
   const q7 = w.box("Your answer");
 
-  const lead = `The amount a customer withdraws from a bank's ATMs is normally distributed with mean ${fmtUSD(WMU)} and standard deviation ${fmtUSD(WSD)}.`;
+  const lead = `The amount X, in dollars, that a customer withdraws from a bank's ATMs is normally distributed with mean ${fmtUSD(WMU)} and standard deviation ${fmtUSD(WSD)}.`;
   return {
     tab: "Normal distribution", title: "The normal distribution",
     items: [
@@ -273,10 +273,10 @@ const sim: DSection = (() => {
   const q9 = w.ans("Cash to load ($)");
   w.skip();
   w.ask(10,
-    `Use the random number generator (Normal distribution, mean ${DMU}, standard deviation ${DSD})`,
-    `to simulate the demand on ${ND} days, and put your numbers in the Demand column of Table 1.`,
-    "Complete the columns for the cash paid out and the shortfall each day. According to your",
-    "simulation, what are: [4]",
+    `Use the Toolpak's Random Number Generation (Number of Variables 1, Number of Random Numbers ${ND},`,
+    `Distribution Normal, Mean ${DMU}, Standard deviation ${DSD}, Random Seed blank, Output Range K${R0})`,
+    `to fill the Demand column K${R0}:K${R9} of Table 1. Then fill in Cash paid out (column L) and`,
+    "Shortfall (column M) for each day. According to your simulation, what are: [4]",
   );
   const q10 = {
     a: w.ans("(a) Mean demand", "the average daily demand over your 100 days"),
@@ -297,7 +297,7 @@ const sim: DSection = (() => {
       { kind: "lead", text: `A bank's ATM at a train station is loaded with ${fmtUSD(LOAD)} in cash every morning. The total amount customers want to withdraw from it in a day (the demand) is normally distributed with mean ${fmtUSD(DMU)} and standard deviation ${fmtUSD(DSD)}. If the demand is more than ${fmtUSD(LOAD)} the ATM runs out of cash: it pays out ${fmtUSD(LOAD)} and the rest of the demand is a shortfall. Days are independent.` },
       { kind: "q", n: 8, text: "What is the probability that the ATM runs out of cash on a given day?", points: 1 },
       { kind: "q", n: 9, text: `How much cash should the bank load each morning so that the ATM runs out on only ${round(100 * RUN1, 0)}% of days?`, points: 1 },
-      { kind: "q", n: 10, text: `Use the random number generator (Normal distribution, mean ${DMU}, standard deviation ${DSD}) to simulate the demand on ${ND} days, and put your numbers in the Demand column of Table 1. Complete the columns for the cash paid out and the shortfall each day. According to your simulation, what are (a) the mean daily demand, (b) the proportion of days on which the ATM ran out, (c) the mean cash paid out per day and (d) the mean shortfall per day?`, points: 4 },
+      { kind: "q", n: 10, text: `Use the Data Analysis Toolpak's Random Number Generation (Number of Variables 1, Number of Random Numbers ${ND}, Distribution Normal, Mean ${DMU}, Standard deviation ${DSD}, Random Seed blank, Output Range K${R0}) to fill the Demand column K${R0}:K${R9} of Table 1 with the demand on ${ND} days. Then fill in Cash paid out (column L) and Shortfall (column M) for each day. According to your simulation, what are (a) the mean daily demand, (b) the proportion of days on which the ATM ran out, (c) the mean cash paid out per day and (d) the mean shortfall per day?`, points: 4 },
       { kind: "q", n: 11, text: `Your answer to 10(b) is unlikely to be exactly the same as your answer to Question 8. Explain why, and say what you would expect to happen if you simulated 10,000 days instead of ${ND}.`, points: 2 },
     ],
     cells: c, example, widths: { ...WIDTHS, 9: 6, 10: 13, 11: 17, 12: 14 },
@@ -353,8 +353,8 @@ const clt: DSection = (() => {
   );
   w.skip();
   w.ask(12,
-    "What is the standard error of the sample mean, and what is the probability that the sample mean of",
-    `${SN} sessions is more than ${S_HI} minutes? [2]`,
+    "What is the standard error of the sample mean x̄, and what is the probability that the",
+    `sample mean x̄ of ${SN} sessions is more than ${S_HI} minutes? [2]`,
   );
   const q12 = { se: w.ans("Standard error"), p: w.ans(`Pr(x̄ > ${S_HI})`) };
   w.skip();
@@ -392,21 +392,21 @@ const clt: DSection = (() => {
   w.skip();
   w.ask(17,
     `Find the expectation and the standard deviation of X. The team looks at a random sample of ${PN}`,
-    `sessions: what is the probability that their average number of purchases is more than ${P_CUT}? [3]`,
+    `sessions. What is the probability that their mean number of purchases x̄ is more than ${P_CUT}? [3]`,
   );
-  const q17 = { e: w.ans("E[X]"), s: w.ans("SD[X]"), p: w.ans(`Pr(x̄ > ${P_CUT})`) };
+  const q17 = { e: w.ans("E[X]"), s: w.ans("Std dev of X"), p: w.ans(`Pr(x̄ > ${P_CUT})`) };
 
   return {
     tab: "Central Limit Theorem", title: "The Central Limit Theorem",
     items: [
       { kind: "lead", text: `The length of a session on a food-delivery app is not normally distributed: most sessions are short and a few are very long. The mean session length is μ = ${SMU} minutes and the standard deviation is σ = ${SSD} minutes. The app's analytics team looks at random samples of ${SN} independent sessions.` },
-      { kind: "q", n: 12, text: `What is the standard error of the sample mean, and what is the probability that the sample mean of ${SN} sessions is more than ${S_HI} minutes?`, points: 2 },
+      { kind: "q", n: 12, text: `What is the standard error of the sample mean x̄, and what is the probability that the sample mean x̄ of ${SN} sessions is more than ${S_HI} minutes?`, points: 2 },
       { kind: "q", n: 13, text: `What is the probability that the sample mean of ${SN} sessions is between ${S_A} and ${S_B} minutes?`, points: 1 },
       { kind: "q", n: 14, text: `Last Saturday the team's sample of ${SN} sessions had a mean of ${S_OBS} minutes. What is the Z-score of this sample mean?`, points: 1 },
       { kind: "q", n: 15, text: "Session lengths are not normally distributed. Explain why you could still use NORM.DIST in Questions 12 and 13, and whether you could do the same if the team looked at samples of only 4 sessions.", points: 2 },
       { kind: "q", n: 16, text: `If the team looked at samples of ${SN4} sessions instead of ${SN}, the standard error of the sample mean would… A. be 4 times as large. B. be 2 times as large. C. be half as large. D. be a quarter as large.`, points: 1 },
       { kind: "lead", text: `The number of in-app purchases X a user makes in a session is a random variable with the probability distribution in Table 2: ${PX.map((x, i) => `Pr(X=${x}) = ${PP[i]}`).join(", ")}. Sessions are independent.` },
-      { kind: "q", n: 17, text: `Find the expectation and the standard deviation of X. The team looks at a random sample of ${PN} sessions: what is the probability that their average number of purchases is more than ${P_CUT}?`, points: 3 },
+      { kind: "q", n: 17, text: `Find the expectation and the standard deviation of X. The team looks at a random sample of ${PN} sessions: what is the probability that their mean number of purchases x̄ is more than ${P_CUT}?`, points: 3 },
     ],
     cells: c, widths: { ...WIDTHS, 9: 8, 10: 11 },
     questions: [
@@ -442,16 +442,16 @@ const clt: DSection = (() => {
         { label: "Answer", cell: q16, tone: "pink", options: ABCD, answer: "C", formula: "\"C\"",
           explain: `σ/√n: going from n = ${SN} to ${SN4} multiplies √n by √(${SN4}/${SN}) = 2, so the standard error halves (${r2(se)} to ${r2(SSD / Math.sqrt(SN4))}). F25 Exam 2: the standard error decreases as the sample size increases.` },
       ] },
-      { n: 17, points: 3, lesson: 12, title: "E[X], SD[X] and the CLT for an average", parts: [
+      { n: 17, points: 3, lesson: 12, title: "E[X], the standard deviation and the CLT for an average", parts: [
         part({ label: "E[X]", cell: q17.e, tone: "blue", answer: EX, tol: 1e-6, formula: `=SUMPRODUCT(${RX},${RP})`,
           explain: `E[X] = Σ x·Pr(X=x) = ${round(EX, 6)}.`,
           traps: [{ value: mean(PX), why: "The plain average of 0–3; weight each value by its probability." }] }),
-        part({ label: "SD[X]", cell: q17.s, tone: "blue", answer: SX, tol: 1e-6, formula: `=SQRT(SUMPRODUCT(${RX},${RX},${RP})-${q17.e}^2)`,
-          explain: `Var[X] = Σ Pr(X=x)(x − E[X])² = ${round(VX, 6)} (a helper column of (x − E[X])² works too), so SD[X] = √Var = ${round(SX, 6)}.`,
+        part({ label: "Std dev of X", cell: q17.s, tone: "blue", answer: SX, tol: 1e-6, formula: `=SQRT(SUMPRODUCT(${RX},${RX},${RP})-${q17.e}^2)`,
+          explain: `Var[X] = Σ Pr(X=x)(x − E[X])² = ${round(VX, 6)} (a helper column of (x − E[X])² works too), so the standard deviation = √Var[X] = ${round(SX, 6)}.`,
           traps: [{ value: VX, why: "That is the variance; the standard deviation is its square root." }, { value: Math.sqrt(sum(PX.map((x, i) => x * x * PP[i]))), why: "Forgot to subtract E[X]²: Var[X] = E[X²] − E[X]²." }] }),
         part({ label: `Pr(x̄ > ${P_CUT})`, cell: q17.p, tone: "blue", format: "prob", answer: pP, formula: `=1-NORM.DIST(${P_CUT},${q17.e},${q17.s}/SQRT(${PN}),TRUE)`,
-          explain: `By the CLT the average of ${PN} sessions is ≈ N(E[X], SD[X]/√${PN}) = N(${round(EX, 4)}, ${r4(seP)}): 1 − NORM.DIST(${P_CUT}, …, TRUE) = ${r4(pP)}.`,
-          traps: [{ value: 1 - nd(P_CUT, EX, SX), why: `Used SD[X]: the average of ${PN} sessions varies by SD[X]/√${PN}.` }, { value: 1 - pP, why: "That is the left tail; 'more than' is 1 − NORM.DIST." }, { value: 1 - nd(P_CUT, EX, VX / Math.sqrt(PN)), why: "Used the variance instead of the standard deviation in the standard error." }] }),
+          explain: `By the CLT the average of ${PN} sessions is ≈ N(E[X], standard error σ/√${PN}) = N(${round(EX, 4)}, ${r4(seP)}): 1 − NORM.DIST(${P_CUT}, …, TRUE) = ${r4(pP)}.`,
+          traps: [{ value: 1 - nd(P_CUT, EX, SX), why: `Used the standard deviation of X: the average of ${PN} sessions varies by the standard error σ/√${PN}.` }, { value: 1 - pP, why: "That is the left tail; 'more than' is 1 − NORM.DIST." }, { value: 1 - nd(P_CUT, EX, VX / Math.sqrt(PN)), why: "Used the variance instead of the standard deviation in the standard error." }] }),
       ] },
     ],
   };

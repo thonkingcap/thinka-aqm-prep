@@ -206,11 +206,11 @@ const prob: DSection = (() => {
   [...TW.Premium, sum(TW.Premium)].forEach((v, j) => data(c, `${"EFGH"[j]}17`, v));
   [...tot, sum(tot)].forEach((v, j) => data(c, `${"EFGH"[j]}18`, v));
   const N = sum(tot), nP = sum(TW.Premium);
-  qn(c, 9, 20); label(c, "D20", "Pr(not P)"); label(c, "D21", "Pr(P and M)"); label(c, "D22", "Pr(P or L)");
-  qn(c, 10, 24); label(c, "D24", "Pr(L | P)");
-  table(c, "D26", "Table 6"); table(c, "E26", "T", "center"); table(c, "F26", "M", "center"); table(c, "D27", "P", "center");
+  qn(c, 9, 20); label(c, "D20", "Pr(not Premium)"); label(c, "D21", "Pr(Premium and Phone)"); label(c, "D22", "Pr(Premium or Laptop)");
+  qn(c, 10, 24); label(c, "D24", "Pr(Laptop given Premium)");
+  table(c, "D26", "Table 6"); table(c, "E26", "TV", "center"); table(c, "F26", "Phone", "center"); table(c, "D27", "Premium", "center");
   hint(c, "H27", "Write I or D in the pink cells");
-  qn(c, 11, 30); label(c, "D30", "Pr(40 < X < 55)"); label(c, "D31", "Pr(all 4 jobs take under 60 minutes)");
+  qn(c, 11, 30); label(c, "D30", "Pr(40 < Y < 55)"); label(c, "D31", "Pr(all 4 installations take under 60 minutes)");
   label(c, "G30", "mean"); data(c, "H30", NMU); label(c, "G31", "standard deviation"); data(c, "H31", NSD);
   // Live bands: 5 standard deviations of each statistic over 250 independent draws.
   const sdMean = Math.sqrt(VX / NS), sdVar = Math.sqrt((M4 - VX * VX * (NS - 3) / (NS - 1)) / NS), sdProp = Math.sqrt(P2 * (1 - P2) / NS);
@@ -226,11 +226,11 @@ const prob: DSection = (() => {
     items: [
       { kind: "lead", text: "The number of extended warranties X that a salesperson in an electronics store sells in a day is a random variable with the probability distribution in Table 3: Pr(X=0) = 0.3, Pr(X=1) = 0.35, Pr(X=2) = 0.2, Pr(X=3) = 0.1 and Pr(X=4) = 0.05." },
       { kind: "q", n: 7, text: "Find the expectation, the variance and the standard deviation of X.", points: 3 },
-      { kind: "q", n: 8, text: "Use the random number generator (Discrete distribution, with Table 3 as the Value and Probability Input Range) to simulate the number of warranties sold on 250 days and put your numbers in the second column of Table 4. Give the mean and the sample variance of your 250 simulated numbers, and the proportion of your simulated days on which at least 2 warranties were sold.", points: 3 },
-      { kind: "lead", text: "A streaming service surveyed 500 of its subscribers. Table 5 shows their plan (Basic or Premium) and the device they mostly watch on (TV, Phone or Laptop). A subscriber is chosen at random. Let P be the event they have the Premium plan, and T, M and L the events they mostly watch on a TV, a phone or a laptop." },
-      { kind: "q", n: 9, text: "Find Pr(not P), Pr(P and M) and Pr(P or L). Keep your answers exact and do not round.", points: 3 },
-      { kind: "q", n: 10, text: "Find Pr(L | P). In Table 6 write I or D in the pink cells to indicate whether the pair of events in the given row and column are independent or dependent.", points: 2 },
-      { kind: "lead", text: `The time a technician takes to install a home internet connection is normally distributed with mean ${NMU} minutes and standard deviation ${NSD} minutes.` },
+      { kind: "q", n: 8, text: "Use the random number generator (Data > Data Analysis > Random Number Generation: Number of Variables 1, Number of Random Numbers 250, Distribution Discrete, Value and Probability Input Range D4:E8 (Table 3 without its headers), Output Range N4) to simulate the number of warranties sold on 250 days. Your numbers go in the Number sold column of Table 4 (N4:N253). Give the mean and the sample variance of your 250 simulated numbers, and the proportion of your simulated days on which at least 2 warranties were sold.", points: 3 },
+      { kind: "lead", text: "A streaming service surveyed 500 of its subscribers. Table 5 shows their plan (Basic or Premium) and the device they mostly watch on (TV, Phone or Laptop). A subscriber is chosen at random. Each event is named by its row or column of Table 5: Premium is the event that they have the Premium plan, and TV, Phone and Laptop are the events that they mostly watch on that device." },
+      { kind: "q", n: 9, text: "Find Pr(not Premium), Pr(Premium and Phone) and Pr(Premium or Laptop). Keep your answers exact and do not round.", points: 3 },
+      { kind: "q", n: 10, text: "Find Pr(Laptop given Premium), the probability that the subscriber mostly watches on a laptop given that they have the Premium plan. Table 6 pairs the event in its row (Premium) with the event in each column (TV, then Phone). In each pink cell write I if the two events are independent or D if they are dependent.", points: 2 },
+      { kind: "lead", text: `The time Y, in minutes, that a technician takes to install a home internet connection is normally distributed with mean ${NMU} minutes and standard deviation ${NSD} minutes.` },
       { kind: "q", n: 11, text: "What is the probability that an installation takes between 40 and 55 minutes? The technician has 4 installations today, each independent of the others: what is the probability that all 4 take under 60 minutes?", points: 2 },
     ],
     cells: c, example, widths: { 3: 34, 6: 18, 12: 8, 13: 13 },
@@ -246,18 +246,18 @@ const prob: DSection = (() => {
         { label: "Proportion of days with at least 2 sold", cell: "H12", tone: "blue", live: true, liveCheck: check, band: band(P2, sdProp), answer: SIMX.filter((x) => x >= 2).length / NS, formula: `=COUNTIF(${SR},">=2")/${NS}`, explain: `COUNTIF(…, ">=2")/250: close to Pr(X ≥ 2) = 0.2 + 0.1 + 0.05 = ${P2}.` },
       ] },
       { n: 9, points: 3, lesson: 9, title: "Not, and, or from a table of counts", parts: [
-        part({ label: "Pr(not P)", cell: "E20", tone: "blue", format: "prob", tol: 1e-9, answer: 1 - nP / N, formula: "=1-H17/H18", explain: `1 − Pr(P) = 1 − ${nP}/${N}.` }),
-        part({ label: "Pr(P and M)", cell: "E21", tone: "blue", format: "prob", tol: 1e-9, answer: pAndM, formula: "=F17/H18", explain: `Premium subscribers who mostly watch on a phone: ${TW.Premium[1]}/${N}.`, traps: [{ value: TW.Premium[1] / nP, why: "That is Pr(M | P); 'and' divides by all 500." }] }),
-        part({ label: "Pr(P or L)", cell: "E22", tone: "blue", format: "prob", tol: 1e-9, answer: pOrL, formula: "=(H17+G18-G17)/H18", explain: `Pr(P) + Pr(L) − Pr(P and L) = (${nP} + ${tot[2]} − ${TW.Premium[2]})/${N}.`, traps: [{ value: (nP + tot[2]) / N, why: "Counted Premium laptop watchers twice: subtract Pr(P and L)." }] }),
+        part({ label: "Pr(not Premium)", cell: "E20", tone: "blue", format: "prob", tol: 1e-9, answer: 1 - nP / N, formula: "=1-H17/H18", explain: `1 − Pr(Premium) = 1 − ${nP}/${N}.` }),
+        part({ label: "Pr(Premium and Phone)", cell: "E21", tone: "blue", format: "prob", tol: 1e-9, answer: pAndM, formula: "=F17/H18", explain: `Premium subscribers who mostly watch on a phone: ${TW.Premium[1]}/${N}.`, traps: [{ value: TW.Premium[1] / nP, why: "That is Pr(Phone given Premium); 'and' divides by all 500." }] }),
+        part({ label: "Pr(Premium or Laptop)", cell: "E22", tone: "blue", format: "prob", tol: 1e-9, answer: pOrL, formula: "=(H17+G18-G17)/H18", explain: `Pr(Premium) + Pr(Laptop) − Pr(Premium and Laptop) = (${nP} + ${tot[2]} − ${TW.Premium[2]})/${N}.`, traps: [{ value: (nP + tot[2]) / N, why: "Counted Premium laptop watchers twice: subtract Pr(Premium and Laptop)." }] }),
       ] },
       { n: 10, points: 2, lesson: 10, title: "Conditional probability and independence", parts: [
-        part({ label: "Pr(L | P)", cell: "E24", tone: "blue", format: "prob", tol: 1e-9, answer: TW.Premium[2] / nP, formula: "=G17/H17", explain: `Given Premium, only the ${nP} Premium subscribers count: ${TW.Premium[2]}/${nP}.`, traps: [{ value: TW.Premium[2] / tot[2], why: "That is Pr(P | L): divide by the Premium total." }, { value: TW.Premium[2] / N, why: "That is Pr(P and L)." }] }),
-        { label: "P and T", cell: "E27", tone: "pink", options: ID, answer: indT ? "I" : "D", formula: indT ? "\"I\"" : "\"D\"", explain: `Pr(P and T) = ${TW.Premium[0]}/${N} = ${TW.Premium[0] / N} and Pr(P)Pr(T) = ${nP / N} × ${tot[0] / N} = ${(nP / N) * (tot[0] / N)}: ${indT ? "equal, so independent (Pr(T | P) = Pr(T) = 0.5)" : "not equal, so dependent"}.` },
-        { label: "P and M", cell: "F27", tone: "pink", options: ID, answer: indM ? "I" : "D", formula: indM ? "\"I\"" : "\"D\"", explain: `Pr(P and M) = ${TW.Premium[1] / N} but Pr(P)Pr(M) = ${nP / N} × ${tot[1] / N} = ${round((nP / N) * (tot[1] / N), 6)}: ${indM ? "equal, so independent" : "not equal, so dependent"}.` },
+        part({ label: "Pr(Laptop given Premium)", cell: "E24", tone: "blue", format: "prob", tol: 1e-9, answer: TW.Premium[2] / nP, formula: "=G17/H17", explain: `Given Premium, only the ${nP} Premium subscribers count: ${TW.Premium[2]}/${nP}.`, traps: [{ value: TW.Premium[2] / tot[2], why: "That is Pr(Premium given Laptop): divide by the Premium total." }, { value: TW.Premium[2] / N, why: "That is Pr(Premium and Laptop)." }] }),
+        { label: "Premium and TV", cell: "E27", tone: "pink", options: ID, answer: indT ? "I" : "D", formula: indT ? "\"I\"" : "\"D\"", explain: `Pr(Premium and TV) = ${TW.Premium[0]}/${N} = ${TW.Premium[0] / N} and Pr(Premium)Pr(TV) = ${nP / N} × ${tot[0] / N} = ${(nP / N) * (tot[0] / N)}: ${indT ? "equal, so independent (Pr(TV given Premium) = Pr(TV) = 0.5)" : "not equal, so dependent"}.` },
+        { label: "Premium and Phone", cell: "F27", tone: "pink", options: ID, answer: indM ? "I" : "D", formula: indM ? "\"I\"" : "\"D\"", explain: `Pr(Premium and Phone) = ${TW.Premium[1] / N} but Pr(Premium)Pr(Phone) = ${nP / N} × ${tot[1] / N} = ${round((nP / N) * (tot[1] / N), 6)}: ${indM ? "equal, so independent" : "not equal, so dependent"}.` },
       ] },
       { n: 11, points: 2, lesson: 11, title: "Normal probabilities and independence", parts: [
-        part({ label: "Pr(40 < X < 55)", cell: "E30", tone: "blue", format: "prob", answer: pIn, formula: "=NORM.DIST(55,H30,H31,TRUE)-NORM.DIST(40,H30,H31,TRUE)", explain: "Pr(X < 55) − Pr(X < 40) with NORM.DIST(…, TRUE).", traps: [{ value: 1 - pIn, why: "That is outside the range; between is the difference of the two left tails." }] }),
-        part({ label: "Pr(all 4 under 60)", cell: "E31", tone: "blue", format: "prob", answer: p60 ** 4, formula: "=NORM.DIST(60,H30,H31,TRUE)^4", explain: "Each job is under 60 minutes with probability NORM.DIST(60, 48, 7.5, TRUE); independent, so multiply 4 times.", traps: [{ value: p60, why: "That is one job; for all 4 independent jobs raise it to the power 4." }, { value: 1 - (1 - p60) ** 4, why: "That is 'at least one'; 'all 4' is p^4." }] }),
+        part({ label: "Pr(40 < Y < 55)", cell: "E30", tone: "blue", format: "prob", answer: pIn, formula: "=NORM.DIST(55,H30,H31,TRUE)-NORM.DIST(40,H30,H31,TRUE)", explain: "Pr(Y < 55) − Pr(Y < 40) with NORM.DIST(…, TRUE).", traps: [{ value: 1 - pIn, why: "That is outside the range; between is the difference of the two left tails." }] }),
+        part({ label: "Pr(all 4 under 60)", cell: "E31", tone: "blue", format: "prob", answer: p60 ** 4, formula: "=NORM.DIST(60,H30,H31,TRUE)^4", explain: "Each installation is under 60 minutes with probability NORM.DIST(60, 48, 7.5, TRUE); independent, so multiply 4 times.", traps: [{ value: p60, why: "That is one installation; for all 4 independent installations raise it to the power 4." }, { value: 1 - (1 - p60) ** 4, why: "That is 'at least one'; 'all 4' is p^4." }] }),
       ] },
     ],
   };
@@ -380,7 +380,7 @@ const ht: DSection = (() => {
       { kind: "lead", text: `A delivery company promises that its mean delivery time is at most ${DMU} minutes. A customer suspects that deliveries take longer than this on average. Table 10 shows ${DN} of the customer's delivery times. Neither the mean nor the standard deviation of delivery times is known.` },
       { kind: "q", n: 18, text: `Test the null hypothesis H_{0} : μ ≤ ${DMU} with α = 0.05.`, points: 4 },
       { kind: "lead", text: `The company also claims that its delivery times are consistent, with a standard deviation of at most ${DS0} minutes.` },
-      { kind: "q", n: 19, text: `Use the sample in Table 10 to test the null hypothesis H_{0} : σ^{2} ≤ ${DS0 * DS0} with α = 0.05.`, points: 4 },
+      { kind: "q", n: 19, text: `Use the sample in Table 10 to test the null hypothesis H_{0} : σ^{2} ≤ ${DS0 * DS0} (that is, σ ≤ ${DS0}) with α = 0.05.`, points: 4 },
       { kind: "q", n: 20, text: "For each situation below write None if no error has been committed, I if a Type I error has been committed, II if a Type II error has been committed, or Depends on alpha if whether an error has been committed depends on alpha.", points: 2 },
       { kind: "lead", text: "(a) A null hypothesis claims that the mean weight of a bag is 340g. The null hypothesis is rejected, but in fact the true mean is 340g." },
       { kind: "lead", text: "(b) A null hypothesis claims that the mean delivery time is at most 30 minutes. The null hypothesis is not rejected, but in fact the true mean is 33 minutes." },
@@ -446,14 +446,14 @@ const two: DSection = (() => {
   table(c, "E3", "Table 12"); table(c, "E4", "Staffed lane"); col(c, "E", 5, b);
   ["alpha", "test statistic", "critical value (two-tail)", "p-value (two-tail)", "decision"].forEach((t, i) => label(c, `G${5 + i}`, t));
   hint(c, "J9", "Write R for reject and DR for don't reject");
-  hint(c, "G3", "Put the Toolpak output at cell L3; you may refer to its cells.");
+  hint(c, "G3", "Put the Toolpak output at cell L3 (Output Range); you may refer to its cells.");
   const ra = `C5:C${4 + NA}`, rb = `E5:E${4 + NB}`;
   const zc = normInv(0.975), p = z < 0 ? 2 * normCdf(z) : 2 * (1 - normCdf(z));
   return {
     tab: "Two-sample tests", title: "Two-sample tests",
     items: [
       { kind: "lead", text: `A supermarket times customers at the checkout. Table 11 shows the checkout times (minutes) of ${NA} customers using the self-checkout and Table 12 the times of ${NB} customers at a staffed lane. From years of records the variances are known: σ_{1}^{2} = ${V1} for the self-checkout and σ_{2}^{2} = ${V2} for the staffed lanes.` },
-      { kind: "q", n: 21, text: "Test the null hypothesis that the mean checkout times are the same for the self-checkout and the staffed lanes with α = 0.05. Use the Data Analysis Toolpak, with the self-checkout (Table 11) as Variable 1.", points: 4 },
+      { kind: "q", n: 21, text: `Test the null hypothesis that the mean checkout times are the same for the self-checkout and the staffed lanes, H_{0} : μ_{1} = μ_{2}, with α = 0.05 (1 = self-checkout, 2 = staffed lane). Use the Data Analysis Toolpak's z-Test: Two Sample for Means. Variable 1 Range: the self-checkout times (C4:C${4 + NA}, Table 11 with its header). Variable 2 Range: the staffed-lane times (E4:E${4 + NB}, Table 12 with its header). Hypothesized Mean Difference 0, Variable 1 Variance (known) ${V1}, Variable 2 Variance (known) ${V2}, tick Labels, Alpha 0.05, Output Range L3.`, points: 4 },
     ],
     cells: c, widths: { 2: 14, 4: 14, 6: 24 },
     questions: [
@@ -532,13 +532,13 @@ const reg: DSection = (() => {
     items: [
       { kind: "lead", text: `Table 13 shows a sample of ${n} households: how much each spends on dining out in a month ($) and the household's monthly income ($000).` },
       { kind: "q", n: 22, text: "Produce an appropriate chart in the space provided showing how spending on dining out depends on income. Include a trendline.", points: 2 },
-      { kind: "q", n: 23, text: `Find the y-intercept and slope of the line of best fit and use this to predict how much a household with a monthly income of $${X0 * 1000} spends on dining out a month.`, points: 3 },
+      { kind: "q", n: 23, text: `Find the y-intercept and slope of the line of best fit and use them to predict how much a household with a monthly income of $${X0 * 1000} spends on dining out a month.`, points: 3 },
       { kind: "q", n: 24, text: "Using your y-intercept and slope, complete the Prediction and Residual columns of Table 13.", points: 2 },
-      { kind: "q", n: 25, text: "Use the Regression feature of the Data Analysis Toolpak (output it to cell T2) to find SST, SSR and SSE, the standard error and the R-squared score.", points: 4 },
-      { kind: "lead", text: "We will test the null hypothesis that there is no linear relationship between income and spending on dining out, i.e. that the slope is zero." },
+      { kind: "q", n: 25, text: `Use the Regression feature of the Data Analysis Toolpak to find SST, SSR and SSE, the standard error (under Regression Statistics) and the R-squared score. Settings: Input Y Range = Dining out (D3:D${last}, with its header), Input X Range = Income (E3:E${last}, with its header), tick Labels, tick Confidence Level and type 90 (the output then shows both the 95% and the 90% intervals, which you need in Question 27), Output Range T2.`, points: 4 },
+      { kind: "lead", text: "We will test the null hypothesis that there is no linear relationship between income and spending on dining out, H_{0} : β_{1} = 0 (the slope is zero)." },
       { kind: "q", n: 26, text: `Using your regression output, give the test statistic and the p-value for the slope, and decide whether to reject (R) or don't reject (DR) the null hypothesis with α = ${ALPHA7}.`, points: 3 },
-      { kind: "q", n: 27, text: "Give a 95% confidence interval and a 90% confidence interval for the slope. (Hint: the Toolpak's Confidence Level box.)", points: 3 },
-      { kind: "q", n: 28, text: "In the space provided produce an (x, residual) chart, an ordered residual chart and, using the Data Analysis Toolpak, a histogram of the residuals.", points: 2 },
+      { kind: "q", n: 27, text: "Give a 95% confidence interval and a 90% confidence interval for the slope. Both are in the Income row of your Question 25 output: Lower 95% and Upper 95%, then Lower 90.0% and Upper 90.0%.", points: 3 },
+      { kind: "q", n: 28, text: `In the space provided (from cell K25 onwards) produce an (x, residual) chart with income as x, an ordered residual chart (residuals in household order) and, using the Data Analysis Toolpak, a histogram of the residuals (Histogram tool: Input Range = your Residual column G4:G${last}, Bin Range = a column of evenly spaced bin edges you type, tick Chart Output, output it from K25 onwards).`, points: 2 },
       { kind: "q", n: 29, text: "Which of the LINE assumptions does the ordered residual chart check? Which does the histogram of residuals check? Which assumption is most clearly not satisfied by this data (write None if they all hold)?", points: 2 },
     ],
     cells: c, widths: { 2: 34, 3: 14, 4: 14, 5: 12, 6: 12 },
@@ -624,10 +624,10 @@ const multi: DSection = (() => {
     tab: "Multiple regression", title: "Multiple regression",
     items: [
       { kind: "lead", text: `Table 14 shows, for ${N8} stores of a chain, the weekly sales ($000), the weekly advertising spend ($000) and the age of the store manager (years).` },
-      { kind: "q", n: 30, text: "Perform a multiple regression analysis of weekly sales on advertising and the manager's age using the Data Analysis Toolpak, and output the results in cell H4. Write the intercept and the two coefficients into the cells provided.", points: 3 },
+      { kind: "q", n: 30, text: `Perform a multiple regression analysis of weekly sales on advertising and the manager's age using the Data Analysis Toolpak. Input Y Range = Weekly sales (D4:D${last}, with its header), Input X Range = Advertising and Manager's age together (E4:F${last}, with their headers), tick Labels, keep the default 95% confidence level (leave Confidence Level unticked), Output Range H4. Write the intercept and the two coefficients into the cells provided.`, points: 3 },
       { kind: "q", n: 31, text: `What weekly sales does the model predict for a store that spends $${ADV0 * 1000} a week on advertising and has a ${AGE0}-year-old manager?`, points: 1 },
-      { kind: "q", n: 32, text: "Give the p-value of each slope coefficient.", points: 2 },
-      { kind: "q", n: 33, text: "Give the adjusted R² of this model. Now run the regression again with advertising as the only X variable and give its adjusted R². Which model has the higher adjusted R²: write Full (both variables) or Reduced (advertising only).", points: 2 },
+      { kind: "q", n: 32, text: "Give the p-value of the Advertising coefficient and the p-value of the Manager's age coefficient.", points: 2 },
+      { kind: "q", n: 33, text: `Give the adjusted R² of this model. Now run the regression again with advertising as the only X variable (Input X Range = E4:E${last}, the same Y range, tick Labels, Output Range R4) and give its adjusted R². Which model has the higher adjusted R²? Write Full (both variables) or Reduced (advertising only).`, points: 2 },
       { kind: "q", n: 34, text: "Why do we compare models with the adjusted R² rather than R²? Write the letter of the best answer.", points: 1 },
       { kind: "lead", text: "A. The adjusted R² is always larger than R², so it is easier to read." },
       { kind: "lead", text: "B. R² never decreases when a variable is added, even a useless one, while the adjusted R² penalises each extra variable." },

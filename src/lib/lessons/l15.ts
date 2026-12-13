@@ -108,7 +108,7 @@ const dumbVar: BlockMaker = {
         "Fill the yellow cells with formulas that point at the trials.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: [`Redo it with the RNG: 20 (or 1000) rows of two Normal values with mean ${p.mu} and sd ${p.sd}. Self-check: the average sample variance gets close to ${p.sd ** 2}, the average dumb variance close to half of it.`],
+      manual: [`Redo it with the RNG (Data Analysis › Random Number Generation: Number of Variables = 2, Number of Random Numbers = 20 (or 1000), Distribution = Normal, Mean = ${p.mu}, Standard deviation = ${p.sd}, Output options = New Worksheet Ply). Self-check: the average sample variance gets close to ${p.sd ** 2}, the average dumb variance close to half of it.`],
     };
   },
 };
@@ -225,7 +225,7 @@ const threeCases: BlockMaker = {
     } else {
       const shift = pick(rng, [-2, -1, 0, 1, 2]) * sd / Math.sqrt(n);
       const xs = normals(rng, n, mu + shift, sd, sd < 5 ? 2 : 1);
-      const t = S.table("B", TOP, [sc === 2 ? "Table (σ known)" : "Table"], xs.map((x) => [x]));
+      const t = S.table("B", TOP, ["Sample"], xs.map((x) => [x]));
       const data = t.cols[Object.keys(t.cols)[0]].range;
       const xbar = avg(xs);
       centre = xbar; fCentre = `=AVERAGE(${data})`;
@@ -260,16 +260,16 @@ const threeCases: BlockMaker = {
       explain: sc === 1 ? "μ and σ are both given and the interval is for the sample mean." : sc === 2 ? "σ is trusted but μ is not: Z interval centred on the sample mean." : "Neither μ nor σ is known: use S and the t distribution.",
     });
     S.ask(`I${r(2)}`, {
-      label: sc === 3 ? "critical value T_α/2" : "critical value Z_α/2", cell: `L${r(2)}`, answer: crit, formula: fCrit,
+      label: "critical value (Z_α/2 or T_α/2, whichever this scenario needs)", cell: `L${r(2)}`, answer: crit, formula: fCrit,
       explain: sc === 3 ? "T.INV(1 − α/2, n − 1)." : "NORM.S.INV(1 − α/2).",
       traps: [...trapsCrit, { value: sc === 3 ? tInv(1 - alpha, n - 1) : normInv(1 - alpha), why: "Used 1 − α instead of 1 − α/2." }],
     });
     S.ask(`I${r(3)}`, {
-      label: sc === 3 ? "standard error S/√n" : "standard error σ/√n", cell: `L${r(3)}`, answer: se, formula: fSe,
+      label: "standard error (σ/√n or S/√n)", cell: `L${r(3)}`, answer: se, formula: fSe,
       explain: sc === 3 ? "σ is unknown, so use the sample standard deviation S (STDEV.S)." : "σ is known: σ/√n.",
     });
     S.ask(`I${r(4)}`, {
-      label: sc === 1 ? "centre of the interval (μ)" : "centre of the interval (sample mean)", cell: `L${r(4)}`, answer: centre, formula: fCentre,
+      label: "centre of the interval (μ or the sample mean)", cell: `L${r(4)}`, answer: centre, formula: fCentre,
       explain: sc === 1 ? "Scenario 1 is centred on the known μ." : "μ is unknown, so the interval is centred on the sample mean.",
     });
     S.ask(`I${r(5)}`, {

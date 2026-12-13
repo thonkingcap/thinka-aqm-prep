@@ -182,6 +182,16 @@ export function put(S: Sheet, labelAt: string | null, p: Part) {
   if (traps.length) q.traps = traps; else delete q.traps;
   if (labelAt) S.ask(labelAt, q); else S.parts.push(q);
 }
+/**
+ * Every setting of the Toolpak's Regression dialog for a self-check run, spelled out: the ranges include their
+ * headers (so Labels is ticked), the default 95% level (the report in the sheet prints Lower/Upper 95%), and the
+ * output on a new sheet so it can't cover the answer cells. `extra` adds e.g. "tick Residuals".
+ */
+export const regSettings = (y: string, x: string, extra = "") =>
+  `Data > Data Analysis > Regression: Input Y Range = ${y}, Input X Range = ${x} (both with their header cells), tick Labels, ` +
+  `leave Confidence Level unticked (the default 95%)${extra ? `, ${extra}` : ""}, Output options = New Worksheet Ply`;
+/** A column's range including its header cell, for a Toolpak input with Labels ticked: ("C", 9, 20) → "C9:C20". */
+export const withHeader = (c: string, top: number, last: number) => `${c}${top}:${c}${last}`;
 /** A formula's literal choice answer: "\"Yes\"". */
 export const lit = (s: string) => `"${s}"`;
 /** Short number for question text. */

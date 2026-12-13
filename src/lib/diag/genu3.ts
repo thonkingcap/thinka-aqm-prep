@@ -175,7 +175,7 @@ const reg: DSection = (() => {
   table(c, "J3", "Table 1"); table(c, "J4", "Gym"); table(c, "K4", "Members", "center"); table(c, "L4", "Population (000)", "center");
   col(c, "J", f, x.map((_, i) => i + 1)); col(c, "K", f, y); col(c, "L", f, x);
   hint(c, "N3", "Chart here (Question 1)");
-  hint(c, `J${l + 2}`, `Toolpak Regression output here (Questions 5–8): output it to cell ${OUT}`);
+  hint(c, `J${l + 2}`, `Toolpak Regression output here (Questions 5–8): output it to cell ${OUT}, with Confidence Level ticked and set to 99`);
 
   // ---- numbers ----
   const ox = ols([y], x); // x on y: the swapped-ranges slip
@@ -213,16 +213,16 @@ const reg: DSection = (() => {
   const q4 = w.ans("Population (000)");
   w.skip();
   w.ask(5,
-    `Use the Regression feature of the Data Analysis Toolpak (output it to cell ${OUT}) to find the`,
-    "squared sums SST, SSR and SSE, the standard error and the R-squared score. [3]",
+    `Run the Toolpak's Regression with Input Y Range K4:K${l} (members), Input X Range L4:L${l}`,
+    `(population), Labels ticked, Output Range ${OUT}. Give SST, SSR, SSE, the standard error, R². [3]`,
   );
-  const q5 = { sst: w.ans("SST"), ssr: w.ans("SSR"), sse: w.ans("SSE"), se: w.ans("Standard error"), r2: w.ans("R-squared") };
+  const q5 = { sst: w.ans("SST", "Also tick Confidence Level and type 99 (for Question 8)"), ssr: w.ans("SSR"), sse: w.ans("SSE"), se: w.ans("Standard error"), r2: w.ans("R-squared") };
   w.skip();
   w.ask(6, "Interpret your R-squared score and your standard error in the context of the gym chain. [2]");
   const q6 = w.box("Your answer", 4);
   w.skip();
   w.say(
-    "We will test the null hypothesis H0 : β₁ = 0, which claims that there is no linear relationship",
+    "We will test the null hypothesis H₀ : β₁ = 0, which claims that there is no linear relationship",
     "between the local population and the number of members.",
   );
   w.skip();
@@ -249,7 +249,7 @@ const reg: DSection = (() => {
       { kind: "q", n: 2, text: `Find the y-intercept and slope of the line of best fit and use them to predict the number of members of a gym in a town of ${POP0},000 people. Then find the residual for gym ${G1}.`, points: 3 },
       { kind: "q", n: 3, text: "(a) Interpret your slope in the context of the gym chain. (b) Does your y-intercept have a sensible meaning in this context? Explain your answer.", points: 2 },
       { kind: "q", n: 4, text: `The chain only opens a new gym where the line of best fit predicts at least ${GOAL.toLocaleString("en-US")} members. What is the smallest local population, in thousands, for which this happens?`, points: 1 },
-      { kind: "q", n: 5, text: `Use the Regression feature of the Data Analysis Toolpak (output it to cell ${OUT}) to find the squared sums SST, SSR and SSE, the standard error and the R-squared score.`, points: 3 },
+      { kind: "q", n: 5, text: `Use the Regression feature of the Data Analysis Toolpak (output it to cell ${OUT}) to find the squared sums SST, SSR and SSE, the standard error and the R-squared score. Settings: Input Y Range K4:K${l} (members), Input X Range L4:L${l} (population), Labels ticked, and tick Confidence Level and set it to 99 (you will need the 99% interval in Question 8).`, points: 3 },
       { kind: "q", n: 6, text: "Interpret your R-squared score and your standard error in the context of the gym chain.", points: 2 },
       { kind: "lead", text: "We will test the null hypothesis H_{0} : β_{1} = 0, which claims that there is no linear relationship between the local population and the number of members." },
       { kind: "q", n: 7, text: `For a significance of α = ${A1} decide whether to reject (R) or don't reject (DR) the null hypothesis by performing a critical value test. Give the p-value too.`, points: 4 },
@@ -294,7 +294,7 @@ const reg: DSection = (() => {
       ] },
       { n: 4, points: 1, lesson: 22, title: "A prediction worked backwards", parts: [
         part({ label: "Population (000)", cell: q4, tone: "blue", answer: xGoal, formula: `=(${GOAL}-${q2.b0})/${q2.b1}`,
-          explain: `Solve ${GOAL} = β₀ + β₁x for x: x = (${GOAL} − β₀)/β₁ = (${GOAL} − ${r4(b0)})/${r4(b1)} = ${r4(xGoal)}, a town of about ${k1(xGoal * 1000)} people (his =(75000-L41)/L40 for the college data).`,
+          explain: `Solve ${GOAL} = β₀ + β₁x for x: x = (${GOAL} − β₀)/β₁ = (${GOAL} − ${r4(b0)})/${r4(b1)} = ${r4(xGoal)}, a town of about ${k1(xGoal * 1000)} people (in Excel: =(${GOAL}-${q2.b0})/${q2.b1}).`,
           traps: [{ value: b0 + b1 * GOAL, why: `Plugged ${GOAL} in as x: it is the y value, so solve for x.` }, { value: GOAL / b1, why: "Forgot to subtract the y-intercept first: x = (y − β₀)/β₁." }, { value: (GOAL + b0) / b1, why: "Added β₀ instead of subtracting it." }, { value: xGoal * 1000, why: "Gave the answer in people: the question asks for thousands." }] }),
       ] },
       { n: 5, points: 3, lesson: 21, title: "Squared sums, STEYX and R²", parts: [
@@ -330,19 +330,19 @@ const reg: DSection = (() => {
           explain: `Simple regression: n − 2 = ${n} − 2 = ${df} (the Residual df in the ANOVA table).`,
           traps: [{ value: n - 1, why: "Used n − 1; the slope's t statistic has n − 2 degrees of freedom." }, { value: n, why: "Used n; it is n − 2." }] }),
         part({ label: "test statistic", cell: q7.st, tone: "blue", answer: t, formula: `=SLOPE(${Y},${X})/${slopeSE}`,
-          explain: `The t Stat in the Population row: coefficient ÷ its standard error = ${r4(b1)}/${r4(seB1)} = ${r4(t)} (his =L40/M40 on the Toolpak output).`,
+          explain: `The t Stat in the Population row: coefficient ÷ its standard error = ${r4(b1)}/${r4(seB1)} = ${r4(t)} (on your Toolpak output: the Population row's Coefficient cell divided by its Standard Error cell).`,
           traps: [{ value: o.t[0], why: "Used the Intercept row; the slope test is the Population row." }, { value: b1 / o.s, why: "Divided by the regression's standard error; use the slope's standard error (Population row)." }] }),
         part({ label: "lower critical value", cell: q7.lo, tone: "blue", answer: -tc, formula: `=T.INV(${q7.a}/2,${q7.df})`,
-          explain: `Two tails (H0 has an equals sign): T.INV(α/2, n − 2) = T.INV(${A1 / 2}, ${df}) = ${r4(-tc)}.`,
+          explain: `Two tails (H₀ has an equals sign): T.INV(α/2, n − 2) = T.INV(${A1 / 2}, ${df}) = ${r4(-tc)}.`,
           traps: [{ value: tinv(A1, df), why: "Used α instead of α/2 for a two-tailed test." }, { value: -tinv(1 - A1 / 2, n - 1), why: "Used n − 1 degrees of freedom; it is n − 2." }, { value: normInv(A1 / 2), why: "Used NORM.S.INV: the statistic follows a t-distribution with n − 2 df." }, { value: -tinv(0.975, df), why: "Used α = 0.05; this test is at α = 0.01." }] }),
         part({ label: "upper critical value", cell: q7.hi, tone: "blue", answer: tc, formula: `=T.INV(1-${q7.a}/2,${q7.df})`,
-          explain: `T.INV(1 − α/2, n − 2) = T.INV(${1 - A1 / 2}, ${df}) = ${r4(tc)} (his =T.INV(1-D32/2,D33)).`,
+          explain: `T.INV(1 − α/2, n − 2) = T.INV(${1 - A1 / 2}, ${df}) = ${r4(tc)} (=T.INV(1-${q7.a}/2,${q7.df})).`,
           traps: [{ value: tinv(1 - A1, df), why: "Used α instead of α/2 for a two-tailed test." }, { value: tinv(1 - A1 / 2, n - 1), why: "Used n − 1 degrees of freedom; it is n − 2." }, { value: tinv(0.975, df), why: "Used α = 0.05; this test is at α = 0.01." }, { value: -normInv(A1 / 2), why: "Used NORM.S.INV: use T.INV with n − 2 df." }] }),
         part({ label: "p-value", cell: q7.p, tone: "blue", format: "prob", answer: p, formula: t < 0 ? `=2*T.DIST(${q7.st},${q7.df},TRUE)` : `=2*(1-T.DIST(${q7.st},${q7.df},TRUE))`,
           explain: `Two tails and t is ${t < 0 ? "negative: 2·T.DIST(t, n − 2, TRUE)" : "positive: 2·(1 − T.DIST(t, n − 2, TRUE))"} = ${p.toExponential(3)}, the P-value in the Population row.`,
           traps: [{ value: 2 - p, why: "Took the wrong side: double the tail beyond t." }, { value: o.p[0], why: "That is the Intercept's p-value; use the Population row." }] }),
         { label: "decision", cell: q7.d, tone: "pink", options: DECISIONS, answer: decide(rej), formula: DEC(rej),
-          explain: `t = ${r4(t)} > ${r4(tc)} (and p = ${p.toExponential(2)} < ${A1}): reject H0; there is strong evidence that the number of members depends linearly on the local population.` },
+          explain: `t = ${r4(t)} > ${r4(tc)} (and p = ${p.toExponential(2)} < ${A1}): reject H₀; there is strong evidence that the number of members depends linearly on the local population.` },
       ] },
       { n: 8, points: 1, lesson: 22, title: "99% confidence interval for the slope", parts: [
         part({ label: "Lower 99%", cell: q8.lo, tone: "blue", answer: lo, formula: `=${q2.b1}-T.INV(0.995,${q7.df})*${slopeSE}`,
@@ -381,7 +381,7 @@ const resid: DSection = (() => {
   table(c, "J3", "Table 2");
   ["Week", "Bags sold", "Avg temp (°F)", "Prediction", "Residual"].forEach((h, j) => table(c, `${"JKLMN"[j]}4`, h, "center"));
   col(c, "J", f, x.map((_, i) => i + 1)); col(c, "K", f, y); col(c, "L", f, x);
-  hint(c, "P3", "Charts here (Question 12)");
+  hint(c, "P3", "Charts here (Question 12). Histogram: Bin Range = evenly spaced bins from the MIN to the MAX of the residuals; Output Range = a free cell here");
 
   const ox = ols([y], x);
   const tCold = Math.max(...cold.map((i) => x[i])), tWarm = Math.min(...warm.map((i) => x[i]));
@@ -398,8 +398,8 @@ const resid: DSection = (() => {
   w.ask(11, "Using your y-intercept and slope, complete the Prediction and Residual columns of Table 2. [2]");
   w.skip();
   w.ask(12,
-    "In the space provided (from cell P3) produce an (x, residual) chart, an ordered residual chart",
-    "and, using the Data Analysis Toolpak, a histogram of the residuals. [1]",
+    "From cell P3, produce an (x, residual) chart, an ordered residual chart and a histogram of the",
+    `residuals with the Toolpak's Histogram (Input Range N4:N${l}, Labels ticked, Chart Output). [1]`,
   );
   w.skip();
   w.ask(13,
@@ -431,7 +431,7 @@ const resid: DSection = (() => {
       { kind: "lead", text: `A coffee roaster sells bags of hot coffee in its own shops. Table 2 shows the number of bags sold and the average temperature (°F) in ${n} weeks chosen at random from the last three years.` },
       { kind: "q", n: 10, text: "Find the y-intercept, the slope and the R-squared score of the line of best fit of bags sold on temperature.", points: 2 },
       { kind: "q", n: 11, text: "Using your y-intercept and slope, complete the Prediction and Residual columns of Table 2.", points: 2 },
-      { kind: "q", n: 12, text: "In the space provided (from cell P3) produce an (x, residual) chart, an ordered residual chart and, using the Data Analysis Toolpak, a histogram of the residuals.", points: 1 },
+      { kind: "q", n: 12, text: `In the space provided (from cell P3) produce an (x, residual) chart, an ordered residual chart and, using the Data Analysis Toolpak's Histogram, a histogram of the residuals: Input Range N4:N${l} (the Residual column) with Labels ticked, Bin Range = evenly spaced bins from the MIN to the MAX of the residuals, Output Range = a free cell from column P, and Chart Output ticked.`, points: 1 },
       { kind: "q", n: 13, text: "Which of the LINE assumptions does the ordered residual chart check? Which assumption is most clearly not satisfied by this data? Is a simple linear model appropriate here?", points: 2 },
       { kind: "q", n: 14, text: `The roaster's analyst says that since R² = ${r2(o.r2)} is close to 1, the linear model must be a good one. With reference to your (x, residual) chart, explain why the analyst is wrong.`, points: 2 },
     ],
@@ -461,14 +461,14 @@ const resid: DSection = (() => {
       ] },
       { n: 14, points: 2, lesson: 21, title: "A high R² is not enough", parts: [
         { label: "Why the analyst is wrong", cell: q14.cell, box: q14.box, tone: "pink", formula: "",
-          answer: `R² only says how much variation the line explains; it does not say a straight line is the right shape. The (x, residual) chart shows a U-shaped pattern: the residuals are all positive in the coldest weeks (up to ${tCold}°F), all negative between ${midLo} and ${midHi}°F, and all positive again in the warmest weeks (${tWarm}°F and up). Sales fall steeply when it is cold and then level off, so the relationship is curved and the linearity assumption fails: the line under-predicts sales at both ends and over-predicts in the middle. Like the quartet, a high R² can hide a curve.`,
+          answer: `R² only says how much variation the line explains; it does not say a straight line is the right shape. The (x, residual) chart shows a U-shaped pattern: the residuals are all positive in the coldest weeks (up to ${tCold}°F), all negative between ${midLo} and ${midHi}°F, and all positive again in the warmest weeks (${tWarm}°F and up). Sales fall steeply when it is cold and then level off, so the relationship is curved and the linearity assumption fails: the line under-predicts sales at both ends and over-predicts in the middle. Like Anscombe's quartet, a high R² can hide a curve.`,
           written: [
-            "A high R² does not show the model is appropriate: R² measures fit, not shape (the quartet)",
+            "A high R² does not show the model is appropriate: R² measures fit, not shape (Anscombe's quartet)",
             `The (x, residual) chart is U-shaped: positive residuals in the coldest weeks (≤ ${tCold}°F) and the warmest weeks (≥ ${tWarm}°F), negative ones in between (${midLo}–${midHi}°F)`,
             "So the residuals do not average zero at each temperature: the relationship is curved and linearity fails",
             "The line systematically under-predicts sales at the ends and over-predicts in the middle",
           ],
-          explain: "His Residual analysis sheet: a curved (x, residual) chart means linearity fails; his quartet: same R², different stories." },
+          explain: "His Residual analysis sheet: a curved (x, residual) chart means linearity fails; Anscombe's quartet: same R², different stories." },
       ] },
     ],
   };
@@ -489,8 +489,8 @@ const multi: DSection = (() => {
   table(c, "J3", "Table 3");
   ["Hotel", "Breakfast", "Rate ($) (Y)", "Distance (miles) (X1)", "Stars (X2)", "Dummy (X3)"].forEach((h, j) => table(c, `${"JKLMNO"[j]}4`, h, "center"));
   col(c, "J", f, y.map((_, i) => i + 1)); col(c, "K", f, bf.map((d) => (d ? "Yes" : "No"))); col(c, "L", f, y); col(c, "M", f, dist); col(c, "N", f, stars);
-  hint(c, `J${l + 2}`, `Toolpak Regression output here (Questions 16–19): output it to cell ${OUT1}`);
-  hint(c, `J${l + 26}`, `Second Toolpak output, without the dummy (Question 19): output it to cell ${OUT2}`);
+  hint(c, `J${l + 2}`, `Toolpak Regression output here (Questions 16–19): Input Y Range L4:L${l}, Input X Range M4:O${l}, Labels ticked, output it to cell ${OUT1}`);
+  hint(c, `J${l + 26}`, `Second Toolpak output, without the dummy (Question 19): Input X Range M4:N${l}, Labels ticked, output it to cell ${OUT2}`);
 
   const pred = b0 + b1 * D0 + b2 * S0 + b3;
   const meanYes = meanOf(y.filter((_, i) => bf[i])), meanNo = meanOf(y.filter((_, i) => !bf[i]));
@@ -508,10 +508,10 @@ const multi: DSection = (() => {
   w.ask(15, "Implement this variable by completing the Dummy (X3) column of Table 3: 1 if breakfast is", "included (Yes) and 0 if not (No). [1]");
   w.skip();
   w.ask(16,
-    "Perform a multiple regression analysis of the room rate on distance, stars and the dummy using",
-    `the Data Analysis Toolpak and output the results in cell ${OUT1}. Give the four coefficients. [2]`,
+    "Perform a multiple regression of the room rate (Y) on distance, stars and the dummy (X1–X3) with",
+    `the Toolpak's Regression, output to cell ${OUT1}. Give the four coefficients. [2]`,
   );
-  const q16 = { b0: w.ans("Intercept β₀"), b1: w.ans("Distance β₁"), b2: w.ans("Stars β₂"), b3: w.ans("Dummy β₃") };
+  const q16 = { b0: w.ans("Intercept β₀", `Input Y Range L4:L${l}, Input X Range M4:O${l}, Labels ticked`), b1: w.ans("Distance β₁", "Keep the default 95% confidence level"), b2: w.ans("Stars β₂"), b3: w.ans("Dummy β₃") };
   w.skip();
   w.ask(17, `What room rate does the model predict for a ${S0}-star hotel ${D0} miles from downtown that`, "includes breakfast? [1]");
   const q17 = w.ans("Predicted rate ($)");
@@ -523,9 +523,9 @@ const multi: DSection = (() => {
   const q18 = { p: w.ans("p-value of Dummy"), s1: w.ans("Distance significant?", "Write Yes or No"), s2: w.ans("Stars significant?", "Write Yes or No"), s3: w.ans("Dummy significant?", "Write Yes or No") };
   w.skip();
   w.ask(19,
-    "Give the R-squared score of this model, and its adjusted R-squared score as a formula from the",
-    `R-squared score. Then run the regression again without the dummy (output it to cell ${OUT2}),`,
-    "give its adjusted R-squared score and say which model has the higher one. [2]",
+    "Give the R-squared score of this model and its adjusted R-squared score, as a formula from your",
+    `R-squared cell. Then rerun the Regression without the dummy (Input X Range M4:N${l}, Labels`,
+    `ticked, Output Range ${OUT2}). Give its adjusted R-squared score and say which model's is higher. [2]`,
   );
   const q19 = { r2: w.ans("R-squared"), adj: w.ans("Adjusted R-squared"), adjR: w.ans("Adj. R² without dummy"), which: w.ans("Higher adjusted R²", "Write Full (with the dummy) or Reduced (without)") };
   w.skip();
@@ -548,10 +548,10 @@ const multi: DSection = (() => {
     items: [
       { kind: "lead", text: `Table 3 shows the room rate ($ a night), the distance from downtown (miles), the star rating and whether breakfast is included for ${n} hotels in one city. We wish to include a dummy variable to record whether breakfast is included.` },
       { kind: "q", n: 15, text: "Implement this variable by completing the Dummy (X3) column of Table 3: 1 if breakfast is included (Yes) and 0 if not (No).", points: 1 },
-      { kind: "q", n: 16, text: `Perform a multiple regression analysis of the room rate on distance, stars and the dummy using the Data Analysis Toolpak and output the results in cell ${OUT1}. Give the four coefficients.`, points: 2 },
+      { kind: "q", n: 16, text: `Perform a multiple regression analysis of the room rate (Y) on distance, stars and the dummy (X1–X3) using the Data Analysis Toolpak and output the results in cell ${OUT1}. Settings: Input Y Range L4:L${l}, Input X Range M4:O${l} (the three X columns together), Labels ticked, keep the default 95% confidence level. Give the four coefficients.`, points: 2 },
       { kind: "q", n: 17, text: `What room rate does the model predict for a ${S0}-star hotel ${D0} miles from downtown that includes breakfast?`, points: 1 },
       { kind: "q", n: 18, text: "Using your regression output, give the p-value of the dummy and say whether each variable is significant at α = 0.05.", points: 2 },
-      { kind: "q", n: 19, text: `Give the R-squared score of this model, and its adjusted R-squared score as a formula from the R-squared score. Then run the regression again without the dummy (output it to cell ${OUT2}), give its adjusted R-squared score and say which model has the higher one.`, points: 2 },
+      { kind: "q", n: 19, text: `Give the R-squared score of this model and its adjusted R-squared score, as a formula from your R-squared cell. Then run the regression again without the dummy (Input Y Range L4:L${l}, Input X Range M4:N${l}, Labels ticked, output it to cell ${OUT2}), give its adjusted R-squared score and say which model has the higher one.`, points: 2 },
       { kind: "q", n: 20, text: "Interpret the coefficient of distance β_{1} in the context of the hotels.", points: 1 },
       { kind: "q", n: 21, text: `A hotel manager says the regression shows that including breakfast adds about $${r2(b3)} a night to the room rate. Is this supported by your answers to Questions 18 and 19? Explain.`, points: 2 },
     ],
@@ -584,7 +584,7 @@ const multi: DSection = (() => {
         { label: "Stars significant?", cell: q18.s2, tone: "pink", options: YN, answer: "Yes", formula: "\"Yes\"",
           explain: `Stars' P-value is ${o.p[2].toExponential(2)} < 0.05: significant.` },
         { label: "Dummy significant?", cell: q18.s3, tone: "pink", options: YN, answer: "No", formula: "\"No\"",
-          explain: `The dummy's P-value is ${r4(o.p[3])} > 0.05: not significant; we cannot reject H0 : β₃ = 0.` },
+          explain: `The dummy's P-value is ${r4(o.p[3])} > 0.05: not significant; we cannot reject H₀ : β₃ = 0.` },
       ] },
       { n: 19, points: 2, lesson: 23, title: "R², adjusted R² and comparing models", parts: [
         part({ label: "R-squared", cell: q19.r2, tone: "pink", format: "prob", answer: o.r2, formula: num(o.r2),
@@ -611,7 +611,7 @@ const multi: DSection = (() => {
       ] },
       { n: 21, points: 2, lesson: 23, title: "Does breakfast add value?", parts: [
         { label: "Is the manager's conclusion supported", cell: q21.cell, box: q21.box, tone: "pink", formula: "",
-          answer: `No. The dummy's coefficient is ${r2(b3)}, but its p-value is ${round(o.p[3], 3)}, far above 0.05, so we cannot reject H0 : β₃ = 0: the sample gives no significant evidence that breakfast changes the rate once distance and stars are taken into account, and the true effect could well be 0 or even negative. Dropping the dummy also raises the adjusted R² (${round(o.adj, 4)} → ${round(red.adj, 4)}), so the model is better without it.`,
+          answer: `No. The dummy's coefficient is ${r2(b3)}, but its p-value is ${round(o.p[3], 3)}, far above 0.05, so we cannot reject H₀ : β₃ = 0: the sample gives no significant evidence that breakfast changes the rate once distance and stars are taken into account, and the true effect could well be 0 or even negative. Dropping the dummy also raises the adjusted R² (${round(o.adj, 4)} → ${round(red.adj, 4)}), so the model is better without it.`,
           written: [
             "No, the conclusion is not supported",
             `The dummy's p-value ${round(o.p[3], 3)} > 0.05: not significant, so we cannot reject β₃ = 0 (the ${usd(b3)} could be chance)`,

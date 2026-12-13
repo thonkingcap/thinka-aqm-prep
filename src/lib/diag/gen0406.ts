@@ -158,11 +158,11 @@ const desc: DSection = (() => {
   const q2 = w.box("Your answer");
   w.skip();
   // ---- Q3 ----
-  w.ask(3, "Find the first and third quartiles, the interquartile range, and the upper and lower whiskers", "of a boxplot of the delivery times. [3]");
-  const q3 = { q1: w.ans("Q1"), q3: w.ans("Q3"), iqr: w.ans("IQR"), up: w.ans("Upper whisker"), lo: w.ans("Lower whisker") };
+  w.ask(3, "Using QUARTILE.INC, find the first and third quartiles, the interquartile range, and the upper", "and lower whiskers of a boxplot of the delivery times. [3]");
+  const q3 = { q1: w.ans("Q1 (first quartile)"), q3: w.ans("Q3 (third quartile)"), iqr: w.ans("IQR"), up: w.ans("Upper whisker"), lo: w.ans("Lower whisker") };
   w.skip();
   // ---- Q4 ----
-  w.ask(4, "What delivery time are 90% of the parcels in the sample quicker than? [1]");
+  w.ask(4, "Using PERCENTILE.INC, find the 90th percentile of the delivery times: the time that 90% of", "the parcels in the sample were quicker than. [1]");
   const q4 = w.ans("Delivery time (min)");
   w.skip();
   // ---- Q5 ----
@@ -177,7 +177,7 @@ const desc: DSection = (() => {
   );
   w.skip();
   w.ask(6, "What will be the mean, the standard deviation and the variance of the truck's daily income next month? [2]");
-  const q6 = { m: w.ans("New mean ($)"), s: w.ans("New std. dev. ($)"), v: w.ans("New variance") };
+  const q6 = { m: w.ans("New mean ($)"), s: w.ans("New std. dev. ($)"), v: w.ans("New variance ($²)") };
   w.skip();
   // ---- Q7 ----
   w.ask(7, `Explain why the $${FEE} a day changes the mean daily income but not its standard deviation, while the`, "10% price rise changes both. [1]");
@@ -189,8 +189,8 @@ const desc: DSection = (() => {
       { kind: "lead", text: `A courier offers same-day parcel delivery across the city. Table 1 shows the delivery times, in minutes from pick-up to doorstep, of a random sample of ${N1} parcels delivered last week.` },
       { kind: "q", n: 1, text: "What are the mean, the median and the standard deviation of the delivery times?", points: 2 },
       { kind: "q", n: 2, text: "The courier's website quotes one number as a \"typical\" delivery time. Should it quote the mean or the median from Question 1? Explain your answer using your numbers.", points: 2 },
-      { kind: "q", n: 3, text: "Find the first and third quartiles, the interquartile range, and the upper and lower whiskers of a boxplot of the delivery times.", points: 3 },
-      { kind: "q", n: 4, text: "What delivery time are 90% of the parcels in the sample quicker than?", points: 1 },
+      { kind: "q", n: 3, text: "Using QUARTILE.INC, find the first and third quartiles, the interquartile range, and the upper and lower whiskers of a boxplot of the delivery times.", points: 3 },
+      { kind: "q", n: 4, text: "Using PERCENTILE.INC, find the 90th percentile of the delivery times: the time that 90% of the parcels in the sample were quicker than.", points: 1 },
       { kind: "q", n: 5, text: "Using your answers to Question 1, what is the Z-score of the slowest delivery in Table 1?", points: 1 },
       { kind: "lead", text: `Last month a food truck's daily sales had a mean of $${FM} and a standard deviation of $${FS}. Next month the owner raises every price by 10%, and an office park pays the truck a flat $${FEE} a day to park outside its offices. Assume that every day the truck sells exactly what it sold last month.` },
       { kind: "q", n: 6, text: "What will be the mean, the standard deviation and the variance of the truck's daily income next month?", points: 2 },
@@ -217,8 +217,8 @@ const desc: DSection = (() => {
           explain: "His Midterm 1 syllabus: \"be able to verbalize the meaning of these numbers with respect to a given data set\". The mean is the centre of mass, so a long tail drags it; the median only depends on the middle." },
       ] },
       { n: 3, points: 3, lesson: 4, title: "Quartiles, IQR and the boxplot whiskers", parts: [
-        part({ label: "Q1", cell: q3.q1, tone: "blue", answer: qI[0], alts: [qE[0]], formula: `=QUARTILE.INC(${R},1)`, explain: `QUARTILE.INC(data, 1) = ${r4(qI[0])}. ${EXC_OK} (${r4(qE[0])})` }),
-        part({ label: "Q3", cell: q3.q3, tone: "blue", answer: qI[1], alts: [qE[1]], formula: `=QUARTILE.INC(${R},3)`, explain: `QUARTILE.INC(data, 3) = ${r4(qI[1])}. ${EXC_OK} (${r4(qE[1])})` }),
+        part({ label: "Q1 (first quartile)", cell: q3.q1, tone: "blue", answer: qI[0], alts: [qE[0]], formula: `=QUARTILE.INC(${R},1)`, explain: `QUARTILE.INC(data, 1) = ${r4(qI[0])}. ${EXC_OK} (${r4(qE[0])})` }),
+        part({ label: "Q3 (third quartile)", cell: q3.q3, tone: "blue", answer: qI[1], alts: [qE[1]], formula: `=QUARTILE.INC(${R},3)`, explain: `QUARTILE.INC(data, 3) = ${r4(qI[1])}. ${EXC_OK} (${r4(qE[1])})` }),
         part({ label: "IQR", cell: q3.iqr, tone: "blue", answer: iqrI, alts: [iqrE], formula: `=${q3.q3}-${q3.q1}`, explain: `IQR = Q3 − Q1 = ${r4(qI[1])} − ${r4(qI[0])} = ${r4(iqrI)} (the .EXC quartiles give ${r4(iqrE)}, also accepted).`,
           traps: [{ value: mx - mn, why: "That is the range (max − min), not the IQR (Q3 − Q1)." }] }),
         part({ label: "Upper whisker", cell: q3.up, tone: "blue", answer: upI, alts: [upE], formula: `=MIN(MAX(${R}),${q3.q3}+1.5*${q3.iqr})`,
@@ -245,12 +245,12 @@ const desc: DSection = (() => {
         part({ label: "New std. dev. ($)", cell: q6.s, tone: "pink", answer: ns, formula: `=1.1*${FS}`,
           explain: `Multiplying by 1.1 stretches every distance from the mean by 1.1; adding $${FEE} moves every day by the same amount and does not change the spread: 1.1 × ${FS} = ${r2(ns)}.`,
           traps: [{ value: 1.1 * FS + FEE, why: `Adding $${FEE} to every day does not change the spread.` }, { value: FS, why: "The 10% rise stretches the spread by 1.1." }, { value: 1.21 * FS, why: "The standard deviation scales by 1.1; it is the variance that scales by 1.1² = 1.21." }] }),
-        part({ label: "New variance", cell: q6.v, tone: "pink", answer: nv, formula: `=(1.1*${FS})^2`,
+        part({ label: "New variance ($²)", cell: q6.v, tone: "pink", answer: nv, formula: `=(1.1*${FS})^2`,
           explain: `The variance is the square of the standard deviation: (1.1 × ${FS})² = 1.21 × ${FS}² = ${r2(nv)} (in $²).`,
           traps: [{ value: 1.1 * FS * FS, why: "The variance scales by 1.1², not 1.1." }, { value: nv + FEE, why: `Adding $${FEE} does not change the variance.` }, { value: FS * FS, why: "That is last month's variance; the 10% rise multiplies it by 1.21." }] }),
       ] },
       { n: 7, points: 1, lesson: 4, title: "Why a flat fee doesn't change the spread", parts: [
-        { label: "Why the fee leaves S alone", cell: q7.cell, box: q7.box, tone: "pink", formula: "",
+        { label: "Why the fee leaves the std. dev. alone", cell: q7.cell, box: q7.box, tone: "pink", formula: "",
           answer: `The $${FEE} is added to every day, so every day's income and the mean move up by the same $${FEE}: each day's distance from the mean is unchanged, so the standard deviation is unchanged. The 10% rise multiplies every day's sales by 1.1, which stretches each distance from the mean by 1.1, so the standard deviation grows by 10% (to $${r2(ns)}) as well as the mean.`,
           written: [
             `Adding $${FEE} to every day shifts all the values and the mean by the same amount`,
@@ -302,7 +302,7 @@ const hist: DSection = (() => {
   );
   w.skip();
   // ---- Q9 ----
-  w.ask(9, "Describe the shape of a histogram of the visits, and explain how you know. [2]");
+  w.ask(9, "Describe the shape of a histogram of the visits (the frequencies in Table 3), and explain", "how you know. [2]");
   const q9a = w.ans("Shape", "Symmetric, Skewed right, Skewed left or Bimodal");
   w.skip();
   const q9b = w.box("How you know", 3);
@@ -311,14 +311,16 @@ const hist: DSection = (() => {
   w.ask(10,
     "Using QUARTILE.INC, find the lower and upper limits of the IQR rule (Q1 − 1.5·IQR and",
     "Q3 + 1.5·IQR) and the number of outliers by this rule. Then find the number of extreme",
-    "outliers, whose Z-score is greater than 3 or less than −3. [3]",
+    "outliers: members whose Z-score (using the mean and STDEV.S of Table 2) is greater than 3",
+    "or less than −3. [3]",
   );
   const q10 = { lo: w.ans("Lower limit"), hi: w.ans("Upper limit"), n: w.ans("Outliers (IQR rule)"), x: w.ans("Extreme outliers") };
   w.skip();
   // ---- Q11 ----
   w.ask(11,
-    "Do the two definitions in Question 10 agree? The manager wants to delete every outlier before",
-    "working out the average number of visits. Should she? Explain your answer. [2]",
+    "Do the two outlier definitions in Question 10 flag the same members? The manager wants to",
+    "delete every outlier before working out the average number of visits. Should she delete all",
+    "of them? Explain, and say which value, if any, she should remove. [2]",
   );
   const q11 = w.box("Your answer", 4);
 
@@ -341,9 +343,9 @@ const hist: DSection = (() => {
     items: [
       { kind: "lead", text: `A gym recorded how many times each of ${N2} randomly chosen members visited in September, which has 30 days. A visit is a day on which the member swiped their card at the door. The numbers are in Table 2.` },
       { kind: "q", n: 8, text: "Complete the Frequency column of Table 3 with formulas that give exactly the counts the Data Analysis Toolpak's Histogram tool gives for these bins (each bin counts the values above the previous bin and up to and including its own; More counts the values above the last bin).", points: 2 },
-      { kind: "q", n: 9, text: "Describe the shape of a histogram of the visits, and explain how you know.", points: 2 },
-      { kind: "q", n: 10, text: "Using QUARTILE.INC, find the lower and upper limits of the IQR rule (Q1 − 1.5·IQR and Q3 + 1.5·IQR) and the number of outliers by this rule. Then find the number of extreme outliers, whose Z-score is greater than 3 or less than −3.", points: 3 },
-      { kind: "q", n: 11, text: "Do the two definitions in Question 10 agree? The manager wants to delete every outlier before working out the average number of visits. Should she? Explain your answer.", points: 2 },
+      { kind: "q", n: 9, text: "Describe the shape of a histogram of the visits (the frequencies in Table 3), and explain how you know.", points: 2 },
+      { kind: "q", n: 10, text: "Using QUARTILE.INC, find the lower and upper limits of the IQR rule (Q1 − 1.5·IQR and Q3 + 1.5·IQR) and the number of outliers by this rule. Then find the number of extreme outliers: members whose Z-score (using the mean and STDEV.S of Table 2) is greater than 3 or less than −3.", points: 3 },
+      { kind: "q", n: 11, text: "Do the two outlier definitions in Question 10 flag the same members? The manager wants to delete every outlier before working out the average number of visits. Should she delete all of them? Explain, and say which value, if any, she should remove.", points: 2 },
     ],
     cells: c, widths: { ...WIDTHS, 9: 9, 10: 9, 11: 3, 12: 9, 13: 11 },
     questions: [
@@ -375,11 +377,11 @@ const hist: DSection = (() => {
           traps: [{ value: nZ2, why: "That counts |z| > 2. Extreme outliers need |z| > 3." }, { value: nExtP, why: "Used STDEV.P; the sample standard deviation is STDEV.S." }, { value: nIqr, why: "That is the IQR-rule count; extreme outliers use Z-scores." }] }),
       ] },
       { n: 11, points: 2, lesson: 6, title: "Should the outliers be deleted?", parts: [
-        { label: "Should she delete them", cell: q11.cell, box: q11.box, tone: "pink", formula: "",
-          answer: `No, the definitions don't agree: the IQR rule flags ${nIqr} members (${list(flagged)} visits) but only the ${TYPO} has |z| > 3. Outliers are subjective, so she shouldn't delete them blindly. The ${TYPO} is impossible (September has only 30 days), so it is a data error and should be removed or corrected. The ${list(genuine)} are possible: they are real members who come almost every day, so they should be kept; deleting them would make the average number of visits too low.`,
+        { label: "Should she delete all the outliers", cell: q11.cell, box: q11.box, tone: "pink", formula: "",
+          answer: `The definitions don't agree: the IQR rule flags ${nIqr} members (${list(flagged)} visits) but only the ${TYPO} has |z| > 3. Outliers are subjective, so no, she should not delete all of them. She should remove only the ${TYPO}: it is impossible (September has only 30 days), so it is a data error and should be removed or corrected. The members with ${list(genuine)} visits are possible: they are real members who come almost every day, so they should be kept; deleting them would make the average number of visits too low.`,
           written: [
             `The definitions disagree: the IQR rule flags ${nIqr} (${list(flagged)}), |z| > 3 flags only ${TYPO}; outliers are subjective`,
-            `${TYPO} visits is impossible in a 30-day month: a data error, so remove (or correct) it`,
+            `No, not all of them: ${TYPO} visits is impossible in a 30-day month, a data error, so remove (or correct) only that one`,
             `${list(genuine)} visits are possible (near-daily members): keep them, or the average would be understated`,
           ],
           explain: "Lesson 6 (\"How old is Dr Phil?\"): \"Outliers are subjective. There are some common definitions.\" The rules are guides; judgement decides what to remove, and only impossible values are clear errors." },

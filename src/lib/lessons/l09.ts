@@ -295,15 +295,15 @@ const events: BlockMaker = {
     q(15, "Pr(not A)", "F15", 1 - nA / N, "=1-F13", "Pr(A) + Pr(not A) = 1, so Pr(not A) = 1 − Pr(A).");
     q(16, "Pr(A and B)", "F16", nAB / N, `=${cAB}/COUNTA(${all})`, "Outcomes in both A and B (the overlap of the Venn diagram) ÷ the total.", [{ value: (nA / N) * (nB / N), why: "Pr(A)·Pr(B) only equals Pr(A and B) when A and B are independent; count the overlap." }]);
     q(17, "Pr(A or B)", "F17", (nA + nB - nAB) / N, `=(${cA}+${cB}-${cAB})/COUNTA(${all})`, "Outcomes in A or B (or both), each counted once: those in A plus those in B minus the overlap you counted twice.", [{ value: (nA + nB) / N, why: "Counted the overlap twice: take off the outcomes in both." }]);
-    q(18, "Pr(not A and B)", "F18", nnotAB / N, `=COUNTIFS(${rng_(A)},${lit(A.neg)},${rng_(B)},${lit(B.crit)})/COUNTA(${all})`, "Outcomes in B that are not in A, ÷ the total.", [{ value: (1 - nA / N) * (nB / N), why: "Multiplying only works for independent events; count the outcomes." }]);
+    q(18, "Pr(not A and B): B happens and A does not", "F18", nnotAB / N, `=COUNTIFS(${rng_(A)},${lit(A.neg)},${rng_(B)},${lit(B.crit)})/COUNTA(${all})`, "Outcomes in B that are not in A, ÷ the total.", [{ value: (1 - nA / N) * (nB / N), why: "Multiplying only works for independent events; count the outcomes." }]);
     q(19, "Pr(A given B)", "F19", nAB / nB, "=F16/F14", "Pr(A given B) = Pr(A and B)/Pr(B): you are in a universe where B happens.", [{ value: nAB / nA, why: "That is Pr(B given A): divide by Pr(B), the event you are given." }, { value: nAB / N, why: "That is Pr(A and B); divide it by Pr(B)." }]);
     S.ask("B20", {
-      label: "Are A and B independent?", cell: "F20", answer: indep ? "Independent" : "Not independent", options: ["Independent", "Not independent"],
+      label: "Are A and B independent? (Independent or Not independent)", cell: "F20", answer: indep ? "Independent" : "Not independent", options: ["Independent", "Not independent"],
       formula: '=IF(ROUND(F19,6)=ROUND(F13,6),"Independent","Not independent")',
       explain: `A and B are independent if Pr(A given B) = Pr(A). Here ${round(nAB / nB, 4)} ${indep ? "=" : "≠"} ${round(nA / N, 4)}.`,
     });
     S.ask("B21", {
-      label: "Are A and B mutually exclusive?", cell: "F21", answer: nAB === 0 ? "Yes" : "No", options: ["Yes", "No"],
+      label: "Are A and B mutually exclusive? (Yes or No)", cell: "F21", answer: nAB === 0 ? "Yes" : "No", options: ["Yes", "No"],
       formula: '=IF(F16=0,"Yes","No")', explain: "Mutually exclusive means Pr(A and B) = 0: the two events have no outcome in common.",
     });
     return {
@@ -327,7 +327,7 @@ const simulate: BlockMaker = {
     const which = int(rng, 0, 2);
     const N = 1000;
     let xs: number[], intro: string;
-    if (which === 0) { xs = [0, 0.1, 0.15, 0.2, 0.25]; intro = "A waiter's tip percentage X (0.2 = 20%) has the distribution in the table. The RNG was used to simulate 1000 tips, one for each tab served last month (columns B and C)."; }
+    if (which === 0) { xs = [0, 0.1, 0.15, 0.2, 0.25]; intro = "A waiter's tip percentage X (0.2 = 20%) has the distribution in the table. The RNG was used to simulate 1000 tips, one for each tab served last month: column B holds the simulated tip percentage and column C the tab ($)."; }
     else if (which === 1) { xs = [1, 2, 3, 4, 5, 6]; intro = "A weighted die has the distribution in the table. In a game you are paid $X, the number rolled. The RNG was used to simulate 1000 rolls (column B)."; }
     else { xs = [0, 1, 2, 3, 4]; intro = "The number of laptops X a store sells in a week has the distribution in the table. The RNG was used to simulate 1000 weeks (column B)."; }
     const k = xs.length;
@@ -365,7 +365,7 @@ const simulate: BlockMaker = {
       if (Math.abs(c - E) < 1e-9) c += 0.25;
       S.label("L15", "Price to play one game ($)").given("M15", c);
       S.ask("L12", { label: "Average winnings per game in the simulation, after paying ($)", cell: "M12", answer: m - c, tol: tight(m - c), formula: "=M10-M15", explain: "Each game you get X and pay the price, so on average: simulated mean − price." });
-      S.ask("L13", { label: "Is the game worth playing in the long run? (Yes/No)", cell: "M13", answer: E > c ? "Yes" : "No", options: ["Yes", "No"], formula: '=IF(M9>M15,"Yes","No")', explain: "In the long run you get E[X] per game: play only if E[X] is more than the price (his 'what price would you pay to play the game?')." });
+      S.ask("L13", { label: "Judging by E[X], is the game worth playing in the long run? (Yes or No)", cell: "M13", answer: E > c ? "Yes" : "No", options: ["Yes", "No"], formula: '=IF(M9>M15,"Yes","No")', explain: "In the long run you get E[X] per game: play only if E[X] is more than the price (his 'what price would you pay to play the game?')." });
       manual2 = "Make the die's table yourself and simulate 1000 rolls; would you pay the price? Self-check: your own simulated mean lands near E[X].";
     } else {
       const price = pick(rng, [450, 800, 1200]);
@@ -383,7 +383,7 @@ const simulate: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts, colWidths: widths("M", { L: 40 }),
       manual: [
-        "Practise the RNG yourself: Data › Data Analysis › Random Number Generation; Number of Variables 1, Number of Random Numbers 1000, Distribution: Discrete, Value and Probability Input Range = the x and Pr(X=x) table (E9:F…), and an output cell. Self-check: your numbers differ from these, but the proportions are near Pr(X=x) and the mean near E[X].",
+        `Practise the RNG yourself: Data › Data Analysis › Random Number Generation; Number of Variables 1, Number of Random Numbers 1000, Distribution: Discrete, Value and Probability Input Range E9:F${8 + k} (the x and Pr(X=x) table, no headers), Random Seed blank, Output Range an empty cell such as O9. Self-check: your numbers differ from these, but the proportions are near Pr(X=x) and the mean near E[X].`,
         manual2,
       ],
     };

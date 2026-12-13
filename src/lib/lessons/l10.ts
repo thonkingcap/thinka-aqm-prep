@@ -109,16 +109,16 @@ const diceSim: BlockMaker = {
     });
     return {
       tab: `Die simulation (${k} sides)`,
-      title: `Simulate a ${k}-sided die 1000 times`,
+      title: `Simulate ${k === 8 ? "an" : "a"} ${k}-sided die 1000 times`,
       text: [
-        `X is the result of rolling a fair ${k}-sided die (faces 1 to ${k}). Column C holds 1000 simulated rolls.`,
+        `X is the result of rolling a fair ${k}-sided die (faces 1 to ${k}). Column C holds 1000 simulated rolls. Do not round.`,
         "Complete the (x−E[X])² column, then find E[X], Var[X] and the standard deviation in column J.",
         "Make the frequency table with COUNTIF, then find the sample mean and sample variance of the 1000 rolls.",
         "Compare: the sample mean and variance should be close to E[X] and Var[X], but not equal.",
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        `Make your own 1000 rolls: Data > Data Analysis > Random Number Generation, Distribution "Discrete", with the value and probability input range E${t1}:F${tk}. Self-check: your frequencies are each near ${N / k}, and they add up to 1000.`,
+        `Make your own 1000 rolls: Data > Data Analysis > Random Number Generation, Number of Variables 1, Number of Random Numbers 1000, Distribution "Discrete", Value and Probability Input Range E${t1}:F${tk} (no headers), Output Range an empty cell such as L${TOP}. Self-check: your frequencies are each near ${N / k}, and they add up to 1000.`,
         "Insert a column chart of your frequency table, with a title and axis titles (\"Frequency\" up the side). Self-check: the bars are roughly the same height (a uniform shape).",
       ],
     };
@@ -126,13 +126,13 @@ const diceSim: BlockMaker = {
 };
 
 // ---------- Q2: independence from a table of counts (Independence sheet) ----------
-type IndCtx = { what: string; rowHead: string; rows: [string, string]; cols: [string, string, string] };
+type IndCtx = { what: string; rowHead: string; many: string; rows: [string, string]; cols: [string, string, string] };
 const IND: IndCtx[] = [
-  { what: "A café records each customer's loyalty status and what they ordered.", rowHead: "Customer", rows: ["Member", "Not a member"], cols: ["Coffee", "Tea", "Smoothie"] },
-  { what: "A social media company records each viewer's gender and the type of short video they were shown.", rowHead: "Viewer", rows: ["Man", "Woman"], cols: ["Gym", "Podcast", "Pets"] },
-  { what: "A gym records whether each visitor is a student and the time of day they came.", rowHead: "Visitor", rows: ["Student", "Not a student"], cols: ["Morning", "Afternoon", "Evening"] },
-  { what: "A bank records whether each customer has a credit card and their age group.", rowHead: "Customer", rows: ["Credit card", "No credit card"], cols: ["Under 30", "30 to 50", "Over 50"] },
-  { what: "A cinema records whether each ticket was bought online and the type of film.", rowHead: "Ticket", rows: ["Online", "At the desk"], cols: ["Action", "Comedy", "Drama"] },
+  { what: "A café records each customer's loyalty status and what they ordered.", rowHead: "Customer", many: "customers", rows: ["Member", "Not a member"], cols: ["Coffee", "Tea", "Smoothie"] },
+  { what: "A social media company records each viewer's gender and the type of short video they were shown.", rowHead: "Viewer", many: "viewers", rows: ["Man", "Woman"], cols: ["Gym", "Podcast", "Pets"] },
+  { what: "A gym records whether each visitor is a student and the time of day they came.", rowHead: "Visitor", many: "visitors", rows: ["Student", "Not a student"], cols: ["Morning", "Afternoon", "Evening"] },
+  { what: "A bank records whether each customer has a credit card and their age group.", rowHead: "Customer", many: "customers", rows: ["Credit card", "No credit card"], cols: ["Under 30", "30 to 50", "Over 50"] },
+  { what: "A cinema records whether each ticket was bought online and the type of film.", rowHead: "Ticket", many: "tickets", rows: ["Online", "At the desk"], cols: ["Action", "Comedy", "Drama"] },
 ];
 const independence: BlockMaker = {
   key: "l10.independence",
@@ -163,7 +163,7 @@ const independence: BlockMaker = {
     const pA = rA / N, pB = sB / N, pAB = a1 / N, pC = sC / N, pAC = a2 / N;
     const q = TOP + 5; // first question row
     S.header(`B${q - 1}`, "Question").header(`D${q - 1}`, "Your answer");
-    S.text(`B${TOP + 3}`, `Events: A = "${A}", B = "${B}", C = "${C}".`);
+    S.text(`B${TOP + 3}`, `Events: A = "${A}", B = "${B}", C = "${C}" (event names, not cell columns).`);
     ask(S, `B${q}`, {
       label: `Pr(A) = Pr(${A})`, cell: `D${q}`, answer: pA, format: "prob", formula: `=SUM(C${R}:E${R})/SUM(${all})`,
       explain: "Empirical probability: the row total for A divided by the grand total.",
@@ -173,23 +173,23 @@ const independence: BlockMaker = {
       explain: "The column total for B divided by the grand total.",
     });
     ask(S, `B${q + 2}`, {
-      label: "Pr(A and B)", cell: `D${q + 2}`, answer: pAB, format: "prob", formula: `=C${R}/SUM(${all})`,
+      label: `Pr(A and B) = Pr(${A} and ${B})`, cell: `D${q + 2}`, answer: pAB, format: "prob", formula: `=C${R}/SUM(${all})`,
       explain: "The one cell that is in both A and B, divided by the grand total.",
       traps: [{ value: pA * pB, why: "Multiplied Pr(A)Pr(B): that is only Pr(A and B) if the events are independent, which is what you are testing." }],
     });
     ask(S, `B${q + 3}`, {
-      label: "Pr(A given B)", cell: `D${q + 3}`, answer: a1 / sB, format: "prob", formula: `=C${R}/SUM(C${R}:C${R2})`,
-      explain: "Pr(A given B) = Pr(A and B)/Pr(B): inside column B only, the share that is in A.",
+      label: `Pr(A given B) = Pr(${A} given ${B})`, cell: `D${q + 3}`, answer: a1 / sB, format: "prob", formula: `=C${R}/SUM(C${R}:C${R2})`,
+      explain: `Pr(A given B) = Pr(A and B)/Pr(B): among the ${B} counts only, the share that is ${A}.`,
       traps: [{ value: a1 / rA, why: "Divided by the A row total: that is Pr(B given A)." }, { value: pAB, why: "Divided by the grand total: that is Pr(A and B)." }],
     });
     ask(S, `B${q + 4}`, {
-      label: "Pr(A or B)", cell: `D${q + 4}`, answer: pA + pB - pAB, format: "prob", formula: `=D${q}+D${q + 1}-D${q + 2}`,
+      label: `Pr(A or B) = Pr(${A} or ${B})`, cell: `D${q + 4}`, answer: pA + pB - pAB, format: "prob", formula: `=D${q}+D${q + 1}-D${q + 2}`,
       explain: "Pr(A or B) = Pr(A) + Pr(B) − Pr(A and B): subtract the overlap so it isn't counted twice.",
       traps: [{ value: pA + pB, why: "Added Pr(A) and Pr(B) without subtracting Pr(A and B)." }],
     });
     const yes = "Independent", no = "Not independent";
     ask(S, `B${q + 5}`, {
-      label: "Are A and B independent?", cell: `D${q + 5}`, answer: indB ? yes : no, options: [yes, no],
+      label: "Are A and B independent? (Independent or Not independent)", cell: `D${q + 5}`, answer: indB ? yes : no, options: [yes, no],
       formula: `=IF(ROUND(D${q + 2},9)=ROUND(D${q}*D${q + 1},9),"${yes}","${no}")`,
       explain: `Independent means Pr(A and B) = Pr(A)Pr(B) (equivalently Pr(A given B) = Pr(A)). Here ${fmtN(pAB)} ${indB ? "=" : "≠"} ${fmtN(pA)} × ${fmtN(pB)} = ${fmtN(pA * pB)}.`,
     });
@@ -198,19 +198,19 @@ const independence: BlockMaker = {
       explain: "The column total for C divided by the grand total.",
     });
     ask(S, `B${q + 7}`, {
-      label: "Pr(A and C)", cell: `D${q + 7}`, answer: pAC, format: "prob", formula: `=D${R}/SUM(${all})`,
-      explain: "The cell in row A and column C, divided by the grand total.",
+      label: `Pr(A and C) = Pr(${A} and ${C})`, cell: `D${q + 7}`, answer: pAC, format: "prob", formula: `=D${R}/SUM(${all})`,
+      explain: `The count that is both ${A} and ${C}, divided by the grand total.`,
       traps: [{ value: pA * pC, why: "Multiplied Pr(A)Pr(C) instead of reading the table." }],
     });
     ask(S, `B${q + 8}`, {
-      label: "Are A and C independent?", cell: `D${q + 8}`, answer: indC ? yes : no, options: [yes, no],
+      label: "Are A and C independent? (Independent or Not independent)", cell: `D${q + 8}`, answer: indC ? yes : no, options: [yes, no],
       formula: `=IF(ROUND(D${q + 7},9)=ROUND(D${q}*D${q + 6},9),"${yes}","${no}")`,
       explain: `Compare Pr(A and C) with Pr(A)Pr(C): ${fmtN(pAC)} ${indC ? "=" : "≠"} ${fmtN(pA)} × ${fmtN(pC)} = ${fmtN(pA * pC)}.`,
     });
     return {
       tab: "Independence", title: "Are the events independent?",
       text: [
-        `${ctx.what} The table shows the counts for ${N} people.`,
+        `${ctx.what} The table shows the counts for ${N} ${ctx.many}.`,
         "Use the empirical probabilities implied by the table. Give exact values with formulas (no rounding).",
         "Definition: events A and B are independent if Pr(A given B) = Pr(A); equivalently Pr(A and B) = Pr(A)Pr(B).",
       ],
@@ -246,8 +246,8 @@ const continuous: BlockMaker = {
       const h = 1 / w;
       S.label(`B${TOP + 1}`, "Lowest value a").given(`C${TOP + 1}`, a);
       S.label(`B${TOP + 2}`, "Highest value b").given(`C${TOP + 2}`, b);
-      S.label(`B${TOP + 3}`, "c").given(`C${TOP + 3}`, c);
-      S.label(`B${TOP + 4}`, "d").given(`C${TOP + 4}`, d);
+      S.label(`B${TOP + 3}`, "Value c").given(`C${TOP + 3}`, c);
+      S.label(`B${TOP + 4}`, "Value d").given(`C${TOP + 4}`, d);
       ask(S, `B${q}`, {
         label: "The height of the density p(x) between a and b", cell: H, answer: h, tol: 1e-7, formula: `=1/(C${TOP + 2}-C${TOP + 1})`,
         explain: "The total area must be 1. A rectangle of width b − a has area 1 when its height is 1/(b − a).",
@@ -275,7 +275,7 @@ const continuous: BlockMaker = {
       text = [
         `${ctx.s} is a continuous random variable X, uniformly distributed between ${a} and ${b} ${ctx.u}.`,
         "Uniform means the density p(x) is the same height everywhere between a and b (and 0 outside).",
-        "Pr(c < X < d) is the area under the graph of p(x) between c and d. Use formulas that point at the givens.",
+        "c and d are two values inside that range. Pr(c < X < d) is the area under the graph of p(x) between c and d. Use formulas that point at the givens and do not round.",
       ];
     } else {
       const L = pick(rng, [20, 40, 60, 100, 120]);
@@ -292,7 +292,7 @@ const continuous: BlockMaker = {
         // p(0) = p(L), p(m) = 0, straight lines: two triangles each of height h. Area = hL/2 = 1.
         const h = 2 / L;
         const c = round(m * pick(rng, [0.5, 0.6, 0.8]), 1);
-        S.label(`B${TOP + 3}`, "c").given(cc, c);
+        S.label(`B${TOP + 3}`, "Value c").given(cc, c);
         ask(S, `B${q}`, {
           label: "p(0)", cell: H, answer: h, tol: 1e-7, formula: `=1/(0.5*${cm}+0.5*(${cL}-${cm}))`,
           explain: "The graph is two triangles, both with height p(0): ½·m·p(0) + ½·(L − m)·p(0) = 1, so p(0) = 2/L.",
@@ -311,17 +311,17 @@ const continuous: BlockMaker = {
           traps: [{ value: 0.5 * (m - c) * pc, why: "Gave the small triangle from c to m; subtract it from the big triangle instead." }, { value: 0.5 * c * pc, why: "Used a triangle from 0 to c, but the region from 0 to c is a trapezium (the line starts high at x = 0)." }],
         });
         text = [
-          `X is ${ctx}. Its sample space is all numbers from 0 to ${L}. The density p(x) has p(0) = p(${L}), p(${m}) = 0,`,
-          `and the graph of p is a straight line from x = 0 to x = ${m}, and a different straight line from x = ${m} to x = ${L}.`,
-          "Sketch the graph first: it is made of triangles. The total area under p(x) is 1, and probabilities are areas.",
+          `X is ${ctx}. Its sample space is all numbers from 0 to ${L}.`,
+          `The density p(x) has p(0) = p(${L}) and p(${m}) = 0. Its graph is a straight line from x = 0 to x = ${m}, then a different straight line from x = ${m} to x = ${L}.`,
+          "Sketch the graph first: it is made of triangles. The total area under p(x) is 1, and probabilities are areas. Use formulas that point at the givens and do not round.",
         ];
       } else if (shape === "peak") {
         // p(0) = 0, rises to a peak at m, falls to 0 at L: one triangle of height h, area hL/2 = 1.
         const h = 2 / L;
         const c = round(m * pick(rng, [0.4, 0.5, 0.6]), 1);
         const d = round(m + (L - m) * pick(rng, [0.4, 0.5, 0.6]), 1);
-        S.label(`B${TOP + 3}`, "c").given(cc, c);
-        S.label(`B${TOP + 4}`, "d").given(cd, d);
+        S.label(`B${TOP + 3}`, "Value c").given(cc, c);
+        S.label(`B${TOP + 4}`, "Value d").given(cd, d);
         ask(S, `B${q}`, {
           label: `p(${m}), the height of the peak`, cell: H, answer: h, tol: 1e-7, formula: `=1/(0.5*${cL})`,
           explain: "The graph is one triangle with base L: ½·L·p(m) = 1, so p(m) = 2/L.",
@@ -344,17 +344,17 @@ const continuous: BlockMaker = {
           traps: [{ value: 0.5 * (L - d) * h, why: "Used the peak height; the height at d is p(m)·(L − d)/(L − m)." }],
         });
         text = [
-          `X is ${ctx}. Its sample space is all numbers from 0 to ${L}. The density p(x) has p(0) = 0 and p(${L}) = 0,`,
-          `and the graph of p is a straight line up from x = 0 to a peak at x = ${m}, then a straight line down to x = ${L}.`,
-          "Sketch the graph first: it is one triangle. The total area under p(x) is 1, and probabilities are areas.",
+          `X is ${ctx}. Its sample space is all numbers from 0 to ${L}.`,
+          `The density p(x) has p(0) = 0 and p(${L}) = 0. Its graph is a straight line up from x = 0 to a peak at x = ${m}, then a straight line down to x = ${L}.`,
+          "Sketch the graph first: it is one triangle. The total area under p(x) is 1, and probabilities are areas. Use formulas that point at the givens and do not round.",
         ];
       } else {
         // flat at height h from 0 to m, then a straight line down to 0 at L: rectangle + triangle, area h(m + (L − m)/2) = 1.
         const h = 1 / (m + 0.5 * (L - m));
         const c = round(m * pick(rng, [0.4, 0.5, 0.6]), 1);
         const d = round(m + (L - m) * pick(rng, [0.4, 0.5, 0.6]), 1);
-        S.label(`B${TOP + 3}`, "c").given(cc, c);
-        S.label(`B${TOP + 4}`, "d").given(cd, d);
+        S.label(`B${TOP + 3}`, "Value c").given(cc, c);
+        S.label(`B${TOP + 4}`, "Value d").given(cd, d);
         ask(S, `B${q}`, {
           label: "p(0), the height of the flat part", cell: H, answer: h, tol: 1e-7, formula: `=1/(${cm}+0.5*(${cL}-${cm}))`,
           explain: "Rectangle (width m) plus triangle (base L − m), both of height p(0): p(0)·m + ½·(L − m)·p(0) = 1.",
@@ -375,16 +375,16 @@ const continuous: BlockMaker = {
           traps: [{ value: 0.5 * (L - d) * h, why: "Used the full height p(0); the height at d is only p(0)·(L − d)/(L − m)." }],
         });
         text = [
-          `X is ${ctx}. Its sample space is all numbers from 0 to ${L}. The density p(x) is flat (constant) from x = 0 to x = ${m},`,
-          `and then a straight line down from that height at x = ${m} to p(${L}) = 0.`,
-          "Sketch the graph first: a rectangle and a triangle. The total area under p(x) is 1, and probabilities are areas.",
+          `X is ${ctx}. Its sample space is all numbers from 0 to ${L}.`,
+          `The density p(x) is flat (constant) from x = 0 to x = ${m}. It then falls in a straight line from that height at x = ${m} to p(${L}) = 0.`,
+          "Sketch the graph first: a rectangle and a triangle. The total area under p(x) is 1, and probabilities are areas. Use formulas that point at the givens and do not round.",
         ];
       }
     }
     return {
       tab: "Continuous RV", title: "Probabilities as areas under a density", text,
       cells: S.cells, parts: S.parts,
-      manual: ["Draw the density on paper (or as an XY scatter with straight lines in Excel) and shade each area you found. Self-check: the shaded areas for Pr(X < a) and Pr(X > a) add up to 1."],
+      manual: ["Draw the density on paper (or as an XY scatter with straight lines in Excel) and shade each area you found. Self-check: for any value v, the areas for Pr(X < v) and Pr(X > v) add up to 1."],
     };
   },
 };
@@ -422,7 +422,7 @@ const normal: BlockMaker = {
     S.label(`B${TOP + 2}`, "Standard deviation σ").given(`C${TOP + 2}`, sd);
     const M = "$C$" + (TOP + 1), SD = "$C$" + (TOP + 2);
     const q = TOP + 5;
-    S.header(`B${q - 1}`, "Question").header(`C${q - 1}`, "x").header(`D${q - 1}`, "Second x").header(`E${q - 1}`, "Your answer");
+    S.header(`B${q - 1}`, "Question").header(`C${q - 1}`, "Given value").header(`D${q - 1}`, "Second value").header(`E${q - 1}`, "Your answer");
     const Fa = ncdf(a, mu, sd);
     S.given(`C${q}`, a);
     ask(S, `B${q}`, {
@@ -477,12 +477,12 @@ const normal: BlockMaker = {
     return {
       tab: "Normal distribution", title: "Normal probabilities and values",
       text: [
-        `${ctx.s} is normally distributed with mean ${mu} ${ctx.u} and standard deviation ${sd} ${ctx.u}.`,
-        "Answer each question in column E with a formula that points at the givens (the x values are in columns C and D).",
+        `${ctx.s}, X, is normally distributed with mean ${ctx.u === "$" ? `$${mu}` : `${mu} ${ctx.u}`} and standard deviation ${ctx.u === "$" ? `$${sd}` : `${sd} ${ctx.u}`}.`,
+        "Answer each question in column E with a formula that points at the givens (each question's values are in columns C and D). Do not round.",
         "Use NORM.DIST(x, mean, std_dev, TRUE) for probabilities and NORM.INV(probability, mean, std_dev) for values.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: [`Use Random Number Generation (Distribution "Normal", mean ${mu}, standard deviation ${sd}) to make 1000 values. Self-check: COUNTIF of values below ${a}, divided by 1000, is close to your Pr(X < ${a}).`],
+      manual: [`Use Data > Data Analysis > Random Number Generation (Number of Variables 1, Number of Random Numbers 1000, Distribution "Normal", Mean ${mu}, Standard deviation ${sd}, Output Range an empty column such as G) to make 1000 values. Self-check: COUNTIF of values below ${a}, divided by 1000, is close to your Pr(X < ${a}).`],
     };
   },
 };

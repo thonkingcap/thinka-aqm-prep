@@ -100,8 +100,8 @@ const iq: BlockMaker = {
     return {
       tab: "Normal and independence", title: "Normal probabilities and independent picks",
       text: [
-        `${ctx.s} is normally distributed with mean ${mu} and standard deviation ${sd} (${ctx.u}).`,
-        "Answer in column E with formulas that point at the givens. You may point at your earlier answers.",
+        `${ctx.s}, X, is normally distributed with mean ${mu} and standard deviation ${sd} (${ctx.u}).`,
+        "Answer in column E with formulas that point at the givens (each question's values are in columns C and D). You may point at your earlier answers. Do not round.",
         `Each ${ctx.one} is picked independently, so probabilities of 'both' and 'all' are products.`,
       ],
       cells: S.cells, parts: S.parts,
@@ -218,11 +218,11 @@ const pmfSim: BlockMaker = {
       text: [
         `${ctx.s} It is a random variable X with the probabilities in the table. Column J holds 1000 simulated trials.`,
         "Complete the (x−E[X])² column and find E[X], Var[X] and the standard deviation.",
-        "Make the frequency table with COUNTIF, find the sample mean and variance of the trials and compare, then the 10th and 77th percentiles with PERCENTILE.EXC as in class.",
+        "Make the frequency table with COUNTIF, find the sample mean and variance of the trials and compare, then the 10th and 77th percentiles with PERCENTILE.EXC as in class. Do not round.",
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        `Simulate your own 1000 trials: Data > Data Analysis > Random Number Generation, Distribution "Discrete", Value and Probability Input Range B${t1}:C${tk}. Self-check: your sample mean is within about 0.1 × the standard deviation of E[X] (it will rarely be exactly equal).`,
+        `Simulate your own 1000 trials: Data > Data Analysis > Random Number Generation, Number of Variables 1, Number of Random Numbers 1000, Distribution "Discrete", Value and Probability Input Range B${t1}:C${tk} (no headers), Output Range an empty column such as L. Self-check: your sample mean is within about 0.1 × the standard deviation of E[X] (it will rarely be exactly equal).`,
       ],
     };
   },
@@ -260,7 +260,7 @@ const inventory: BlockMaker = {
     S.label(`B${TOP + 7}`, "Weekly customers: standard deviation").given(`C${TOP + 7}`, sd);
     const cP = `$C$${TOP + 1}`, cH = `$C$${TOP + 2}`, cL = `$C$${TOP + 3}`, cR = `$C$${TOP + 4}`;
     const T0 = TOP + 9; // header row of the table
-    ["Week", "Random number", "Simulated demand", "Inventory", "Units sold", "Shortage", "Net revenue"].forEach((h, j) => S.header(`${"BCDEFGH"[j]}${T0}`, h));
+    ["Week", "Random number", "Simulated demand", "Inventory", "Units sold", "Shortage", "Net revenue ($)"].forEach((h, j) => S.header(`${"BCDEFGH"[j]}${T0}`, h));
     let inv = I1, prevInv = 0, prevSold = 0;
     const nets: number[] = [], shorts: number[] = [];
     for (let t = 1; t <= W; t++) {
@@ -308,7 +308,7 @@ const inventory: BlockMaker = {
     S.header(`J${T0}`, "Summary").header(`K${T0}`, "Your answer");
     const avg = nets.reduce((s, v) => s + v, 0) / W;
     ask(S, `J${T0 + 1}`, {
-      label: "Average weekly net revenue", cell: `K${T0 + 1}`, answer: avg, formula: `=AVERAGE(H${first}:H${last})`,
+      label: "Average weekly net revenue ($)", cell: `K${T0 + 1}`, answer: avg, formula: `=AVERAGE(H${first}:H${last})`,
       explain: "The Monte Carlo estimate is the average over the simulated weeks (Spring 2026 Final: =AVERAGE(K6:K105)).",
     });
     ask(S, `J${T0 + 2}`, {
@@ -327,8 +327,8 @@ const inventory: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        `Run it yourself for 100 weeks: Random Number Generation, Distribution "Normal", mean ${mu}, standard deviation ${sd}, 100 numbers; copy the formulas down. Then build a second table restocking ${R + 1} a week and compare the average net revenues. Self-check: the policy with the higher average is the better one (on the Spring 2026 Final, restocking 2 laptops averaged $4111 against $9 for 1).`,
-        "Make a histogram of your 100 net revenues with the Data Analysis Toolpak (20 to 40 evenly spaced bins, as the Final asked). Self-check: the frequencies add up to 100.",
+        `Run it yourself for 100 weeks: Data > Data Analysis > Random Number Generation, Number of Variables 1, Number of Random Numbers 100, Distribution "Normal", Mean ${mu}, Standard deviation ${sd}, Output Range an empty column; copy the formulas down. Then build a second table restocking ${R + 1} a week and compare the average net revenues. Self-check: the policy with the higher average is the better one (on the Spring 2026 Final, restocking 2 laptops averaged $4111 against $9 for 1).`,
+        "Make a histogram of your 100 net revenues with the Data Analysis Toolpak: first type a column of 20 to 40 evenly spaced bin limits (as the Final asked), then Histogram with Input Range = the net revenue column, Bin Range = your bin column (tick Labels if both include their header), Output Range an empty cell, Chart Output ticked. Self-check: the frequencies add up to 100.",
       ],
     };
   },
@@ -366,14 +366,14 @@ const taxi: BlockMaker = {
     const S = new Sheet();
     S.header(`B${TOP}`, "Given").header(`C${TOP}`, "Value");
     S.label(`B${TOP + 1}`, "Fare per mile ($)").given(`C${TOP + 1}`, fare);
-    S.label(`B${TOP + 2}`, "One day: journeys").given(`C${TOP + 2}`, x0);
+    S.label(`B${TOP + 2}`, "One day: number of journeys").given(`C${TOP + 2}`, x0);
     S.label(`B${TOP + 3}`, "One day: average length (miles)").given(`C${TOP + 3}`, y0);
-    S.label(`B${TOP + 4}`, "One day: tip").given(`C${TOP + 4}`, t0, true);
+    S.label(`B${TOP + 4}`, "One day: tip percentage").given(`C${TOP + 4}`, t0, true);
     const z0 = TOP + 6;
     S.header(`B${z0}`, "z (tip)").header(`C${z0}`, "Pr(Z=z)");
     pmf.forEach(([z, p], i) => { S.set(`B${z0 + 1 + i}`, z, "data", { pct: true }).set(`C${z0 + 1 + i}`, p, "data"); });
     const zLast = z0 + pmf.length;
-    const sim = S.table("F", TOP, ["Day", "Number of trips", "Average trip length", "Avg. tip", "Fare total", "Tip total"],
+    const sim = S.table("F", TOP, ["Day", "Journeys X", "Average length Y (miles)", "Avg. tip Z", "Fare total ($)", "Tip total ($)"],
       X.map((x, i) => [i + 1, x, Y[i], Z[i]]));
     // the last two columns are for the student's own working (blank)
     const gx = `G${sim.first}:G${sim.last}`, hy = `H${sim.first}:H${sim.last}`, iz = `I${sim.first}:I${sim.last}`;
@@ -393,11 +393,11 @@ const taxi: BlockMaker = {
     let fareSum = 0, tipSum = 0, zeros = 0;
     for (let i = 0; i < days; i++) { const f = fare * X[i] * Y[i]; fareSum += f; tipSum += f * Z[i]; if (Z[i] === 0) zeros++; }
     ask(S, `B${q + 2}`, {
-      label: "Simulation: average fare total per day", cell: `C${q + 2}`, answer: fareSum / days, formula: `=${F}*SUMPRODUCT(${gx},${hy})/365`,
+      label: "Simulation: average fare total per day ($)", cell: `C${q + 2}`, answer: fareSum / days, formula: `=${F}*SUMPRODUCT(${gx},${hy})/365`,
       explain: "In class you fill a Fare total column (=fare*trips*length) and take its AVERAGE; this one-cell formula gives the same number.",
     });
     ask(S, `B${q + 3}`, {
-      label: "Simulation: average amount made in tips per day", cell: `C${q + 3}`, answer: tipSum / days, formula: `=${F}*SUMPRODUCT(${gx},${hy},${iz})/365`,
+      label: "Simulation: average amount made in tips per day ($)", cell: `C${q + 3}`, answer: tipSum / days, formula: `=${F}*SUMPRODUCT(${gx},${hy},${iz})/365`,
       explain: "Tip total = Fare total × Avg. tip for each day; the answer is the AVERAGE of that column (Spring 2026: =AVERAGE(I6:I370)). This one-cell formula gives the same number.",
       traps: [{ value: fareSum / days, why: "Averaged the fare totals; multiply each day's fare by that day's tip percentage." }, { value: (fareSum / days) * EZ, why: "Used E[Z] for every day instead of the simulated tip percentages." }],
     });
@@ -412,11 +412,11 @@ const taxi: BlockMaker = {
       text: [
         `A taxi driver completes X journeys a day with an average length of Y miles. The fare is $${fare.toFixed(2)} per mile.`,
         `X is uniformly distributed between 0 and ${U}, Y is normally distributed with mean ${mu} and standard deviation ${sd}, and the average tip Z on a day is discrete with the probabilities in the table.`,
-        "Columns G to I hold 365 days of simulated X, Y and Z (journeys are left as decimals, not whole numbers, as in the exam). Fill Fare total and Tip total yourself, then answer.",
+        "Columns G to I hold 365 days of simulated X, Y and Z (journeys are left as decimals, not whole numbers, as in the exam). Fill Fare total (fare per mile × X × Y) and Tip total (Fare total × Z) in columns J and K yourself, then answer. Do not round.",
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        `Make your own 365 days with Random Number Generation: Uniform between 0 and ${U}; Normal with mean ${mu} and standard deviation ${sd}; Discrete with the z and Pr(Z=z) table. Self-check: your average trips is near ${U / 2}, your average length near ${mu}, and the share of zero-tip days near ${pmf[0][1]}.`,
+        `Make your own 365 days with Data > Data Analysis > Random Number Generation, run three times (Number of Variables 1, Number of Random Numbers 365, a new empty Output Range each time): Uniform between 0 and ${U}; Normal with Mean ${mu} and Standard deviation ${sd}; Discrete with Value and Probability Input Range B${z0 + 1}:C${zLast} (the z and Pr(Z=z) table, no headers). Self-check: your average number of journeys is near ${U / 2}, your average length near ${mu}, and the share of zero-tip days near ${pmf[0][1]}.`,
       ],
     };
   },

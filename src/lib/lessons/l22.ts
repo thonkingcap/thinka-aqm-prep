@@ -6,7 +6,7 @@
 import { Sheet, int, pick, round, gauss, TOP, decide, DECISIONS, type BlockMaker, type Block, type Rng } from "./kit.ts";
 import type { Lesson } from "./types.ts";
 import {
-  ols, writeReport, put, lit, simpleData, plausible, noise, devsq, meanOf, tinv, pTwo, pickX0, fmt, SIMPLE, UNITS, type SCtx,
+  ols, writeReport, put, lit, simpleData, plausible, noise, devsq, meanOf, tinv, pTwo, pickX0, fmt, regSettings, withHeader, SIMPLE, UNITS, type SCtx,
 } from "./regkit.ts";
 
 const ALPHAS = [0.01, 0.05, 0.1];
@@ -89,7 +89,7 @@ const slopeTest: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        "Run the Toolpak Regression on the data. Self-check: the X row's Standard Error, t Stat and P-value match your standard error, t and p-value.",
+        `Run the Toolpak: ${regSettings(withHeader("D", top, T.last), withHeader("C", top, T.last))}. Self-check: the X row's Standard Error, t Stat and P-value match your standard error, t and p-value.`,
       ],
     };
   },
@@ -161,7 +161,7 @@ const reportTest: BlockMaker = {
         "Use the report's cells (coefficient and standard error) and one-tail T functions.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: ["Produce the report yourself from the data (Data Analysis > Regression, tick Labels). Self-check: it matches the one in the sheet."],
+      manual: [`Produce the report yourself: ${regSettings(withHeader("D", top, T.last), withHeader("C", top, T.last))}. Self-check: it matches the one in the sheet.`],
     };
   },
 };
@@ -253,14 +253,14 @@ const lineCheck: BlockMaker = {
       tab: "LINE assumptions", title: "Does the linear model fit?",
       text: [
         `${ctx.who} ${n} ${UNITS[ctx.xs]}: ${ctx.x} (X) and ${ctx.y} (Y), in B${top}:D${T.last}.`,
-        "Fit the line of best fit, then make a Prediction and a Residual column next to the data and draw the predictor-residual chart (X horizontal, residual vertical).",
+        `Fit the line of best fit, then make a Prediction and a Residual column in L${top}:M${T.last} (to the right of the answers) and draw the predictor-residual chart (X horizontal, residual vertical).`,
         "Use the charts to judge the LINE assumptions and whether a simple linear model is appropriate.",
       ],
       cells: S.cells, parts: S.parts,
       manual: [
         "Scatter chart of Y against X with a linear trendline, both axes titled with their units. Self-check: for a curved data set the points bend away from the line at the ends or in the middle.",
         "Predictor-residual chart (scatter of residuals against X). Self-check: random scatter about 0 supports equal variances; a funnel (spread growing with X) does not; a curve means linearity fails.",
-        "Histogram of the residuals with the Toolpak (Data Analysis > Histogram). Self-check: roughly bell-shaped and centred at 0 supports normality.",
+        "Histogram of the residuals with the Toolpak: type a column of bins from the MIN to the MAX residual, then Data > Data Analysis > Histogram with Input Range = the residual column, Bin Range = your bins, Labels unticked, Chart Output ticked, Output options = New Worksheet Ply. Self-check: roughly bell-shaped and centred at 0 supports normality.",
         "Ordered-residuals chart: the residuals plotted in observation order (Obs on the horizontal axis). Self-check: no runs or trend over the order supports independence.",
         "Write one or two sentences for each chart saying whether it supports the assumption and why, as the Fall 2025 Final asked.",
       ],
@@ -350,7 +350,7 @@ const caseStudy: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        "Make the scatter chart with a line of best fit (both axes titled with units) and produce the report yourself with Data Analysis > Regression (tick Labels and Residuals). Self-check: it matches the sheet.",
+        `Make the scatter chart with a line of best fit (both axes titled with units) and produce the report yourself: ${regSettings(withHeader("D", top, T.last), withHeader("C", top, T.last), "tick Residuals")}. Self-check: it matches the report in the sheet.`,
         "Write one sentence each interpreting R² and the standard error in the context, as he did.",
       ],
     };
@@ -425,7 +425,7 @@ const slopeCI: BlockMaker = {
         "Finally, use the interval to decide the slope test (H₀: true slope = 0) at the matching significance.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: [`In Excel the Toolpak gives any level directly: Data Analysis > Regression, tick Confidence Level and type ${pct}. Self-check: its Lower/Upper ${pct}.0% match yours.`],
+      manual: [`In Excel the Toolpak gives any level directly: Data > Data Analysis > Regression with Input Y Range = ${withHeader("D", top, T.last)}, Input X Range = ${withHeader("C", top, T.last)} (both with their header cells), tick Labels, tick Confidence Level and type ${pct}, Output options = New Worksheet Ply. Self-check: its Lower ${pct}.0% and Upper ${pct}.0% columns match yours, and its Lower 95% and Upper 95% match the report in the sheet.`],
     };
   },
 };

@@ -125,7 +125,7 @@ const ownRv: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        `Use Data Analysis › Random Number Generation (Discrete, value and probability input range B${t.first}:C${t.last}) to make 1000 rows of ${n} draws, average each row and make a histogram of the 1000 averages. Self-check: bell-shaped, centred near your E[X], standard deviation near your standard error.`,
+        `Use Data Analysis › Random Number Generation: Number of Variables = ${n}, Number of Random Numbers = 1000, Distribution = Discrete, Value and Probability Input Range = B${t.first}:C${t.last} (no headers), Output options = New Worksheet Ply. That gives 1000 rows of ${n} draws: average each row and make a histogram of the 1000 averages. Self-check: bell-shaped, centred near your E[X], standard deviation near your standard error.`,
       ],
     };
   },
@@ -225,7 +225,7 @@ const simAverages: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        `Make this yourself with the RNG (Discrete): 1000 rows × ${n} columns, AVERAGE each row, then a histogram of the averages and a NORM.DIST(x, μ, σ/√n, FALSE) curve on top (his Task 5). Self-check: the histogram follows the curve.`,
+        `Make this yourself with the RNG: type the values of X and their probabilities in two columns, then Random Number Generation with Number of Variables = ${n}, Number of Random Numbers = 1000, Distribution = Discrete, Value and Probability Input Range = those two columns, Output options = New Worksheet Ply. AVERAGE each of the 1000 rows, then a histogram of the averages and a NORM.DIST(x, μ, σ/√n, FALSE) curve on top (his Task 5). Self-check: the histogram follows the curve.`,
       ],
     };
   },

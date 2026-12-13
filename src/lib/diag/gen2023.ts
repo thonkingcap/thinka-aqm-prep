@@ -4,7 +4,7 @@
 //   Regression [13]           1 scatter chart with a trendline (L20, not marked by the site)  2 y-intercept, slope,
 //                             a prediction and a residual (L20)  3 what the slope means (L20, written)
 //                             4 SST, SSR, SSE, standard error, R² (L21)  5 what R² and the standard error mean (L21, written)
-//                             6 critical value test of H0 : β₁ = 0 at α = 0.01 (L22)  7 95% interval for the slope (L22)
+//                             6 critical value test of H₀: true slope = 0 at α = 0.01 (L22)  7 95% interval for the slope (L22)
 //                             8 does the interval agree with the test? (L22, written)
 //   Multiple regression [4]   9 the dummy variable column (L23)  10 Toolpak coefficients, a prediction and which
 //                             variables are significant (L23)  11 what the dummy's coefficient means (L23, written)
@@ -127,7 +127,7 @@ const reg: DSection = (() => {
   table(c, "J3", "Table 1"); table(c, "J4", "Week"); table(c, "K4", "Weekly sales ($000)", "center"); table(c, "L4", "Advertising ($000)", "center");
   col(c, "J", f, x.map((_, i) => i + 1)); col(c, "K", f, y); col(c, "L", f, x);
   hint(c, "N3", "Chart here (Question 1)");
-  hint(c, "J19", "Toolpak Regression output here (Questions 4–8): output it to cell J20");
+  hint(c, "J19", `Toolpak Regression output here (Questions 4–8): Input Y Range K4:K${l}, Input X Range L4:L${l}, output to J20`);
 
   // ---- numbers ----
   const ox = ols([y], x); // x on y: the swapped-ranges slip
@@ -139,7 +139,7 @@ const reg: DSection = (() => {
   if (rej || p > 0.05 || lo <= 0) throw new Error("gen2023: Table 1 doesn't give the intended story");
 
   w.say(
-    "Table 1 shows a retailer's weekly sales and its advertising spend, both in thousands of",
+    "Table 1 shows a retailer's weekly sales (y) and its advertising spend (x), both in thousands of",
     `dollars, for ${n} weeks. The retailer wants to know how its weekly sales depend on advertising.`,
   );
   w.skip();
@@ -155,8 +155,8 @@ const reg: DSection = (() => {
   const q3 = w.box("Your answer", 3);
   w.skip();
   w.ask(4,
-    "Use the Regression feature of the Data Analysis Toolpak (output it to cell J20) to find the",
-    "squared sums SST, SSR and SSE, the standard error and the R-squared score. [2]",
+    "Run the Data Analysis Toolpak's Regression (tick Labels, keep the default 95% confidence level,",
+    "output at J20) to find the squared sums SST, SSR and SSE, the standard error and R-squared. [2]",
   );
   const q4 = { sst: w.ans("SST"), ssr: w.ans("SSR"), sse: w.ans("SSE"), se: w.ans("Standard error"), r2: w.ans("R-squared") };
   w.skip();
@@ -164,8 +164,8 @@ const reg: DSection = (() => {
   const q5 = w.box("Your answer", 4);
   w.skip();
   w.say(
-    "We will test the null hypothesis H0 : β₁ = 0, which claims that there is no linear relationship",
-    "between advertising and weekly sales.",
+    "We will test the null hypothesis H₀: true slope = 0, which claims that there is no linear",
+    "relationship between advertising and weekly sales.",
   );
   w.skip();
   w.ask(6,
@@ -174,7 +174,7 @@ const reg: DSection = (() => {
   );
   const q6 = { a: w.ans("alpha"), df: w.ans("degrees of freedom"), st: w.ans("test statistic"), lo: w.ans("lower critical value"), hi: w.ans("upper critical value"), p: w.ans("p-value"), d: w.ans("decision", RDR) };
   w.skip();
-  w.ask(7, "Give a 95% confidence interval for the slope β₁. [1]");
+  w.ask(7, "Give a 95% confidence interval for the true slope. [1]");
   const q7 = { lo: w.ans("Lower 95%"), hi: w.ans("Upper 95%") };
   w.skip();
   w.ask(8, "Does your interval in Question 7 contain 0? Is that consistent with your decision in", "Question 6? Explain your answer. [1]");
@@ -183,15 +183,15 @@ const reg: DSection = (() => {
   return {
     tab: "Regression", title: "Regression",
     items: [
-      { kind: "lead", text: `Table 1 shows a retailer's weekly sales and its advertising spend, both in thousands of dollars, for ${n} weeks. The retailer wants to know how its weekly sales depend on advertising.` },
+      { kind: "lead", text: `Table 1 shows a retailer's weekly sales (y) and its advertising spend (x), both in thousands of dollars, for ${n} weeks. The retailer wants to know how its weekly sales depend on advertising.` },
       { kind: "q", n: 1, text: "Produce an appropriate chart in the space provided showing how weekly sales depend on advertising. Include a trendline.", points: 1 },
       { kind: "q", n: 2, text: `Find the y-intercept and slope of the line of best fit and use them to predict the weekly sales in a week with $${X0},000 of advertising. Then find the residual for week ${WK}.`, points: 3 },
       { kind: "q", n: 3, text: "Interpret your slope from Question 2 in the context of the retailer.", points: 1 },
-      { kind: "q", n: 4, text: "Use the Regression feature of the Data Analysis Toolpak (output it to cell J20) to find the squared sums SST, SSR and SSE, the standard error and the R-squared score.", points: 2 },
+      { kind: "q", n: 4, text: `Run the Regression tool of the Data Analysis Toolpak with Input Y Range K4:K${l} (weekly sales) and Input X Range L4:L${l} (advertising), tick Labels, keep the default 95% confidence level, and output it to cell J20. Use it to find the squared sums SST, SSR and SSE, the standard error and the R-squared score.`, points: 2 },
       { kind: "q", n: 5, text: "Interpret your R-squared score and your standard error in the context of the retailer.", points: 1 },
-      { kind: "lead", text: "We will test the null hypothesis H_{0} : β_{1} = 0, which claims that there is no linear relationship between advertising and weekly sales." },
+      { kind: "lead", text: "We will test the null hypothesis H_{0}: true slope = 0, which claims that there is no linear relationship between advertising and weekly sales." },
       { kind: "q", n: 6, text: "For a significance of α = 0.01 decide whether to reject (R) or don't reject (DR) the null hypothesis by performing a critical value test. Give the p-value too.", points: 3 },
-      { kind: "q", n: 7, text: "Give a 95% confidence interval for the slope β_{1}.", points: 1 },
+      { kind: "q", n: 7, text: "Give a 95% confidence interval for the true slope.", points: 1 },
       { kind: "q", n: 8, text: "Does your interval in Question 7 contain 0? Is that consistent with your decision in Question 6? Explain your answer.", points: 1 },
     ],
     cells: c, widths: { ...WIDTHS, 10: 19, 11: 18 },
@@ -255,19 +255,19 @@ const reg: DSection = (() => {
           explain: `Simple regression: n − 2 = ${n} − 2 = ${df}.`,
           traps: [{ value: n - 1, why: "Used n − 1; the slope's t statistic has n − 2 degrees of freedom." }, { value: n, why: "Used n; it is n − 2." }] }),
         part({ label: "test statistic", cell: q6.st, tone: "blue", answer: t, formula: `=SLOPE(${Y},${X})/${slopeSE}`,
-          explain: `The t Stat in the Advertising row: coefficient ÷ its standard error = ${r4(b1)}/${r4(seB1)} = ${r4(t)} (his =L40/M40).`,
+          explain: `The t Stat in the Advertising row: coefficient ÷ its standard error = ${r4(b1)}/${r4(seB1)} = ${r4(t)} (=K37/L37 with the output at J20).`,
           traps: [{ value: o.t[0], why: "Used the Intercept row; the slope test is the Advertising row." }, { value: b1 / o.s, why: "Divided by the regression's standard error; use the slope's standard error (Advertising row)." }] }),
         part({ label: "lower critical value", cell: q6.lo, tone: "blue", answer: -tc, formula: `=T.INV(${q6.a}/2,${q6.df})`,
-          explain: `Two tails (H0 has an equals sign): T.INV(α/2, n − 2) = T.INV(0.005, ${df}) = ${r4(-tc)}.`,
+          explain: `Two tails (H₀ has an equals sign): T.INV(α/2, n − 2) = T.INV(0.005, ${df}) = ${r4(-tc)}.`,
           traps: [{ value: tinv(0.01, df), why: "Used α instead of α/2 for a two-tailed test." }, { value: -tinv(0.995, n - 1), why: "Used n − 1 degrees of freedom; it is n − 2." }, { value: normInv(0.005), why: "Used NORM.S.INV: the statistic follows a t-distribution with n − 2 df." }] }),
         part({ label: "upper critical value", cell: q6.hi, tone: "blue", answer: tc, formula: `=T.INV(1-${q6.a}/2,${q6.df})`,
-          explain: `T.INV(1 − α/2, n − 2) = T.INV(0.995, ${df}) = ${r4(tc)} (his =T.INV(1-D32/2,D33)).`,
+          explain: `T.INV(1 − α/2, n − 2) = T.INV(0.995, ${df}) = ${r4(tc)} (=T.INV(1-${q6.a}/2,${q6.df})).`,
           traps: [{ value: tinv(0.99, df), why: "Used α instead of α/2 for a two-tailed test." }, { value: tinv(0.995, n - 1), why: "Used n − 1 degrees of freedom; it is n − 2." }, { value: tinv(0.975, df), why: "Used α = 0.05; this test is at α = 0.01." }, { value: -normInv(0.005), why: "Used NORM.S.INV: use T.INV with n − 2 df." }] }),
         part({ label: "p-value", cell: q6.p, tone: "blue", format: "prob", answer: p, formula: t < 0 ? `=2*T.DIST(${q6.st},${q6.df},TRUE)` : `=2*(1-T.DIST(${q6.st},${q6.df},TRUE))`,
           explain: `Two tails and t is ${t < 0 ? "negative: 2·T.DIST(t, n − 2, TRUE)" : "positive: 2·(1 − T.DIST(t, n − 2, TRUE))"} = ${r4(p)}, the P-value in the Advertising row.`,
           traps: [{ value: p / 2, why: "Gave one tail: the slope test is two-tailed, so double it." }, { value: 2 - p, why: "Took the wrong side: double the tail beyond t." }, { value: o.p[0], why: "That is the Intercept's p-value; use the Advertising row." }, { value: pTwo(t, n - 1), why: "Used n − 1 degrees of freedom; it is n − 2." }] }),
         { label: "decision", cell: q6.d, tone: "pink", options: DECISIONS, answer: decide(rej), formula: DEC(rej),
-          explain: `t = ${r4(t)} lies between ±${r4(tc)} (p = ${r4(p)} > 0.01): don't reject H0; at the 1% level there isn't enough evidence of a linear relationship.` },
+          explain: `t = ${r4(t)} lies between ±${r4(tc)} (p = ${r4(p)} > 0.01): don't reject H₀; at the 1% level there isn't enough evidence of a linear relationship.` },
       ] },
       { n: 7, points: 1, lesson: 22, title: "Confidence interval for the slope", parts: [
         part({ label: "Lower 95%", cell: q7.lo, tone: "blue", answer: lo, formula: `=${q2.b1}-T.INV(0.975,${q6.df})*${slopeSE}`,
@@ -279,13 +279,13 @@ const reg: DSection = (() => {
       ] },
       { n: 8, points: 1, lesson: 22, title: "Does the interval agree with the test?", parts: [
         { label: "Interval vs decision", cell: q8.cell, box: q8.box, tone: "pink", formula: "",
-          answer: `No, the 95% interval (${r2(lo)}, ${r2(hi)}) does not contain 0, yet in Question 6 we did not reject H0. This is consistent: a 95% interval matches a two-tailed test at α = 0.05, while Question 6 used α = 0.01. The p-value ${round(p, 3)} is below 0.05 but above 0.01, so we would reject at 5% but not at 1% (a 99% interval would contain 0).`,
+          answer: `The 95% interval (${r2(lo)}, ${r2(hi)}) does not contain 0, yet in Question 6 we did not reject H₀. Yes, this is consistent: a 95% interval matches a two-tailed test at α = 0.05, while Question 6 used α = 0.01. The p-value ${round(p, 3)} is below 0.05 but above 0.01, so we would reject at 5% but not at 1% (a 99% interval would contain 0).`,
           written: [
             `The 95% interval (${r2(lo)}, ${r2(hi)}) does not contain 0`,
             "That is consistent with DR: the 95% interval goes with a test at α = 0.05, but Question 6 used α = 0.01",
             `p = ${round(p, 3)} is between 0.01 and 0.05: reject at 5%, don't reject at 1% (a 99% interval would contain 0)`,
           ],
-          explain: "If 0 is outside the interval, reject H0 : slope = 0 at α = 1 − level; a different α can give a different decision." },
+          explain: "If 0 is outside the interval, reject H₀: true slope = 0 at α = 1 − level; a different α can give a different decision." },
       ] },
     ],
   };
@@ -294,7 +294,7 @@ const reg: DSection = (() => {
 // =====================================================================================================
 // 2. Multiple regression [4]  (Lesson 23: a dummy variable, Toolpak coefficients, a prediction, significance)
 // =====================================================================================================
-const SIG = ["Experience", "Degree", "Both", "Neither"];
+const SIG = ["Experience", "Dummy", "Both", "Neither"];
 const multi: DSection = (() => {
   const c: Record<string, Cell> = {};
   const w = writer(c);
@@ -310,7 +310,7 @@ const multi: DSection = (() => {
   const meanYes = meanOf(y.filter((_, i) => deg[i])), meanNo = meanOf(y.filter((_, i) => !deg[i]));
   const pred = b0 + b1 * EXP0 + b2;
   const s1 = o.p[1] < 0.05, s2 = o.p[2] < 0.05;
-  const sig = s1 && s2 ? "Both" : s1 ? "Experience" : s2 ? "Degree" : "Neither";
+  const sig = s1 && s2 ? "Both" : s1 ? "Experience" : s2 ? "Dummy" : "Neither";
 
   w.say(
     `Table 2 shows the annual salary ($000), the years of experience and whether each of ${N2} analysts`,
@@ -321,12 +321,12 @@ const multi: DSection = (() => {
   w.ask(9, "Implement this variable by completing the Dummy (X2) column of Table 2: 1 for a graduate", "degree (Yes) and 0 for none (No). [1]");
   w.skip();
   w.ask(10,
-    "Perform a multiple regression analysis of salary on experience and the dummy using the Data",
-    `Toolpak and output the results in cell J${l + 3}. Give the three coefficients, predict the salary`,
-    `of an analyst with ${EXP0} years of experience and a graduate degree, and say which variables are`,
-    "significant at α = 0.05. [2]",
+    "Run a multiple regression of salary (Y) on experience (X1) and the dummy (X2) in the Data",
+    `Analysis Toolpak: Input Y Range L4:L${l}, Input X Range M4:N${l}, tick Labels, keep the default`,
+    `95% confidence level, output at J${l + 3}. Give the three coefficients and predict the salary of an`,
+    `analyst with ${EXP0} years of experience and a graduate degree. Which are significant at α = 0.05? [2]`,
   );
-  const q10 = { b0: w.ans("Intercept β₀"), b1: w.ans("Experience β₁"), b2: w.ans("Dummy β₂"), p: w.ans("Predicted salary"), s: w.ans("Significant at 0.05", "Write Experience, Degree, Both or Neither") };
+  const q10 = { b0: w.ans("Intercept β₀"), b1: w.ans("Experience β₁"), b2: w.ans("Dummy β₂"), p: w.ans("Predicted salary ($000)"), s: w.ans("Significant at 0.05", "Write Experience, Dummy, Both or Neither") };
   w.skip();
   w.ask(11, "Interpret the dummy's coefficient β₂ in the context of the firm. [1]");
   const q11 = w.box("Your answer", 4);
@@ -341,10 +341,10 @@ const multi: DSection = (() => {
     items: [
       { kind: "lead", text: `Table 2 shows the annual salary ($000), the years of experience and whether each of ${N2} analysts at a consulting firm has a graduate degree. We wish to include a dummy variable to record whether an analyst has a graduate degree.` },
       { kind: "q", n: 9, text: "Implement this variable by completing the Dummy (X2) column of Table 2: 1 for a graduate degree (Yes) and 0 for none (No).", points: 1 },
-      { kind: "q", n: 10, text: `Perform a multiple regression analysis of salary on experience and the dummy using the Data Toolpak and output the results in cell J${l + 3}. Give the three coefficients, predict the salary of an analyst with ${EXP0} years of experience and a graduate degree, and say which variables are significant at α = 0.05.`, points: 2 },
+      { kind: "q", n: 10, text: `Run a multiple regression of salary (Y) on experience (X1) and the dummy (X2) in the Data Analysis Toolpak: Input Y Range L4:L${l}, Input X Range M4:N${l} (both X columns together), tick Labels, keep the default 95% confidence level, and output the results in cell J${l + 3}. Give the three coefficients, predict the salary ($000) of an analyst with ${EXP0} years of experience and a graduate degree, and say which variables are significant at α = 0.05 (Experience, Dummy, Both or Neither).`, points: 2 },
       { kind: "q", n: 11, text: "Interpret the dummy's coefficient β_{2} in the context of the firm.", points: 1 },
     ],
-    cells: c, widths: { ...WIDTHS, 10: 9, 11: 17, 12: 22, 13: 12 },
+    cells: c, widths: { ...WIDTHS, 2: 23, 10: 9, 11: 17, 12: 22, 13: 12 },
     questions: [
       { n: 9, points: 1, lesson: 23, title: "The dummy variable", parts: dParts },
       { n: 10, points: 2, lesson: 23, title: "Toolpak multiple regression", parts: [
@@ -357,7 +357,7 @@ const multi: DSection = (() => {
         part({ label: "Dummy β₂", cell: q10.b2, tone: "pink", answer: b2, formula: `=${b2}`,
           explain: `The Dummy row: ${r4(b2)} ($000).`,
           traps: [{ value: meanYes - meanNo, why: "That is the difference in mean salaries, ignoring experience; read the Dummy row of the regression." }, { value: b1, why: "That is the Experience coefficient." }] }),
-        part({ label: "Predicted salary", cell: q10.p, tone: "blue", answer: pred, formula: `=${q10.b0}+${q10.b1}*${EXP0}+${q10.b2}*1`,
+        part({ label: "Predicted salary ($000)", cell: q10.p, tone: "blue", answer: pred, formula: `=${q10.b0}+${q10.b1}*${EXP0}+${q10.b2}*1`,
           explain: `ŷ = β₀ + β₁ × ${EXP0} + β₂ × 1 (dummy = 1 for a degree) = ${r4(pred)}, about ${usd(pred)}.`,
           traps: [{ value: b0 + b1 * EXP0, why: "Left out the dummy term: a graduate degree means x₂ = 1." }, { value: b0 + b1 + b2 * EXP0, why: "Swapped the two x's." }, { value: simple.b[0] + simple.b[1] * EXP0, why: "Used the simple regression on experience alone." }] }),
         { label: "Significant at 0.05", cell: q10.s, tone: "pink", options: SIG, answer: sig, formula: `"${sig}"`,
@@ -406,8 +406,8 @@ const logs: DSection = (() => {
   w.ask(12, "Complete the LOG(energy use) column of Table 3 with the base-10 logarithm. [1]");
   w.skip();
   w.ask(13,
-    "Find the y-intercept and slope of the line of best fit of LOG(energy use) on size, and use them",
-    `to predict the monthly energy use, in kWh, of a home of ${S0.toLocaleString("en-US")} ft². [1]`,
+    "Find the y-intercept and slope of the line of best fit with y = LOG(energy use) and x = size.",
+    `Use them to predict the monthly energy use, in kWh, of a home of ${S0.toLocaleString("en-US")} ft². [1]`,
   );
   const q13 = { a0: w.ans("y-intercept"), a1: w.ans("slope"), p: w.ans("Predicted kWh") };
   w.skip();
@@ -428,7 +428,7 @@ const logs: DSection = (() => {
     items: [
       { kind: "lead", text: `An energy company recorded the size (ft²) and the monthly electricity use (kWh) of ${N3} homes in Table 3. A scatter chart of energy use against size curves upwards, so a straight line is not appropriate. Instead the analyst fits a line of best fit to the logarithm of energy use.` },
       { kind: "q", n: 12, text: "Complete the LOG(energy use) column of Table 3 with the base-10 logarithm.", points: 1 },
-      { kind: "q", n: 13, text: `Find the y-intercept and slope of the line of best fit of LOG(energy use) on size, and use them to predict the monthly energy use, in kWh, of a home of ${S0.toLocaleString("en-US")} ft².`, points: 1 },
+      { kind: "q", n: 13, text: `Find the y-intercept and slope of the line of best fit with y = LOG(energy use) and x = size. Use them to predict the monthly energy use, in kWh, of a home of ${S0.toLocaleString("en-US")} ft².`, points: 1 },
       { kind: "q", n: 14, text: `Why does taking logarithms help here? Would you trust the model's prediction of the energy use of a ${SFAR.toLocaleString("en-US")} ft² home? Explain your answer.`, points: 1 },
     ],
     cells: c, widths: { ...WIDTHS, 10: 11, 11: 17, 12: 17 },
@@ -446,7 +446,7 @@ const logs: DSection = (() => {
           traps: [{ value: predLog, why: "That is the predicted logarithm: undo it with 10^." }, { value: Math.exp(predLog), why: "Undid it with EXP; =LOG is base 10, so use 10^." }, { value: oR.b[0] + oR.b[1] * S0, why: "That is the straight line through the raw energy use, which the curve rules out." }] }),
       ] },
       { n: 14, points: 1, lesson: 23, title: "Why logarithms, and a prediction far from the data", parts: [
-        { label: "Why logs; trust 7,000 ft²?", cell: q14.cell, box: q14.box, tone: "pink", formula: "",
+        { label: `Why logs; trust ${SFAR.toLocaleString("en-US")} ft²?`, cell: q14.cell, box: q14.box, tone: "pink", formula: "",
           answer: `Energy use grows by roughly the same percentage for each extra square foot, so the points curve upwards and a straight line through the raw data doesn't fit; the logarithm turns that growth into a straight line (R² = ${round(oL.r2, 3)} for LOG(energy use) on size). I would not trust the prediction for ${SFAR.toLocaleString("en-US")} ft² (about ${Math.round(farE).toLocaleString("en-US")} kWh): the homes in Table 3 range only from ${lo.toLocaleString("en-US")} to ${hi.toLocaleString("en-US")} ft², so it is far beyond the data and the trend may not continue.`,
           written: [
             "The raw data curve upwards (energy grows by a roughly constant percentage per extra ft²), so a linear model is not appropriate",

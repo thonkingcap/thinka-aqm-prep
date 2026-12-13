@@ -86,12 +86,12 @@ const shapes: BlockMaker = {
       tab: "Histogram shape", title: "Describe the shape",
       text: [
         `${ctx.story} The ${n} values are in column B; bins of width ${w} are in column G.`,
-        "Find avg, std, max, min and the median (as on his Exam scores sheet). Then make a Toolpak histogram with the bins in column G and describe its shape.",
+        "Find avg (AVERAGE), std (STDEV.S), max, min and the median, as on his Exam scores sheet. Then make a Toolpak histogram with the bins in column G and describe its shape.",
         `Shape options: ${SHAPES_7.join(", ")}.`,
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        "Data > Data Analysis > Histogram with Input Range = column B and Bin Range = column G, Chart Output ticked. Self-check: the shape you chose is what the bars show, and the frequencies add up to the number of values.",
+        `Data > Data Analysis > Histogram: Input Range B${TOP}:B${last}, Bin Range G${TOP}:G${TOP + k} (both with their header), tick Labels, Output Range an empty cell such as I${TOP}, tick Chart Output. Self-check: the shape you chose is what the bars show, and the frequencies add up to the number of values.`,
       ],
     };
   },
@@ -99,8 +99,8 @@ const shapes: BlockMaker = {
 
 // ---------- Q2: skew from the mean, median and mode (the mortality example) ----------
 const SUM_CTX = [
-  { name: "House prices in a town ($000)", base: 350, step: 18 },
-  { name: "Household income ($000)", base: 62, step: 5 },
+  { name: "House prices in a town ($ thousands)", base: 350, step: 18 },
+  { name: "Household income ($ thousands)", base: 62, step: 5 },
   { name: "Age at retirement (years)", base: 64, step: 1.5 },
   { name: "Score on an easy test (%)", base: 80, step: 3 },
   { name: "Light bulb lifetime (hours)", base: 1000, step: 40 },
@@ -141,7 +141,7 @@ const summary: BlockMaker = {
       text: [
         "Each row gives the mean, median and mode of a data set. Without a chart, decide whether each is symmetric, skewed right or skewed left.",
         "Recall the mortality example: men's age at death has mean 79, median 82 and mode 86, and its histogram is left skewed.",
-        "Write a formula that compares the mean with the median, or type your answer.",
+        "In column F type Symmetric, Skewed right or Skewed left, or write a formula that compares the mean with the median.",
       ],
       cells: S.cells, parts: S.parts,
       colWidths: [3, 34, 12, 12, 12, 16, 12, 12],
@@ -193,7 +193,7 @@ const line: BlockMaker = {
     return {
       tab: "Linear models", title: "Revenue and total cost as lines",
       text: [
-        `A product sells for P = $${P} each (revenue line R = P·Q + c with c = 0). Each unit costs V = $${V} to make and the fixed cost is F = $${F}, so TC = V·Q + F.`,
+        `Q is the quantity sold. A product sells for P = $${P} each, so revenue is the line R = P·Q + c with c = 0. Each unit costs V = $${V} to make and the fixed cost is F = $${F}, so total cost is TC = V·Q + F.`,
         "Fill the R and TC columns with formulas that point at the constants (use $ so they fill down), as on his Linear models sheet.",
         "Then read the slope and intercept of the TC line from your table.",
       ],

@@ -93,7 +93,7 @@ const breakeven: BlockMaker = {
       explain: `Breaking even means 30 × ${d2} × (P − V) = F, so V = P − F/(30 × sold per day).`,
       traps: keep(V2, [
         { value: P2 - F / d2, why: "Forgot the 30 days: the fixed cost is per month, the sales are per day." },
-        { value: k, why: "That is F/(30·q), the margin P − V; subtract it from the price." },
+        { value: k, why: "That is F/(30 × sold per day), the margin P − V; subtract it from the price." },
       ]),
     });
     return {
@@ -144,7 +144,7 @@ const costline: BlockMaker = {
       vTraps = [{ value: (Q2 - Q1) / (T2 - T1), why: "Slope upside down: it is change in cost ÷ change in quantity." }, { value: T1 / Q1, why: "Average cost per unit (TC/Q) includes the fixed cost; the variable cost is the slope." }];
       fTraps = [{ value: T1, why: "That is the total cost at the first point; the fixed cost is the intercept (cost at Q = 0)." }];
       text = [
-        `A product sells for $${usd(P)} per unit. When ${Q1} units are made the total cost is $${usd(T1)}, and when ${Q2} are made it is $${usd(T2)}. Assume TC = F + V·Q.`,
+        `A product sells for $${usd(P)} per unit. When ${Q1} units are made the total cost is $${usd(T1)}, and when ${Q2} are made it is $${usd(T2)}. Assume TC = F + V·Q, where Q is the number of units made, V the variable cost per unit and F the fixed cost.`,
         "Find the variable cost and fixed cost, then answer the breakeven questions with formulas pointing at your cells.",
       ];
     } else {
@@ -167,7 +167,7 @@ const costline: BlockMaker = {
       vTraps = [{ value: P - (pr2 - pr1) / (d2 - d1), why: "Forgot the 30 days: profits are per month, sales are per day." }, { value: (pr2 - pr1) / (30 * (d2 - d1)), why: "That is the margin P − V (the slope of profit); subtract it from the price." }];
       fTraps = [{ value: -pr1, why: "The loss at the first point is not the fixed cost: the units sold there also cost V each." }];
       text = [
-        `A shop sells a product for $${usd(P)}. Selling ${d1} a day it ${pr1 < 0 ? "loses" : "makes"} $${usd(Math.abs(pr1))} a month; selling ${d2} a day it ${pr2 < 0 ? "loses" : "makes"} $${usd(Math.abs(pr2))} a month. Assume 30 days in a month and Profit = Q(P − V) − F.`,
+        `A shop sells a product for $${usd(P)}. Selling ${d1} a day it ${pr1 < 0 ? "loses" : "makes"} $${usd(Math.abs(pr1))} a month; selling ${d2} a day it ${pr2 < 0 ? "loses" : "makes"} $${usd(Math.abs(pr2))} a month. Assume 30 days in a month and Profit = Q(P − V) − F, where Q is the number sold per month, V the variable cost per unit and F the fixed cost.`,
         "Find the variable cost and fixed cost, then answer the breakeven questions (per month) with formulas pointing at your cells.",
       ];
     }
@@ -176,16 +176,16 @@ const costline: BlockMaker = {
     const priceBE = (N * V + F) / N;
     S.header("B15", "Question").header("C15", "Your answer");
     S.ask("B16", { label: "Variable cost per unit V ($)", cell: "C16", answer: V, formula: fV, explain: fromProfit ? "Profit rises by 30·(P − V) for each extra unit a day, so P − V = change in profit ÷ (30 × change in daily sales); V = P minus that." : "V is the slope of the cost line: (TC₂ − TC₁)/(Q₂ − Q₁).", traps: keep(V, vTraps) });
-    S.ask("B17", { label: "Fixed cost F ($)", cell: "C17", answer: F, formula: fF, explain: fromProfit ? "From one point: Profit = 30·q·(P − V) − F, so F = 30·q·(P − V) − Profit." : "F is the intercept: F = TC₁ − V·Q₁ (his soccer-ball formula =D11-D13*C11).", traps: keep(F, fTraps) });
+    S.ask("B17", { label: "Fixed cost F ($)", cell: "C17", answer: F, formula: fF, explain: fromProfit ? "From one point: Profit = 30 × (sold per day) × (P − V) − F, so F = 30 × (sold per day) × (P − V) − Profit." : "F is the intercept: F = TC₁ − V·Q₁ (his soccer-ball formula =D11-D13*C11).", traps: keep(F, fTraps) });
     S.ask("B18", {
       label: fromProfit ? "Least number sold per month to make a profit" : "Least number sold to make a profit", cell: "C18", answer: least, tol: 0, formula: fLeast,
       explain: "Q_BE = F/(P − V); profit needs strictly more, so round up to the next whole number.",
       traps: keep(least, [{ value: Math.floor(be), why: "Rounded down: that quantity still makes a loss." }]),
     });
     S.ask("B19", {
-      label: "Breakeven price when that many units are sold (charge more than this to profit) ($)", cell: "C19", answer: priceBE, formula: fPrice,
+      label: `Breakeven price ($) when the number of units in ${fromProfit ? "C14" : "C13"} is sold (charge more than this to make a profit)`, cell: "C19", answer: priceBE, formula: fPrice,
       explain: "Break even at N units: N·P = F + V·N, so P = (N·V + F)/N (Spring 2026 Exam 1 Q4.5: =(50*80+15000)/50).",
-      traps: keep(priceBE, [{ value: F / N, why: "Forgot the variable cost: each unit also costs V." }, { value: V + F, why: "Divide the fixed cost by the number of units." }]),
+      traps: keep(priceBE, [{ value: F / N, why: "Forgot the variable cost: each unit also costs V." }, { value: V + F, why: "Divide the fixed cost by the number of units: P = V + F/N." }]),
     });
     return {
       tab: fromProfit ? "V and F from profits" : "Cost line", title: fromProfit ? "Fixed and variable cost from two profit figures" : "The total cost line from two points",
@@ -246,7 +246,7 @@ const equilibrium: BlockMaker = {
       traps: keep(pe, [{ value: (a - c) / (d + b), why: "Sign slip: it is d − b, and b is negative, so the slopes add in size." }, { value: (a + c) / (d - b), why: "It is a − c on top." }]),
     });
     S.ask("B19", { label: `Quantity at equilibrium (${g.unit})`, cell: "C19", answer: qe, formula: "=C14+C15*C18", explain: "Put P_E into either line (supply and demand agree there).", traps: keep(qe, [{ value: a, why: "That is the demand at P = 0; use P_E." }]) });
-    S.ask("B20", { label: "Total revenue at equilibrium (P_E × quantity)", cell: "C20", answer: pe * qe, formula: "=C18*C19", explain: "Revenue = price × quantity, at the equilibrium (S&D Practice D: =I7*I6)." });
+    S.ask("B20", { label: `Total revenue at equilibrium (P_E × quantity)${g.unit === "thousand boxes" ? ", in $ thousands" : ", in $"}`, cell: "C20", answer: pe * qe, formula: "=C18*C19", explain: "Revenue = price × quantity, at the equilibrium (S&D Practice D: =I7*I6)." });
     S.ask("B21", {
       label: `At $${X}, is there a surplus or a shortage?`, cell: "C21", answer: surplus ? "Surplus" : "Shortage", options: ["Surplus", "Shortage"],
       formula: "=IF(C14+C15*C12>C16+C17*C12,\"Surplus\",\"Shortage\")",
@@ -345,25 +345,25 @@ const empirical: BlockMaker = {
     S.ask("B17", {
       label: `Pr(${tG} given ${sG})`, cell: "F17", answer: nGb / nG, format: "prob", formula: `=COUNTIFS(${R2},"${sG}",${R3},"${tG}")/COUNTIF(${R2},"${sG}")`,
       explain: `Given ${sG}: you are in a universe of ${sG} rows only, so divide by how many are ${sG} (his =F5/H5).`,
-      traps: keep(nGb / nG, [{ value: nGb / N, why: "Divided by the whole sample: that is Pr(A and B), not Pr(A given B)." }]),
+      traps: keep(nGb / nG, [{ value: nGb / N, why: `Divided by the whole sample: that is Pr(${tG} and ${sG}), not Pr(${tG} given ${sG}).` }]),
     });
     S.ask("B18", {
-      label: `Pr(${tY} given ${T.young}, age ≤ ${c})`, cell: "F18", answer: nYb / nY, format: "prob", formula: `=COUNTIFS(${R3},"${tY}",${RA},"<=${c}")/COUNTIF(${RA},"<=${c}")`,
+      label: `Pr(${tY} given ${T.young} (age ≤ ${c}))`, cell: "F18", answer: nYb / nY, format: "prob", formula: `=COUNTIFS(${R3},"${tY}",${RA},"<=${c}")/COUNTIF(${RA},"<=${c}")`,
       explain: `Condition on age ≤ ${c} with the criterion "<=${c}" (or classify ages first with VLOOKUP, as in the exam).`,
       traps: keep(nYb / nY, [{ value: nYb / N, why: "Divided by the whole sample instead of by the young ones." }, { value: cnt((x) => (x[3] as number) < c && x[2] === tY) / cnt((x) => (x[3] as number) < c), why: `Used < ${c}; the definition is ≤ ${c}.` }]),
     });
     S.ask("B19", {
-      label: `Pr(${tO1} or ${tO2} given NOT ${T.young.replace(/^a /, "")}, age > ${c})`, cell: "F19", answer: nOb / nO, format: "prob",
+      label: `Pr(${tO1} or ${tO2} given not ${T.young} (age > ${c}))`, cell: "F19", answer: nOb / nO, format: "prob",
       formula: `=(COUNTIFS(${R3},"${tO1}",${RA},">${c}")+COUNTIFS(${R3},"${tO2}",${RA},">${c}"))/COUNTIF(${RA},">${c}")`,
-      explain: `Universe: ages over ${c}. Count those watching either type (no row is both), divide by how many are over ${c} (his =SUM(E14:F15)/SUM(H14:H15)).`,
-      traps: keep(nOb / nO, [{ value: nOb / N, why: "Divided by the whole sample: the question is 'given' not a teenager." }]),
+      explain: `Universe: ages over ${c}. Count those with ${T.c3} = ${tO1} or ${tO2} (no row is both), divide by how many are over ${c} (his =SUM(E14:F15)/SUM(H14:H15)).`,
+      traps: keep(nOb / nO, [{ value: nOb / N, why: `Divided by the whole sample: the question is 'given' not ${T.young}, so divide by how many are over ${c}.` }]),
     });
     return {
       tab: "Empirical probability", title: "Empirical probability from a sample",
       text: [
         `The table (columns H to K) is a sample of ${n} rows from ${T.src}.`,
         `A ${T.noun} counts as ${T.young} if their age is ≤ ${c}.`,
-        "Fill the counts table with one COUNTIFS formula filled across and down, then the probabilities. Use the empirical probabilities implied by the sample; do not round.",
+        "Fill the counts table with one COUNTIFS formula filled across and down, then the probabilities (as decimals). Use the empirical probabilities implied by the sample; do not round.",
       ],
       cells: S.cells, parts: S.parts,
       manual: ["Chart the counts table with one clustered column (bar) chart: categories along the axis, one series per row. Self-check: two colours, three groups, axis titles (the vertical one says what is counted, e.g. \"Number of people\") and a legend."],

@@ -9,7 +9,7 @@
 // and puts a Toolpak-style SUMMARY OUTPUT in the sheet; students run the Toolpak themselves to confirm it.
 import { Sheet, int, pick, round, gauss, TOP, decide, DECISIONS, type BlockMaker, type Block, type Rng } from "./kit.ts";
 import type { Lesson } from "./types.ts";
-import { ols, writeReport, put, lit, fmt, noise, meanOf, pTwo, tinv, type Ols } from "./regkit.ts";
+import { ols, writeReport, put, lit, fmt, noise, meanOf, pTwo, tinv, regSettings, type Ols } from "./regkit.ts";
 
 const ALPHAS = [0.01, 0.05, 0.1];
 const pFormula = (tCell: string, dfCell: string, t: number) =>
@@ -94,7 +94,9 @@ const decs = (c: number[]) => Math.max(...c.map((v) => String(v).split(".")[1]?.
 /** Data columns Obs | Y | X1 | X2 | X3 from (B, top), X columns side by side as the Toolpak needs. */
 function dataTable(S: Sheet, top: number, ctx: MCtx, X: number[][], y: number[]) {
   const T = S.table("B", top, ["Obs", ctx.y, ...ctx.xs.map((v) => v.name)], y.map((v, i) => [i + 1, v, ...X.map((c) => c[i])]));
-  return { T, yr: T.cols[ctx.y].range, xr: `${T.cols[ctx.xs[0].name].c}${T.first}:${T.cols[ctx.xs[ctx.xs.length - 1].name].c}${T.last}` };
+  const yc = T.cols[ctx.y].c, x1 = T.cols[ctx.xs[0].name].c, xk = T.cols[ctx.xs[ctx.xs.length - 1].name].c;
+  // yH / xH: the Toolpak's input ranges with their header row (Labels ticked).
+  return { T, yr: T.cols[ctx.y].range, xr: `${x1}${T.first}:${xk}${T.last}`, yH: `${yc}${top}:${yc}${T.last}`, xH: `${x1}${top}:${xk}${T.last}` };
 }
 
 // ---------- Q: predictions, interpretation, R², adjusted R², F ----------
@@ -108,7 +110,7 @@ const predict: BlockMaker = {
     const k = X.length;
     const S = new Sheet();
     const top = TOP + 1;
-    const { T, yr, xr } = dataTable(S, top, ctx, X, y);
+    const { T, yH, xH } = dataTable(S, top, ctx, X, y);
     const R = writeReport(S, "H", top, ctx.xs.map((v) => v.name), o);
     const q = Math.max(T.last, R.bottom) + 2;
     const A = "J";
@@ -163,12 +165,12 @@ const predict: BlockMaker = {
       tab: "Multiple regression report", title: "Reading a multiple regression report",
       text: [
         `${ctx.who} ${n} ${ctx.unit} with ${k} possible explanatory variables, in B${top}:${T.cols[ctx.xs[k - 1].name].c}${T.last}.`,
-        `The Toolpak's Regression report (Input Y Range = ${yr}, Input X Range = ${xr}) is in H${top}:N${R.bottom}.`,
+        `The Toolpak's Regression report (Input Y Range = ${yH}, Input X Range = ${xH}, both with their headers and Labels ticked) is in H${top}:N${R.bottom}.`,
         "Answer with formulas that point at the report's cells. Do not round.",
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        `Run Data Analysis > Regression yourself: Input Y Range = the ${ctx.y} column, Input X Range = all ${k} X columns at once (they must sit side by side), tick Labels. Self-check: your output matches the report in the sheet.`,
+        `Run it yourself: ${regSettings(yH, xH)}. The Input X Range takes all ${k} X columns at once, so they must sit side by side. Self-check: your output matches the report in the sheet.`,
       ],
     };
   },
@@ -186,7 +188,7 @@ const signif: BlockMaker = {
     const alpha = pick(rng, ALPHAS);
     const S = new Sheet();
     const top = TOP + 1;
-    const { T, yr } = dataTable(S, top, ctx, X, y);
+    const { T, yr, yH, xH } = dataTable(S, top, ctx, X, y);
     const R = writeReport(S, "H", top, ctx.xs.map((v) => v.name), o);
     // The variable to drop first: the largest P-value, when it is above alpha.
     let jd = 0;
@@ -252,8 +254,8 @@ const signif: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        "Run the Toolpak Regression on all X columns. Self-check: it matches the report in the sheet.",
-        "Delete the column of the variable you chose to drop (in a copy), re-run the Regression on the remaining X columns. Self-check: R Square and Adjusted R Square match the second block in the sheet.",
+        `Run the Toolpak: ${regSettings(yH, xH)} (the Input X Range is all the X columns at once). Self-check: it matches the report in the sheet.`,
+        "In a copy of the sheet, delete the column of the variable you chose to drop and re-run the Regression with the same settings on the remaining X columns (still side by side). Self-check: R Square and Adjusted R Square match the second block in the sheet.",
       ],
     };
   },
@@ -335,7 +337,7 @@ const dummy: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        `Run the Toolpak Regression: Input Y Range = D${top}:D${T.last}, Input X Range = E${top}:F${T.last} (X1 and the dummy side by side), tick Labels. Self-check: it matches the report in the sheet.`,
+        `Run the Toolpak: ${regSettings(`D${top}:D${T.last}`, `E${top}:F${T.last}`)} (the Input X Range is X1 and the dummy side by side). Self-check: it matches the report in the sheet.`,
         "Recode the dummy the other way round (1 for the second type) and re-run. Self-check: the dummy's coefficient changes sign, the intercept changes, but both predictions stay the same.",
       ],
     };

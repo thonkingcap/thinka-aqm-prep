@@ -129,7 +129,7 @@ const measures: BlockMaker = {
       ],
       cells: S.cells, parts: S.parts,
       manual: [
-        "Run Data > Data Analysis > Descriptive Statistics on column C (tick Labels and Summary statistics). Self-check: its Mean, Median, Mode, Standard Deviation, Sample Variance, Range, Minimum and Maximum match your cells.",
+        `Run Data > Data Analysis > Descriptive Statistics: Input Range C${TOP}:C${last} (the header and the data), Grouped By Columns, tick Labels in first row, Output Range an empty cell such as H${TOP}, and tick Summary statistics (no other boxes needed). Self-check: its Mean, Median, Mode, Standard Deviation, Sample Variance, Range, Minimum and Maximum match your cells.`,
       ],
     };
   },
@@ -223,8 +223,9 @@ const quartiles: BlockMaker = {
       tab: "Quartiles and IQR", title: "Quartiles, IQR and whiskers",
       text: [
         `${ctx.story} The ${n} values are in column B.`,
-        "Fill the quartile table with QUARTILE.INC pointing at the quart numbers in column E (as in Homework 3), then the range, mid range, IQR and the boxplot whiskers (upper whisker = the smaller of MAX and Q3 + 1.5·IQR; lower whisker = the greater of MIN and Q1 − 1.5·IQR). (QUARTILE.EXC answers are accepted too; it has no quart 0 or 4, so use MIN and MAX there.)",
-        "Last, answer the percentile question with PERCENTILE.INC (or PERCENTILE.EXC).",
+        "Fill the quartile table with QUARTILE.INC pointing at the quart numbers in column E, as in Homework 3. QUARTILE.EXC answers are accepted too; it has no quart 0 or 4, so use MIN and MAX there.",
+        "Then fill the range, mid range, IQR and the boxplot whiskers. Upper whisker = the smaller of MAX and Q3 + 1.5·IQR. Lower whisker = the greater of MIN and Q1 − 1.5·IQR.",
+        "Last, answer the percentile question with PERCENTILE.INC (or PERCENTILE.EXC). Do not round.",
       ],
       cells: S.cells, parts: S.parts,
       manual: [
@@ -237,7 +238,7 @@ const quartiles: BlockMaker = {
 // ---------- Q3: z-scores and outliers (Homework 3's K column) ----------
 const Z_CTX = [
   { head: "Repair time (days)", story: "A computer repair shop recorded how many days each repair took.", mu: 15, sd: 4 },
-  { head: "Daily sales ($00)", story: "A food truck recorded its sales (in hundreds of dollars) each day.", mu: 30, sd: 6 },
+  { head: "Daily sales ($ hundreds)", story: "A food truck recorded its sales (in hundreds of dollars) each day.", mu: 30, sd: 6 },
   { head: "Weight (g)", story: "A factory weighed a sample of chocolate bars.", mu: 100, sd: 3 },
   { head: "Wait time (minutes)", story: "A clinic recorded how long each patient waited.", mu: 25, sd: 7 },
 ];
@@ -280,10 +281,10 @@ const zscores: BlockMaker = {
     });
     const c = (k: number, gt: boolean) => x.filter((v) => (gt ? (v - m) / s > k : (v - m) / s < -k)).length;
     const asks: [string, number, boolean, string][] = [
-      ["Outliers: z more than 2", 2, true, `=COUNTIF(${R},">"&(G${r}+2*G${r + 1}))`],
-      ["Outliers: z less than −2", 2, false, `=COUNTIF(${R},"<"&(G${r}-2*G${r + 1}))`],
-      ["Extreme outliers: z more than 3", 3, true, `=COUNTIF(${R},">"&(G${r}+3*G${r + 1}))`],
-      ["Extreme outliers: z less than −3", 3, false, `=COUNTIF(${R},"<"&(G${r}-3*G${r + 1}))`],
+      ["Number of outliers with z more than 2", 2, true, `=COUNTIF(${R},">"&(G${r}+2*G${r + 1}))`],
+      ["Number of outliers with z less than −2", 2, false, `=COUNTIF(${R},"<"&(G${r}-2*G${r + 1}))`],
+      ["Number of extreme outliers with z more than 3", 3, true, `=COUNTIF(${R},">"&(G${r}+3*G${r + 1}))`],
+      ["Number of extreme outliers with z less than −3", 3, false, `=COUNTIF(${R},"<"&(G${r}-3*G${r + 1}))`],
     ];
     asks.forEach(([label, k, gt, f], j) => {
       const ans = c(k, gt);
@@ -297,8 +298,8 @@ const zscores: BlockMaker = {
       tab: "Z-scores and outliers", title: "Z-scores and outliers",
       text: [
         `${ctx.story} The ${n} values are in column C. Treat them as a sample.`,
-        "Find the mean and standard deviation, then a Z-score. Column D is there for your Z-score column if you want it (not marked).",
-        "An outlier has a Z-score more than 2 or less than −2; an extreme outlier more than 3 or less than −3. Count each kind, as in Homework 3.",
+        "Find the mean and standard deviation (STDEV.S), then a Z-score. Column D is there for your Z-score column if you want it (not marked).",
+        "An outlier has a Z-score more than 2 or less than −2; an extreme outlier more than 3 or less than −3. Count each kind on each side separately, as in Homework 3.",
       ],
       cells: S.cells, parts: S.parts,
       manual: ["Fill column D with =(C9-$G$9)/$G$10 and drag it down. Self-check: COUNTIF on column D gives the same counts as your answers, and the average of column D is 0."],
@@ -352,7 +353,7 @@ const units: BlockMaker = {
       tab: "Changing units", title: "Changing units: Celsius to Fahrenheit",
       text: [
         `A patient's temperature is measured ${n} times in degrees Celsius (column C). A temperature of x °C is y = (9/5)x + 32 °F.`,
-        "Find the mean, variance and standard deviation in °C, then work out the same three measures in °F from your °C answers (without converting the column).",
+        "Treat the readings as a sample (VAR.S, STDEV.S). Find the mean, variance and standard deviation in °C, then work out the same three measures in °F from your °C answers (without converting the column). Do not round.",
       ],
       cells: S.cells, parts: S.parts,
       manual: ["Self-check: in column D convert each reading with =(9/5)*C9+32, then take AVERAGE, VAR.S and STDEV.S of column D. They match your °F answers."],

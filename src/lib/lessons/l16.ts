@@ -98,7 +98,7 @@ const student: BlockMaker = {
         "Fill the yellow cells with formulas that point at the sample and the givens. For the decision write R (reject) or DR (don't reject).",
       ],
       cells: S.cells, parts: S.parts,
-      manual: [`Practise the RNG yourself: Data > Data Analysis > Random Number Generation, Normal, mean ${st.mu}, std_dev ${st.sd}, ${n} numbers, then ROUND them. Self-check: run the same test on your own numbers; an honest sample is rejected only about ${Math.round(alpha * 100)}% of the time.`],
+      manual: [`Practise the RNG yourself: Data > Data Analysis > Random Number Generation: Number of Variables = 1, Number of Random Numbers = ${n}, Distribution = Normal, Mean = ${st.mu}, Standard deviation = ${st.sd}, output to an empty column, then ROUND them. Self-check: run the same test on your own numbers; an honest sample is rejected only about ${Math.round(alpha * 100)}% of the time.`],
     };
   },
 };
@@ -259,8 +259,8 @@ const critical: BlockMaker = {
       tab: "Critical value test", title: "Critical value test for a mean",
       text: [
         `The sample below shows ${ctx.what}.`,
-        `Test the null hypothesis that the population mean is ${mu0} ${ctx.unit} (H₀: μ = ${mu0}) with a ${Math.round(alpha * 100)}% significance using a critical value test.`,
-        known ? `Assume the true standard deviation is known: σ = ${sdTrue}.` : "The true standard deviation is not known.",
+        `Test the null hypothesis that the population mean is ${ctx.unit === "$" ? `$${mu0}` : `${mu0} ${ctx.unit}`} (H₀: μ = ${mu0}) with a ${Math.round(alpha * 100)}% significance using a critical value test.`,
+        known ? `Assume the true standard deviation is known: σ = ${ctx.unit === "$" ? `$${sdTrue}` : `${sdTrue} ${ctx.unit}`}.` : "The true standard deviation is not known.",
         "Reject if the test statistic falls outside the critical values. Write R or DR for the decision.",
       ],
       cells: S.cells, parts: S.parts,

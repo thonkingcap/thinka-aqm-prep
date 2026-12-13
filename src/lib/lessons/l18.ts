@@ -121,7 +121,7 @@ const variance: BlockMaker = {
       traps: [{ value: h0 === "le" ? chisqInv(alpha, df) : chisqInv(1 - alpha, df), why: "Wrong tail: check the sign in H₀." }, { value: h0 === "le" ? chisqInv(1 - alpha, n) : chisqInv(alpha, n), why: "Used n degrees of freedom; it's n − 1." }] }));
     S.ask(`G${r + 5}`, decisionPart(`H${r + 5}`, reject, `=IF(H${r + 3}<E${TOP + 1},"R","DR")`,
       `p = ${r4(p)} ${reject ? "<" : ">"} α = ${alpha}; the statistic ${r4(stat)} is ${reject ? "inside" : "outside"} the rejection tail (critical value ${r4(c)}): ${reject ? "R" : "DR"}.`));
-    const claim = asSd ? `the standard deviation is ${h0 === "le" ? "at most" : "at least"} ${h}` : `the variance is ${h0 === "le" ? "less than" : "more than"} ${h}${ctx.unit}`;
+    const claim = asSd ? `the standard deviation is ${h0 === "le" ? "at most" : "at least"} ${h}` : `the variance is ${h0 === "le" ? "at most" : "at least"} ${h}${ctx.unit}`;
     return {
       tab: "Variance test", title: "Hypothesis test for a variance",
       text: [
@@ -130,7 +130,7 @@ const variance: BlockMaker = {
         "Find the test statistic, its p-value with CHISQ.DIST and the critical value with CHISQ.INV. Write R or DR.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: ["Practise the RNG: simulate 10 values from Normal(mean 0, std_dev 1) and test H₀: σ² ≤ 1 with α = 0.2, as in his Exercise. Self-check: most of the time you should not reject (only about 20% of honest samples are rejected)."],
+      manual: ["Practise the RNG: Random Number Generation with Number of Variables = 1, Number of Random Numbers = 10, Distribution = Normal, Mean = 0, Standard deviation = 1, then test H₀: σ² ≤ 1 with α = 0.2, as in his Exercise. Self-check: most of the time you should not reject (only about 20% of honest samples are rejected)."],
     };
   },
 };
@@ -214,12 +214,13 @@ const ztwo: BlockMaker = {
     return {
       tab: "Two-sample z test", title: "Comparing two means, variances known",
       text: [
-        `${ctx.story}. The two samples are below.`,
-        `Use the Toolpak to perform a hypothesis test on ${H0_TWO[h0]("X", "Y")} with α = ${alpha}, assuming we know the true standard deviations (${ctx.sx} and ${ctx.sy}). Here X is the first column and Y the second.`,
-        "Then reproduce the Toolpak's numbers with formulas in the yellow cells (they point at the data). Write R or DR.",
+        `${ctx.story}. The two samples are below${ctx.x === "X" ? "" : `: X is ${ctx.x} (the first column) and Y is ${ctx.y} (the second)`}.`,
+        `Use the Toolpak to perform a hypothesis test on ${H0_TWO[h0]("X", "Y")} with α = ${alpha}, assuming we know the true standard deviations (σ_X = ${ctx.sx} and σ_Y = ${ctx.sy}).`,
+        `Toolpak settings: Data > Data Analysis > z-Test: Two Sample for Means. Variable 1 Range = B${TOP + 1}:B${TOP + 1 + nx} (X), Variable 2 Range = C${TOP + 1}:C${TOP + 1 + ny} (Y), both with their header, so tick Labels. Hypothesized Mean Difference = 0. Variable 1 Variance (known) = ${ctx.sx ** 2} and Variable 2 Variance (known) = ${ctx.sy ** 2} (the variances σ², not σ). Alpha = ${alpha}. Output Range = K${TOP + 1}.`,
+        "Then reproduce the Toolpak's numbers with formulas in the yellow cells (they point at the data, not at the Toolpak output). Write R or DR.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: [`Data > Data Analysis > z-Test: Two Sample for Means. Variable 1 = the ${ctx.x} column, Variable 2 = the ${ctx.y} column, Hypothesized Mean Difference 0, Variable 1 Variance (known) = ${ctx.sx ** 2}, Variable 2 Variance (known) = ${ctx.sy ** 2}, Alpha = ${alpha}. Self-check: its z, P(Z<=z) and z Critical match your cells.`],
+      manual: [`Self-check: the Toolpak output at K${TOP + 1} shows the same Means, z, P(Z<=z) and z Critical as your cells (its z Critical values are always positive).`],
     };
   },
 };
@@ -292,16 +293,17 @@ const pooled: BlockMaker = {
     const next = critParts(S, "H", "I", r + 8, h0, alpha, (q) => tInv(q, df), (q) => `T.INV(${q},I${r + 5})`, `F${TOP + 1}`, "t",
       { inv: normInv, why: "Used NORM.S.INV; σ is unknown, so T.INV with ν = n_X + n_Y − 2." });
     S.ask(`H${next}`, decisionPart(`I${next}`, reject, `=IF(I${r + 7}<F${TOP + 1},"R","DR")`, `p = ${r4(p)} ${reject ? "<" : ">"} α = ${alpha}: ${reject ? "R" : "DR"}.`));
-    const hText = h0 === "eq" ? "the null hypothesis that the means for both groups are equal" : `H₀: μ_${ctx.x.replace(/ /g, "")} ${h0 === "le" ? "≤" : "≥"} μ_${ctx.y.replace(/ /g, "")}`;
+    const hText = h0 === "eq" ? "the null hypothesis that the means for both groups are equal (H₀: μ_X = μ_Y)" : `the null hypothesis H₀: μ_X ${h0 === "le" ? "≤" : "≥"} μ_Y`;
     return {
       tab: "Pooled t test", title: "Comparing two means, equal variances assumed",
       text: [
-        `${ctx.story}: samples of ${nx} and ${ny} are below.`,
+        `${ctx.story}: samples of ${nx} (${ctx.x}, called X) and ${ny} (${ctx.y}, called Y) are below. μ_X and μ_Y are the true means.`,
         `Assuming the variances of both populations are the same, test ${hText} with α = ${alpha}.`,
-        "Run the Toolpak (t-Test: Two-Sample Assuming Equal Variances), then reproduce its numbers with formulas in the yellow cells. Write R or DR.",
+        `Toolpak settings: Data > Data Analysis > t-Test: Two-Sample Assuming Equal Variances. Variable 1 Range = B${TOP + 1}:B${TOP + 1 + nx} (X), Variable 2 Range = C${TOP + 1}:C${TOP + 1 + ny} (Y), both with their header, so tick Labels. Hypothesized Mean Difference = 0. Alpha = ${alpha}. Output Range = K${TOP + 1}.`,
+        "Then reproduce its numbers with formulas in the yellow cells (they point at the data, not at the Toolpak output). Write R or DR.",
       ],
       cells: S.cells, parts: S.parts,
-      manual: [`Data > Data Analysis > t-Test: Two-Sample Assuming Equal Variances. Variable 1 = ${ctx.x}, Variable 2 = ${ctx.y}, Hypothesized Mean Difference 0, Alpha = ${alpha}. Self-check: its Pooled Variance, df, t Stat, P(T<=t) and t Critical match your cells (for a one-tailed H₀, its one-tail p only matches when t points into your rejection tail).`],
+      manual: [`Self-check: the Toolpak output at K${TOP + 1} shows the same Pooled Variance, df, t Stat, P(T<=t) and t Critical as your cells (its t Critical values are always positive; for a one-tailed H₀, its one-tail p only matches when t points into your rejection tail).`],
     };
   },
 };
@@ -377,7 +379,7 @@ const paired: BlockMaker = {
       text: [
         `The table shows ${ctx.story}. The pairs belong together, so this is a paired sample.`,
         `Let D denote the difference ${ctx.dname} (D is positive if ${ctx.good}). Complete the D column.`,
-        `Test the null hypothesis H₀: μ ${h0 === "eq" ? "=" : h0 === "le" ? "≤" : "≥"} 0 with α = ${alpha}, where μ is the hypothesized mean of D.`,
+        `Test the null hypothesis H₀: μ_D ${h0 === "eq" ? "=" : h0 === "le" ? "≤" : "≥"} 0 with α = ${alpha}, where μ_D is the true mean of D.`,
         "Write R for reject and DR for do not reject.",
       ],
       cells: S.cells, parts: S.parts,

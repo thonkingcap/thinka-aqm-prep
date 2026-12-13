@@ -3,8 +3,8 @@
 // cells under it with a label to their left, written answers in merged pink boxes over D:I, tables on the right
 // headed "Table k"). No Lesson 19 (there was none). Regression (Lessons 20–23) carries about a third of the points.
 //   Normal distribution [16]   1 NORM.DIST/NORM.INV, independence (L11)  2 standard error, Pr(X̄ > 33) (L12)
-//                              3 must the two probabilities agree? (L12, written)  4 E[X], SD[X] (L11)
-//                              5 a simulated sample: mean, proportion (L11)  6 why x̄ ≠ E[X] (L12, written)
+//                              3 must the two probabilities agree? (L12, written)  4 E[Y], SD[Y] (L11)
+//                              5 a simulated sample: mean, proportion (L11)  6 why x̄ ≠ E[Y] (L12, written)
 //                              7 the CLT for a day's average (L12)  8 CLT conditions (L12, multiple choice)
 //   Confidence intervals [13]  9 the 1 − α range for x̄ (L13)  10 outside the range? (L13, written)
 //                              11 Z interval, σ known (L14)  12 interpret it (L14, written)  13 T interval (L15)
@@ -240,16 +240,17 @@ const s1: DSection = (() => {
   w.skip();
   // ---- Table 1 beside the attempts context ----
   const t1 = w.row;
-  table(c, `J${t1}`, "Table 1"); table(c, `J${t1 + 1}`, "x", "center"); table(c, `K${t1 + 1}`, "Pr(X=x)", "center");
+  table(c, `J${t1}`, "Table 1"); table(c, `J${t1 + 1}`, "y", "center"); table(c, `K${t1 + 1}`, "Pr(Y=y)", "center");
   col(c, "J", t1 + 2, AX); col(c, "K", t1 + 2, AP);
   const RX = `J${t1 + 2}:J${t1 + 5}`, RP = `K${t1 + 2}:K${t1 + 5}`;
   w.say(
-    "When a parcel can't be delivered the driver tries again on a later day. The number of attempts X",
-    "needed to deliver a parcel has the probability distribution in Table 1.",
+    "When a parcel can't be delivered the driver tries again on a later day. The number of attempts Y",
+    "needed to deliver a parcel has the probability distribution in Table 1. (Y is a new random",
+    "variable: X is still the delivery time.)",
   );
   w.skip();
-  w.ask(4, 2, "Find the expectation E[X] and the standard deviation SD[X] of the number of attempts.");
-  const q4 = { e: w.ans("E[X]"), sd: w.ans("SD[X]") };
+  w.ask(4, 2, "Find the expectation E[Y] and the standard deviation SD[Y] of the number of attempts.");
+  const q4 = { e: w.ans("E[Y]"), sd: w.ans("SD[Y]") };
   w.skip();
   // ---- Table 2: the colleague's 50 simulated parcels, a 10 × 5 grid ----
   const t2 = w.row;
@@ -257,15 +258,16 @@ const s1: DSection = (() => {
   SIM.forEach((x, i) => { c[`${"JKLMN"[Math.floor(i / 10)]}${t2 + 1 + (i % 10)}`] = { v: x, role: "data" }; });
   const RS = `J${t2 + 1}:N${t2 + 10}`;
   w.say(
-    "A colleague used the random number generator (Discrete distribution) to simulate the number of",
-    `attempts for ${NSIM} parcels. The results are in Table 2.`,
+    "A colleague used the Toolpak's Random Number Generation tool (Discrete distribution, with the",
+    `values and probabilities of Table 1) to simulate the number of attempts Y for ${NSIM} parcels. The`,
+    "results are in Table 2.",
   );
   w.skip();
   w.ask(5, 2, `Find the sample mean of the ${NSIM} simulated parcels and the proportion of them that needed`, "more than one attempt.");
   const q5 = { m: w.ans("Sample mean"), p: w.ans("Proportion > 1 attempt") };
   w.skip();
   w.ask(6, 2,
-    "Your sample mean in Question 5 is not equal to E[X]. Did the colleague make a mistake? What",
+    "Your sample mean in Question 5 is not equal to E[Y]. Did the colleague make a mistake? What",
     "would you expect to happen to the sample mean if 5,000 parcels were simulated instead?",
   );
   const q6 = w.box("Your answer");
@@ -278,11 +280,11 @@ const s1: DSection = (() => {
   const q7 = { se: w.ans("Standard error"), p: w.ans(`Pr(average > ${CUT})`) };
   w.skip();
   w.ask(8, 1,
-    "For the Central Limit Theorem to justify Question 7, the numbers of attempts X₁, X₂, …, X₅₀ must be…",
+    "For the Central Limit Theorem to justify Question 7, the numbers of attempts Y₁, Y₂, …, Y₅₀ must be…",
     "A.   normally distributed, like the delivery times",
     "B.   independent and identically distributed; they need not be normally distributed",
     "C.   whole numbers, so that the sample mean is also a whole number",
-    "D.   equal to E[X], with no spread at all",
+    "D.   equal to E[Y], with no spread at all",
   );
   const q8 = w.ans("Answer", "Write A, B, C or D");
 
@@ -326,39 +328,39 @@ const s1: DSection = (() => {
           "Like his \"Must your answers be the same?\" questions: same cut-off, different spread (σ vs σ/√n)."),
       ] },
       { n: 4, points: 2, lesson: 11, title: "Expectation and standard deviation of a discrete random variable", parts: [
-        part({ label: "E[X]", cell: q4.e, tone: "blue", answer: EA, formula: `=SUMPRODUCT(${RX},${RP})`,
-          explain: `E[X] = Σ x·Pr(X=x) = SUMPRODUCT(x, Pr) = ${r4(EA)}.`, traps: [{ value: mean(AX), why: "Averaged the x values: each must be weighted by its probability." }] }),
-        part({ label: "SD[X]", cell: q4.sd, tone: "blue", answer: SDA, formula: `=SQRT(${sdTerms})`,
-          explain: `Var[X] = Σ (x − E[X])²·Pr(X=x) = ${r4(SDA * SDA)}, so SD[X] = √Var[X] = ${r4(SDA)} (SQRT(SUMPRODUCT(…)) of a (x − E[X])² column also works).`,
-          traps: [{ value: SDA * SDA, why: "That is the variance; the standard deviation is its square root." }, { value: sdS(AX), why: "Used STDEV.S on the x values: the probabilities must weight them." }] }),
+        part({ label: "E[Y]", cell: q4.e, tone: "blue", answer: EA, formula: `=SUMPRODUCT(${RX},${RP})`,
+          explain: `E[Y] = Σ y·Pr(Y=y) = SUMPRODUCT(y, Pr) = ${r4(EA)}.`, traps: [{ value: mean(AX), why: "Averaged the y values: each must be weighted by its probability." }] }),
+        part({ label: "SD[Y]", cell: q4.sd, tone: "blue", answer: SDA, formula: `=SQRT(${sdTerms})`,
+          explain: `Var[Y] = Σ (y − E[Y])²·Pr(Y=y) = ${r4(SDA * SDA)}, so SD[Y] = √Var[Y] = ${r4(SDA)} (SQRT(SUMPRODUCT(…)) of a (y − E[Y])² column also works).`,
+          traps: [{ value: SDA * SDA, why: "That is the variance; the standard deviation is its square root." }, { value: sdS(AX), why: "Used STDEV.S on the y values: the probabilities must weight them." }] }),
       ] },
       { n: 5, points: 2, lesson: 11, title: "Reading a simulation", parts: [
         part({ label: "Sample mean", cell: q5.m, tone: "blue", answer: mSim, formula: `=AVERAGE(${RS})`, explain: `AVERAGE of the 50 simulated values: ${r4(mSim)}.`,
-          traps: [{ value: EA, why: "That is E[X]; the sample mean comes from the 50 simulated values." }] }),
+          traps: [{ value: EA, why: "That is E[Y]; the sample mean comes from the 50 simulated values." }] }),
         part({ label: "Proportion > 1 attempt", cell: q5.p, tone: "blue", format: "prob", answer: propSim, formula: `=COUNTIF(${RS},">1")/COUNT(${RS})`,
           explain: `COUNTIF(…, ">1")/COUNT(…) = ${SIM.filter((x) => x > 1).length}/${NSIM} = ${propSim}.`,
           traps: [{ value: SIM.filter((x) => x > 1).length, why: "Gave the count; the proportion divides it by 50." }, { value: SIM.filter((x) => x > 2).length / NSIM, why: "Counted more than two attempts: 'more than one' is \">1\"." }, { value: 1 - AP[0], why: "That is the true probability 1 − 0.64; the question asks about the simulation." }] }),
       ] },
-      { n: 6, points: 2, lesson: 12, title: "Why the simulated mean is not E[X]", parts: [
+      { n: 6, points: 2, lesson: 12, title: "Why the simulated mean is not E[Y]", parts: [
         written("Did the colleague make a mistake", q6,
-          `Not necessarily. The sample mean is itself a random variable: 50 random parcels give a mean of ${r2(mSim)} rather than E[X] = ${r2(EA)} just by chance. Its standard error is SD[X]/√50 = ${r3(seSim)}, and the difference ${r2(mSim - EA)} is only about ${round((mSim - EA) / seSim, 1)} standard errors, which is not unusual. With 5,000 parcels the standard error would be ten times smaller (${r3(SDA / Math.sqrt(5000))}), so the sample mean would be very close to ${r2(EA)}.`,
+          `Not necessarily. The sample mean is itself a random variable: 50 random parcels give a mean of ${r2(mSim)} rather than E[Y] = ${r2(EA)} just by chance. Its standard error is SD[Y]/√50 = ${r3(seSim)}, and the difference ${r2(mSim - EA)} is only about ${round((mSim - EA) / seSim, 1)} standard errors, which is not unusual. With 5,000 parcels the standard error would be ten times smaller (${r3(SDA / Math.sqrt(5000))}), so the sample mean would be very close to ${r2(EA)}.`,
           [
             "No mistake is needed: the sample mean is a random variable and varies from sample to sample",
-            `Its standard error is SD[X]/√50 = ${r3(seSim)}; the gap ${r2(mSim - EA)} is about ${round((mSim - EA) / seSim, 1)} standard errors, not unusual`,
-            `With 5,000 parcels the standard error is √100 = 10 times smaller (${r3(SDA / Math.sqrt(5000))}), so the sample mean would be much closer to E[X] = ${r2(EA)}`,
+            `Its standard error is SD[Y]/√50 = ${r3(seSim)}; the gap ${r2(mSim - EA)} is about ${round((mSim - EA) / seSim, 1)} standard errors, not unusual`,
+            `With 5,000 parcels the standard error is √100 = 10 times smaller (${r3(SDA / Math.sqrt(5000))}), so the sample mean would be much closer to E[Y] = ${r2(EA)}`,
           ],
-          "His Lesson 11–12 simulations: the average of many trials settles near E[X], and the spread of the sample mean is σ/√n."),
+          "His Lesson 11–12 simulations: the average of many trials settles near E[Y], and the spread of the sample mean is σ/√n."),
       ] },
       { n: 7, points: 2, lesson: 12, title: "The Central Limit Theorem for a day's average", parts: [
         part({ label: "Standard error", cell: q7.se, tone: "blue", answer: se7, formula: `=${q4.sd}/SQRT(${DEPOT})`,
-          explain: `SD[X]/√n = ${r4(SDA)}/√${DEPOT} = ${r4(se7)}.`, traps: [{ value: SDA / DEPOT, why: "Divided by n; the standard error is SD[X]/√n." }, { value: SDA * SDA / Math.sqrt(DEPOT), why: "Used the variance; divide the standard deviation by √n." }] }),
+          explain: `SD[Y]/√n = ${r4(SDA)}/√${DEPOT} = ${r4(se7)}.`, traps: [{ value: SDA / DEPOT, why: "Divided by n; the standard error is SD[Y]/√n." }, { value: SDA * SDA / Math.sqrt(DEPOT), why: "Used the variance; divide the standard deviation by √n." }] }),
         part({ label: `Pr(average > ${CUT})`, cell: q7.p, tone: "blue", format: "prob", answer: p7, formula: `=1-NORM.DIST(${CUT},${q4.e},${q7.se},TRUE)`,
-          explain: `By the CLT the day's average is approximately N(${r4(EA)}, ${r4(se7)}²): 1 − NORM.DIST(${CUT}, E[X], SE, TRUE) = ${r4(p7)}.`,
-          traps: [{ value: 1 - nd(CUT, EA, SDA), why: "Used SD[X]: the average of 50 parcels varies by SD[X]/√50." }, { value: nd(CUT, EA, se7), why: "Took the left tail: 'more than' is 1 − NORM.DIST." }] }),
+          explain: `By the CLT the day's average is approximately N(${r4(EA)}, ${r4(se7)}²): 1 − NORM.DIST(${CUT}, E[Y], standard error, TRUE) = ${r4(p7)}.`,
+          traps: [{ value: 1 - nd(CUT, EA, SDA), why: "Used SD[Y]: the average of 50 parcels varies by SD[Y]/√50." }, { value: nd(CUT, EA, se7), why: "Took the left tail: 'more than' is 1 − NORM.DIST." }] }),
       ] },
       { n: 8, points: 1, lesson: 12, title: "When the CLT applies", parts: [
         { label: "Answer", cell: q8, tone: "pink", options: ABCD, answer: "B", formula: "\"B\"",
-          explain: "His Lesson 13 notes: the CLT says that even if the Xᵢ are not normally distributed, for large n X̄ ~ N(μ, σ/√n) approximately. It needs a sample of independent and identical random variables; the attempts (1–4) are far from normal, and that is fine." },
+          explain: "His Lesson 13 notes: the CLT says that even if the Yᵢ are not normally distributed, for large n the sample mean Ȳ is approximately N(μ, σ/√n). It needs a sample of independent and identically distributed random variables; the attempts (1–4) are far from normal, and that is fine." },
       ] },
     ],
   };
@@ -533,15 +535,15 @@ const s3: DSection = (() => {
     `shows the wait times, in minutes, of ${N5} patients chosen at random this month.`,
   );
   w.skip();
-  w.ask(16, 4, `Test the null hypothesis H0 : μ = ${MU3} with α = 0.05.`);
+  w.ask(16, 4, `Assume last year's σ = ${SG3} minutes still holds. Test the null hypothesis H0 : μ = ${MU3}`, "with α = 0.05.");
   const q16 = { n: w.ans("n"), a: w.ans("alpha"), st: w.ans("Test statistic"), lo: w.ans("Lower critical value"), hi: w.ans("Upper critical value"), p: w.ans("p-value"), d: w.ans("Decision", RDR) };
   w.skip();
   w.ask(17, 2, "In a sentence or two, explain what your p-value in Question 16 means for the hospital.");
   const q17 = w.box("Your answer");
   w.skip();
   w.say(
-    `The hospital's board no longer trusts last year's σ = ${SG3}. It suspects that patients now wait`,
-    `more than ${MU3} minutes on average.`,
+    `The hospital's board no longer trusts last year's σ = ${SG3}, so treat σ as unknown. The board`,
+    `suspects that patients now wait more than ${MU3} minutes on average.`,
   );
   w.skip();
   w.ask(18, 4, `Use the sample in Table 5 to test the null hypothesis H0 : μ ≤ ${MU3} with α = 0.05.`);
@@ -722,7 +724,12 @@ const s4: DSection = (() => {
     "T = (x̄_A − x̄_B)/√(S_p²(1/n_A + 1/n_B))        ν = n_A + n_B − 2",
   );
   w.skip();
-  w.ask(25, 4, "Test the null hypothesis that the mean outputs of the two brands are equal with α = 0.05.");
+  w.ask(25, 4,
+    "Test the null hypothesis that the mean outputs of the two brands are equal with α = 0.05. You",
+    "may use the Toolpak's t-Test: Two-Sample Assuming Equal Variances with Variable 1 Range =",
+    `Brand A (J${t7r + 1}:J${t7r + 1 + NA}), Variable 2 Range = Brand B (K${t7r + 1}:K${t7r + 1 + NB}), Hypothesized Mean Difference 0,`,
+    "Labels ticked, Alpha 0.05 and Output Range = cell P3.",
+  );
   const q25 = { sp: w.ans("Pooled variance"), df: w.ans("Degrees of freedom"), st: w.ans("Test statistic"), lo: w.ans("Lower critical value"), hi: w.ans("Upper critical value"), p: w.ans("p-value"), d: w.ans("Decision", RDR) };
   w.skip();
   w.ask(26, 2,
@@ -815,7 +822,8 @@ const s5: DSection = (() => {
 
   w.say(
     `Table 8 shows ${NC} used cars of the same model for sale at a dealer: each car's price, in thousands of`,
-    "dollars, and its mileage, in thousands of miles.",
+    "dollars, and its mileage, in thousands of miles. Mileage is the predictor x and price is the",
+    "response y.",
   );
   w.skip();
   w.ask(27, 2,
@@ -838,8 +846,10 @@ const s5: DSection = (() => {
   const q31 = w.box("Your answer", 3);
   w.skip();
   w.ask(32, 3,
-    "Use the Regression feature of the Data Analysis Toolpak (output it to cell P25) or Excel formulas to",
-    "find SST, SSE, SSR, the standard error and the R-squared score.",
+    "Use the Regression feature of the Data Analysis Toolpak or Excel formulas to find SST, SSE, SSR,",
+    "the standard error and the R-squared score. Toolpak settings: Input Y Range = Price",
+    `(K4:K${last}), Input X Range = Mileage (L4:L${last}), Labels ticked, the default 95% confidence level`,
+    "(leave the Confidence Level box unticked) and Output Range = cell P25.",
   );
   const q32 = { sst: w.ans("SST"), sse: w.ans("SSE"), ssr: w.ans("SSR"), se: w.ans("Standard error"), r2: w.ans("R-squared") };
   w.skip();
@@ -984,23 +994,30 @@ const s6: DSection = (() => {
   );
   w.skip();
   w.ask(36, 3,
-    "Perform a multiple regression of price on mileage and age with the Data Analysis Toolpak",
-    "(output it to cell P3) and write the intercept and the two coefficients into the cells",
-    "provided.",
+    "Perform a multiple regression of price on mileage and age with the Data Analysis Toolpak and",
+    "write the intercept and the two coefficients into the cells provided. Toolpak settings: Input Y",
+    `Range = Price (K4:K${last}), Input X Range = Mileage and Age together (L4:M${last}), Labels ticked,`,
+    "the default 95% confidence level (leave the Confidence Level box unticked) and Output Range =",
+    "cell P3.",
   );
   const q36 = { b0: w.ans("Intercept"), b1: w.ans("Mileage coefficient"), b2: w.ans("Age coefficient") };
   w.skip();
   w.ask(37, 1, `What price does the model predict for a car with ${M45},000 miles that is ${A4} years old?`);
   const q37 = w.ans("Predicted price ($000)");
   w.skip();
-  w.ask(38, 2, "Give the p-value of each coefficient, and say which variables are significant at α = 0.05.");
+  w.ask(38, 2,
+    "Give the p-values of the mileage and age coefficients from your Toolpak output, and say which",
+    "of the two variables are significant at α = 0.05.",
+  );
   const q38 = { p1: w.ans("p-value of Mileage"), p2: w.ans("p-value of Age"), w: w.ans("Significant at 5%", "Write Both, Mileage, Age or Neither") };
   w.skip();
   w.ask(39, 2,
-    "Give the adjusted R² of this model and of the simple model with mileage only (Table 8). Which",
-    "model has the higher adjusted R²?",
+    "Call the model with mileage and age the full model, and the model with mileage only (Table 8)",
+    "the reduced model. Give the Adjusted R Square of each, from the Toolpak outputs of Questions 36",
+    "and 32 (if you used formulas in Question 32, run its Toolpak regression now). Which model has",
+    "the higher adjusted R²?",
   );
-  const q39 = { full: w.ans("Adj. R² (both)"), red: w.ans("Adj. R² (mileage only)"), w: w.ans("Higher adjusted R²", "Write Full or Reduced") };
+  const q39 = { full: w.ans("Adj. R² (full model)"), red: w.ans("Adj. R² (reduced model)"), w: w.ans("Higher adjusted R²", "Write Full or Reduced") };
   w.skip();
   w.ask(40, 2,
     "Interpret the mileage coefficient in your multiple regression. Why is it different from the slope you",
@@ -1032,9 +1049,9 @@ const s6: DSection = (() => {
           explain: `Both p-values (${o.p[1].toExponential(2)} and ${o.p[2].toExponential(2)}) are below 0.05, so each variable adds explanatory power given the other.` },
       ] },
       { n: 39, points: 2, lesson: 23, title: "Adjusted R² and comparing models", parts: [
-        part({ label: "Adj. R² (both)", cell: q39.full, tone: "pink", format: "prob", answer: o.adj, formula: num(o.adj), explain: `Adjusted R Square = 1 − (1 − R²)(n − 1)/(n − k − 1) with k = 2: ${r4(o.adj)} (R Square ${r4(o.r2)}).`,
+        part({ label: "Adj. R² (full model)", cell: q39.full, tone: "pink", format: "prob", answer: o.adj, formula: num(o.adj), explain: `Adjusted R Square = 1 − (1 − R²)(n − 1)/(n − k − 1) with k = 2: ${r4(o.adj)} (R Square ${r4(o.r2)}).`,
           traps: [{ value: o.r2, why: "That is R Square; the adjusted one is the next line." }] }),
-        part({ label: "Adj. R² (mileage only)", cell: q39.red, tone: "pink", format: "prob", answer: red.adj, formula: `=1-(1-RSQ(${Y},${X1}))*(${NC}-1)/(${NC}-2)`,
+        part({ label: "Adj. R² (reduced model)", cell: q39.red, tone: "pink", format: "prob", answer: red.adj, formula: `=1-(1-RSQ(${Y},${X1}))*(${NC}-1)/(${NC}-2)`,
           explain: `The simple regression's Adjusted R Square: 1 − (1 − ${r4(red.r2)}) × ${NC - 1}/${NC - 2} = ${r4(red.adj)}.`,
           traps: [{ value: red.r2, why: "That is R Square; the adjusted one is the next line." }] }),
         { label: "Higher adjusted R²", cell: q39.w, tone: "pink", options: ["Full", "Reduced"], answer: better, formula: `"${better}"`,

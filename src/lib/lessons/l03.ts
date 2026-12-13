@@ -110,7 +110,7 @@ const pie: BlockMaker = {
     for (const k of ks) {
       const a = vals[k] / total;
       parts.push({
-        label: `${set.cats[k]}'s share of the total (as a decimal or %)`, answer: a, format: "prob",
+        label: `${set.cats[k]}'s share of the total (a decimal such as 0.25; formatting the cell as % is fine)`, answer: a, format: "prob",
         formula: `=${Vc}${T.first + k}/SUM(${V})`,
         explain: "Share = this value ÷ the total. Format the cell as a percentage if you like: the stored value is the same.",
         traps: keep(a, [{ value: a * 100, why: "Multiplied by 100 as well as formatting as a %: the value should be a fraction like 0.25." }, { value: total / vals[k], why: "Divided the wrong way round: the total goes on the bottom." }], 0.002),
@@ -118,7 +118,7 @@ const pie: BlockMaker = {
     }
     const top = Math.max(...vals) / total;
     parts.push({
-      label: "Largest share of the total", answer: top, format: "prob", formula: `=MAX(${V})/SUM(${V})`,
+      label: "Largest share of the total (a decimal)", answer: top, format: "prob", formula: `=MAX(${V})/SUM(${V})`,
       explain: "The largest slice: MAX ÷ SUM.",
       traps: keep(top, [{ value: Math.max(...vals), why: "Gave the largest value, not its share of the total." }], 0.002),
     });
@@ -138,8 +138,8 @@ const pie: BlockMaker = {
     return {
       tab: "Pie or bar", title: set.title,
       text: [
-        `The table shows ${set.title.toLowerCase()}.`,
-        "Find the total and the shares with formulas pointing at the table (leave shares as decimals or format them as %), then decide: is the list exhaustive, and which chart fits?",
+        `The table shows ${set.title.charAt(0).toLowerCase() + set.title.slice(1)}.`,
+        "Find the total and the shares with formulas pointing at the table. A share is a decimal (e.g. 0.25); you may format the cell as %, but do not multiply by 100. Then decide: is the list exhaustive, and which chart fits?",
       ],
       cells: S.cells, parts: S.parts,
       manual: [
@@ -175,14 +175,14 @@ const summary: BlockMaker = {
     const T = S.table("B", TOP, ["Company", "Industry", "Market cap ($ billions)", "Employees (thousands)"], rows);
     const M = T.cols["Market cap ($ billions)"].range;
     const h = TOP;
-    S.header(`G${h}`, "Industry").header(`H${h}`, "Combined market cap").header(`I${h}`, "Number of companies");
+    S.header(`G${h}`, "Industry").header(`H${h}`, "Combined market cap ($ billions)").header(`I${h}`, "Number of companies");
     inds.forEach((ind, i) => {
       const r = h + 1 + i;
       S.label(`G${r}`, ind);
       const s = sum(rows.filter((x) => x[1] === ind).map((x) => x[2]));
       const c = rows.filter((x) => x[1] === ind).length;
       S.parts.push({
-        label: `Combined market cap: ${ind}`, cell: `H${r}`, answer: s, tol: 0,
+        label: `Combined market cap ($ billions): ${ind}`, cell: `H${r}`, answer: s, tol: 0,
         formula: `=SUMIF($C$${T.first}:$C$${T.last},G${r},$D$${T.first}:$D$${T.last})`,
         explain: "SUMIF(criteria range, criterion, sum range) with the industry name taken from column G; $ keeps the data ranges fixed when you fill down (as in his Fall 2025 Exam 1 key).",
         traps: keep(s, [{ value: c, why: "Counted the companies instead of adding their market caps." }]),
@@ -197,15 +197,15 @@ const summary: BlockMaker = {
     const r0 = h + 6;
     const parts: Omit<Part, "cell">[] = [
       { label: "Total market cap of all companies", answer: capAll, tol: 0, formula: `=SUM(${M})`, explain: "SUM of the Market cap column; it equals the sum of your summary column (a good check)." },
-      { label: "The independent variable (X) of the summary chart", answer: "Industry", options: ["Industry", "Combined market cap"], formula: `"Industry"`, explain: "Combined market cap depends on the industry, so industry goes on the horizontal axis." },
-      { label: "Is X categorical or numeric?", answer: "Categorical", options: ["Categorical", "Numeric"], formula: `"Categorical"`, explain: "Industry names are words: categorical, so his table points to a bar chart (or a pie, since every company is in exactly one industry)." },
+      { label: "The independent variable (X) of the summary chart (Industry or Combined market cap)", answer: "Industry", options: ["Industry", "Combined market cap"], formula: `"Industry"`, explain: "Combined market cap depends on the industry, so industry goes on the horizontal axis." },
+      { label: "Is X categorical or numeric? (Categorical or Numeric)", answer: "Categorical", options: ["Categorical", "Numeric"], formula: `"Categorical"`, explain: "Industry names are words: categorical, so his table points to a bar chart (or a pie, since every company is in exactly one industry)." },
     ];
     parts.forEach((p, i) => S.ask(`G${r0 + i}`, { ...p, cell: `H${r0 + i}` } as Part));
     return {
       tab: "Summary table", title: "Market cap by industry",
       text: [
         `The table lists ${n} large companies with their industry, market cap and employees.`,
-        "Fill the summary table in G:I with ONE SUMIF and ONE COUNTIF formula each, filled down (use $ on the data ranges). Then answer the three questions below it.",
+        "Fill the summary table in G:I: type ONE SUMIF formula at the top of column H and ONE COUNTIF formula at the top of column I, then fill each down (use $ on the data ranges). Then answer the three questions below it.",
       ],
       cells: S.cells, parts: S.parts,
       manual: [
@@ -262,14 +262,14 @@ const line: BlockMaker = {
     });
     const hi = Math.max(...series[0]);
     parts.push({ label: `Highest ${names[0]} price`, answer: hi, formula: `=MAX(${T.cols[names[0]].range})`, explain: "MAX of that column." });
-    parts.push({ label: "Chart for the prices over time", answer: "Line", options: CHARTS, formula: `"Line"`, explain: "X is a date (numeric, continuous): a line chart, like his gold-price chart and the Fall 2025 Exam 1 key." });
-    parts.push({ label: "Variable on the horizontal axis", answer: "Date", options: ["Date", "Price"], formula: `"Date"`, explain: "Price depends on the date: date is the independent variable, on the horizontal axis." });
+    parts.push({ label: "Chart for the prices over time (Pie, Bar, Line or Scatter)", answer: "Line", options: CHARTS, formula: `"Line"`, explain: "X is a date (numeric, continuous): a line chart, like his gold-price chart and the Fall 2025 Exam 1 key." });
+    parts.push({ label: "Variable on the horizontal axis (Date or Price)", answer: "Date", options: ["Date", "Price"], formula: `"Date"`, explain: "Price depends on the date: date is the independent variable, on the horizontal axis." });
     parts.forEach((p, i) => S.ask(`H${q + 1 + i}`, { ...p, cell: `I${q + 1 + i}` } as Part));
     return {
       tab: "Line chart", title: "Share prices over time",
       text: [
         `Table: monthly share prices of ${names.join(", ")} from ${rows[0][0]} to ${rows[months - 1][0]}.`,
-        "Percentage change = (current price / original price) − 1, formatted as a percentage. Write it once with a mixed reference (e.g. C9/C$9) so it could be filled down and across.",
+        "Percentage change = (current price / original price) − 1, formatted as a percentage (the value stays a decimal, e.g. 0.12). Write it once with a mixed reference (e.g. C9/C$9) so it could be filled down and across.",
       ],
       cells: S.cells, parts: S.parts,
       manual: [

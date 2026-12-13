@@ -62,7 +62,7 @@ const regression: DSection = (() => {
   const c: Record<string, Cell> = {};
   const first = 4, last = first + N1 - 1;
   const Y = `D${first}:D${last}`, X = `E${first}:E${last}`;
-  qn(c, 1, 2); table(c, "C2", "Table 1"); hint(c, "G2", "Chart here");
+  qn(c, 1, 2); table(c, "C2", "Table 1"); hint(c, "G2", "Chart here (Question 1). Put the Toolpak Regression output at cell R2.");
   table(c, "C3", "Day"); table(c, "D3", "Hot drinks sold"); table(c, "E3", "Temperature");
   col(c, "C", first, temp.map((_, i) => i + 1)); col(c, "D", first, drinks); col(c, "E", first, temp);
   const rB0 = last + 3, rB1 = rB0 + 2, rP = rB1 + 2;
@@ -83,9 +83,9 @@ const regression: DSection = (() => {
     items: [
       { kind: "lead", text: `Table 1 shows a sample of ${N1} days at a café, the number of hot drinks sold and the outside temperature at noon in °C.` },
       { kind: "q", n: 1, text: "Produce an appropriate chart in the space provided showing how the number of hot drinks sold depends on temperature. Include a trendline.", points: 3 },
-      { kind: "q", n: 2, text: `Find the y-intercept and slope for the line of best fit and use this to predict the number of hot drinks sold on a day when the temperature is ${TEMP0}°C.`, points: 3 },
-      { kind: "lead", text: "We will test a null hypothesis which claims that there is no linear relationship between temperature and hot drinks sold." },
-      { kind: "q", n: 3, text: `For a significance of α = ${ALPHA1} decide whether to reject (R) or don't reject (DR) the null hypothesis by performing a critical value test.`, points: 4 },
+      { kind: "q", n: 2, text: `Find the y-intercept and slope of the line of best fit (hot drinks sold is Y, temperature is X). Use them to predict the number of hot drinks sold on a day when the temperature is ${TEMP0}°C.`, points: 3 },
+      { kind: "lead", text: "We will test the null hypothesis that there is no linear relationship between temperature and hot drinks sold, i.e. H_{0}: true slope = 0 (a two-tailed test)." },
+      { kind: "q", n: 3, text: `Use the Regression tool of the Data Analysis Toolpak: Input Y Range = D3:D${last} (Hot drinks sold), Input X Range = E3:E${last} (Temperature), tick Labels, keep the default 95% confidence level (leave the Confidence Level box unticked), and set the Output Range to cell R2. With α = ${ALPHA1}, perform a critical value test and decide whether to reject (R) or don't reject (DR) the null hypothesis.`, points: 4 },
     ],
     cells: c,
     questions: [
@@ -122,7 +122,7 @@ const regression: DSection = (() => {
           }),
           part({
             label: "test statistic", cell: D(2), tone: "blue", answer: t, formula: `=SLOPE(${Y},${X})/(STEYX(${Y},${X})/SQRT(DEVSQ(${X})))`,
-            explain: "t = Temperature coefficient ÷ its Standard Error, from your Toolpak regression output (the Spring 2026 key: =L40/M40). Without the Toolpak: SLOPE ÷ (STEYX/√DEVSQ(X)). It equals the report's t Stat for Temperature.",
+            explain: "t = Temperature coefficient ÷ its Standard Error, from your Toolpak regression output: with the output at R2 that is =S19/T19 (the Spring 2026 key: =L40/M40). Without the Toolpak: SLOPE ÷ (STEYX/√DEVSQ(X)). It equals the report's t Stat for Temperature.",
             traps: [{ value: o.t[0], why: "Used the Intercept row: the test is about the slope (the Temperature row)." }, { value: -t, why: "Lost the sign: the slope is negative, so t is negative." }],
           }),
           part({
@@ -215,11 +215,11 @@ const residual: DSection = (() => {
     tab: "Residual analysis", title: "Residual analysis",
     items: [
       { kind: "lead", text: `Table 2 shows the number of hours of training that ${N2} new employees at a warehouse received and the number of orders each of them packed in their first week.` },
-      { kind: "q", n: 4, text: "Find the y-intercept and slope of the line of best fit showing how the number of orders packed depends on hours of training. Enter them into cells E2 and E3.", points: 2 },
+      { kind: "q", n: 4, text: `Find the y-intercept and slope of the line of best fit showing how the number of orders packed (Y) depends on hours of training (X). Enter them into cells E2 and E3. You may use a trendline, INTERCEPT and SLOPE, or the Regression tool of the Data Analysis Toolpak (Input Y Range = E${top}:E${last}, Input X Range = D${top}:D${last}, tick Labels, keep the default 95% confidence level, Output Range = cell Z2).`, points: 2 },
       { kind: "q", n: 5, text: "What is the R-squared score for this regression?", points: 1 },
-      { kind: "q", n: 6, text: "Using your y-intercept and slope, complete the entries in Table 2.", points: 3 },
+      { kind: "q", n: 6, text: "Using your y-intercept and slope in E2 and E3, complete the Prediction and Residuals columns of Table 2.", points: 3 },
       { kind: "q", n: 7, text: "Is a simple regression model an appropriate model for this data? Write Yes or No, and write which of the LINE assumptions is most clearly not satisfied (write None if they all hold).", points: 2 },
-      { kind: "q", n: 8, text: "In the space provided produce a predictor-residual chart and, using the Data Analysis Toolpak, a histogram of the residuals.", points: 2 },
+      { kind: "q", n: 8, text: `In the space to the right of Table 2 (from I7), produce a predictor-residual chart (hours of training on the horizontal axis, residuals on the vertical axis). Then use the Histogram tool of the Data Analysis Toolpak to make a histogram of the residuals: type a column of bin values in blank cells, set Input Range = G${first}:G${last} (the residuals, without the header, so leave Labels unticked), Bin Range = your bin column, Output Range = a blank cell to the right of Table 2, and tick Chart Output.`, points: 2 },
     ],
     cells: c,
     questions: [
@@ -289,7 +289,7 @@ const multiple: DSection = (() => {
   const c: Record<string, Cell> = {};
   qn(c, 9, 3); table(c, "C3", "Table 3");
   const top = 4, first = 5, last = first + N3 - 1;
-  ["Rep", "Works", "Sales (Y)", "Experience (X1)", "Dummy (X2)"].forEach((t, j) => table(c, `${"CDEFG"[j]}${top}`, t));
+  ["Rep", "Works", "Sales ($000) (Y)", "Experience (years) (X1)", "Dummy (X2)"].forEach((t, j) => table(c, `${"CDEFG"[j]}${top}`, t));
   col(c, "C", first, exp.map((_, i) => i + 1)); col(c, "D", first, work, "left"); col(c, "E", first, sales); col(c, "F", first, exp);
   hint(c, "I3", "Regression output here (Question 10): output it to cell I4");
   const r10 = last + 3;
@@ -300,7 +300,7 @@ const multiple: DSection = (() => {
   qn(c, 11, r11); label(c, `C${r11}`, "Predicted sales");
   const r12 = r11 + 2;
   qn(c, 12, r12);
-  ["alpha", "degrees of freedom", "standard error (dummy)", "test statistic", "p value", "decision"].forEach((l, i) => label(c, `C${r12 + i}`, l));
+  ["alpha", "degrees of freedom", "standard error (dummy)", "test statistic", "p-value", "decision"].forEach((l, i) => label(c, `C${r12 + i}`, l));
   hint(c, `F${r12 + 5}`, "Write R for reject and DR for don't reject");
   const E = (r: number) => `E${r}`;
   const dummies: DPart[] = d.map((v, i) => part({
@@ -314,9 +314,9 @@ const multiple: DSection = (() => {
     items: [
       { kind: "lead", text: `Table 3 shows the monthly sales (in thousands of USD) of ${N3} sales representatives at a company, their years of experience and whether they work remotely or in the office. We wish to include a dummy variable to record whether a sales representative works remotely.` },
       { kind: "q", n: 9, text: "Implement this variable by completing the entries in Table 3. The dummy should be 1 for Remote and 0 for Office.", points: 1 },
-      { kind: "q", n: 10, text: "Perform a multiple regression analysis using the Data Toolpak and output the results in cell I4. Write the intercept and the two coefficients into the cells provided.", points: 3 },
-      { kind: "q", n: 11, text: `What monthly sales does the multiple regression model predict for a remote sales representative with ${EXP0} years of experience?`, points: 2 },
-      { kind: "q", n: 12, text: `Test the null hypothesis that working remotely makes no difference to monthly sales, i.e. H_{0}: the coefficient of the dummy variable is zero, with α = ${ALPHA3}.`, points: 3 },
+      { kind: "q", n: 10, text: `Perform a multiple regression analysis using the Regression tool of the Data Analysis Toolpak: Input Y Range = E${top}:E${last} (Sales), Input X Range = F${top}:G${last} (Experience and Dummy together), tick Labels, keep the default 95% confidence level, and set the Output Range to cell I4. Write the intercept and the two coefficients into the cells provided.`, points: 3 },
+      { kind: "q", n: 11, text: `What monthly sales (in thousands of USD) does the multiple regression model predict for a remote sales representative with ${EXP0} years of experience?`, points: 2 },
+      { kind: "q", n: 12, text: `Test the null hypothesis that working remotely makes no difference to monthly sales, i.e. H_{0}: the dummy's true coefficient = 0 (a two-tailed test), with α = ${ALPHA3}. Use the standard error of the dummy from your regression output.`, points: 3 },
     ],
     cells: c,
     questions: [
@@ -355,7 +355,7 @@ const multiple: DSection = (() => {
             explain: "t = dummy coefficient ÷ its standard error, as in the Spring 2026 slope test (=L40/M40). It equals the output's t Stat for the dummy.",
           }),
           part({
-            label: "p value", cell: E(r12 + 4), tone: "blue", answer: p2, format: "prob", formula: sign(t2, E(r12 + 3), E(r12 + 1)),
+            label: "p-value", cell: E(r12 + 4), tone: "blue", answer: p2, format: "prob", formula: sign(t2, E(r12 + 3), E(r12 + 1)),
             explain: `${t2 < 0 ? "t is negative, so p = 2*T.DIST(t, df, TRUE)" : "t is positive, so p = 2*(1-T.DIST(t, df, TRUE))"} on n − 3 df. It matches the output's P-value for the dummy.`,
             traps: [{ value: p2 / 2, why: "Forgot to double: the test is two-tailed." }, { value: pTwo(t2, N3 - 2), why: "Used n − 2 degrees of freedom; with two X variables use n − 3." }],
           }),

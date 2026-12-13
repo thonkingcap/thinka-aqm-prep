@@ -206,8 +206,8 @@ const desc: DSection = (() => {
   w.skip();
   // ---- Q4 ----
   w.ask(4,
-    "Complete the Frequency column of Table 2 with exactly the counts that the Data Analysis",
-    "Toolpak's Histogram tool gives for these bins. Use COUNTIF or COUNTIFS. [2]",
+    "Complete the Frequency column of Table 2 (N5:N13) with exactly the counts that the Data",
+    "Analysis Toolpak's Histogram tool would give for these bins. Use COUNTIF or COUNTIFS. [2]",
   );
   w.skip();
   // ---- Q5 ----
@@ -242,7 +242,7 @@ const desc: DSection = (() => {
       { kind: "q", n: 1, text: "Find the mean, the median and the standard deviation of the fares, and their first and third quartiles.", points: 3 },
       { kind: "q", n: 2, text: "Find the interquartile range and the limits Q1 − 1.5·IQR and Q3 + 1.5·IQR, and count the fares that are outliers by this rule. Then find the Z-score of the highest fare and count the fares that are extreme outliers (a Z-score greater than 3 or less than −3).", points: 3 },
       { kind: "q", n: 3, text: "Your two counts in Question 2 are different. Which fares does each rule pick out, and why can the two rules disagree on the same data?", points: 2 },
-      { kind: "q", n: 4, text: "Complete the Frequency column of Table 2 with exactly the counts that the Data Analysis Toolpak's Histogram tool gives for these bins. Use COUNTIF or COUNTIFS.", points: 2 },
+      { kind: "q", n: 4, text: "Complete the Frequency column of Table 2 (N5:N13) with exactly the counts that the Data Analysis Toolpak's Histogram tool would give for these bins. Use COUNTIF or COUNTIFS.", points: 2 },
       { kind: "q", n: 5, text: "Which describes the histogram of the fares best? A. Symmetric and unimodal. B. Unimodal and right-skewed. C. Unimodal and left-skewed. D. Bimodal.", points: 1 },
       { kind: "q", n: 6, text: "Compare the mean and the median of the fares. What do they tell you about the shape of the data, and why?", points: 1 },
     ],
@@ -361,7 +361,7 @@ const lin: DSection = (() => {
     "demand are linear in the price.",
   );
   w.skip();
-  w.ask(11, "Find the slopes of the supply and the demand lines, the equilibrium price, and the number of", "jars sold at that price. [2]");
+  w.ask(11, "Find the slopes of the supply and the demand lines (jars per $1 of price), the equilibrium", "price, and the number of jars sold at that price. [2]");
   const a11 = { d: w.ans("Supply slope"), b: w.ans("Demand slope"), pe: w.ans("Equilibrium price"), qe: w.ans("Equilibrium quantity") };
   w.skip();
   // ---- Q12 ----
@@ -386,7 +386,7 @@ const lin: DSection = (() => {
       { kind: "q", n: 9, text: `(a) How much profit does the stall make in a month in which it sells ${S.qP} jars? If it is a loss, make your answer negative. (b) What is the least number of jars the stall must sell in a month to make a profit? (c) In a quiet month the stall sells only ${S.qLow} jars. What price per jar would make it exactly break even that month?`, points: 3 },
       { kind: "q", n: 10, text: "Explain what the slope and the intercept of the stall's total cost line mean for the stall.", points: 2 },
       { kind: "lead", text: "Table 5 shows, at two prices, how many jars of honey all the market's honey stalls together are willing to supply each Saturday, and how many jars buyers want. Assume both supply and demand are linear in the price." },
-      { kind: "q", n: 11, text: "Find the slopes of the supply and the demand lines, the equilibrium price, and the number of jars sold at that price.", points: 2 },
+      { kind: "q", n: 11, text: "Find the slopes of the supply and the demand lines (jars per $1 of price), the equilibrium price, and the number of jars sold at that price.", points: 2 },
       { kind: "q", n: 12, text: `If every honey stall charged ${money(S.pHigh)} a jar, would there be a shortage or a surplus of honey? Explain.`, points: 1 },
     ],
     cells: c, widths: { ...WIDTHS, 9: 10, 10: 13, 11: 15 },
@@ -478,17 +478,17 @@ const prob: DSection = (() => {
   w.say(
     "Table 7 gives the probability that a ride booked through the app is of each type and is taken",
     "by day or at night. For example, the probability that a ride is a Standard ride taken by day is",
-    `${JOINT[0][0]}. Let N be the event that a ride is at night, XL that it is an XL ride and S that it`,
-    "is a Shared ride.",
+    `${JOINT[0][0]}. Write Night for the event that a ride is taken at night, XL for the event that it`,
+    "is an XL ride, and Shared for the event that it is a Shared ride.",
   );
   w.skip();
-  w.ask(15, "Find Pr(N), Pr(XL or N) and Pr(N given S). Are the events XL and N independent? [3]");
-  const a15 = { n: w.ans("Pr(N)"), or: w.ans("Pr(XL or N)"), g: w.ans("Pr(N given S)"), ind: w.ans("Independent?", "Write Yes or No") };
+  w.ask(15, "Find Pr(Night), Pr(XL or Night) and Pr(Night given Shared). Are XL and Night independent? [3]");
+  const a15 = { n: w.ans("Pr(Night)"), or: w.ans("Pr(XL or Night)"), g: w.ans("Pr(Night given Shared)"), ind: w.ans("Independent?", "Write Yes or No") };
   w.skip();
   // ---- Q16 ----
   w.ask(16,
-    "A manager says: \"Shared rides at night are rare, so S and N are mutually exclusive, and that is",
-    "the same as being independent.\" Explain what is wrong with this. [2]",
+    "A manager says: \"Shared rides at night are rare, so Shared and Night are mutually exclusive,",
+    "and that is the same as being independent.\" Explain what is wrong with this. [2]",
   );
   const a16 = w.box("Your answer");
   w.skip();
@@ -530,13 +530,13 @@ const prob: DSection = (() => {
       { kind: "lead", text: "The number of passengers X on a ride booked through the ride-share app is a random variable with the probability distribution in Table 6." },
       { kind: "q", n: 13, text: "Find E[X]. Then complete the last column of Table 6 and use it to find Var[X] and the standard deviation of X.", points: 3 },
       { kind: "q", n: 14, text: `No ride carries ${r2(EX)} passengers. So what does your E[X] tell the company?`, points: 1 },
-      { kind: "lead", text: "Table 7 gives the probability that a ride booked through the app is of each type and is taken by day or at night. Let N be the event that a ride is at night, XL that it is an XL ride and S that it is a Shared ride." },
-      { kind: "q", n: 15, text: "Find Pr(N), Pr(XL or N) and Pr(N given S). Are the events XL and N independent?", points: 3 },
-      { kind: "q", n: 16, text: "A manager says: \"Shared rides at night are rare, so S and N are mutually exclusive, and that is the same as being independent.\" Explain what is wrong with this.", points: 2 },
+      { kind: "lead", text: "Table 7 gives the probability that a ride booked through the app is of each type and is taken by day or at night. Write Night for the event that a ride is taken at night, XL for the event that it is an XL ride, and Shared for the event that it is a Shared ride." },
+      { kind: "q", n: 15, text: "Find Pr(Night), Pr(XL or Night) and Pr(Night given Shared). Are the events XL and Night independent?", points: 3 },
+      { kind: "q", n: 16, text: "A manager says: \"Shared rides at night are rare, so Shared and Night are mutually exclusive, and that is the same as being independent.\" Explain what is wrong with this.", points: 2 },
       { kind: "lead", text: `A pharmacy recorded ${N8} prescriptions picked at random from last month. Table 8 shows whether each was a new prescription or a refill, how the customer paid, and how many minutes the customer waited for it. Use the empirical probabilities implied by the sample.` },
       { kind: "q", n: 17, text: `Find the probability that a prescription is a refill, the probability that a customer pays cash given that the prescription is new, and the probability that a customer waits more than ${WCUT} minutes.`, points: 3 },
     ],
-    cells: c, widths: { ...WIDTHS, 9: 9, 10: 11, 11: 12, 12: 11 },
+    cells: c, widths: { ...WIDTHS, 2: 23, 9: 9, 10: 11, 11: 12, 12: 11 },
     questions: [
       { n: 13, points: 3, lesson: 9, title: "E[X], Var[X] and the standard deviation", parts: [
         part({ label: "E[X]", cell: a13.e, tone: "blue", answer: EX, formula: "=SUMPRODUCT(J5:J8,K5:K8)", explain: `E[X] = Σ x·Pr(X=x) = SUMPRODUCT(values, probabilities) = ${r4(EX)}.`,
@@ -544,7 +544,7 @@ const prob: DSection = (() => {
         ...colParts,
         part({ label: "Var[X]", cell: a13.v, tone: "blue", answer: VX, formula: "=SUMPRODUCT(L5:L8,K5:K8)", explain: `Var[X] = Σ (x − E[X])²·Pr(X=x) = ${r4(VX)}.`,
           traps: [{ value: EX2, why: "That is E[X²]; Var[X] = Σ (x − E[X])²·Pr(X=x)." }, { value: sum(PASS_X.map((x) => (x - EX) ** 2)), why: "Added the (x − E[X])² column without weighting by the probabilities." }] }),
-        part({ label: "Std dev of X", cell: a13.s, tone: "blue", answer: Math.sqrt(VX), formula: `=SQRT(${a13.v})`, explain: `SD = √Var[X] = ${r4(Math.sqrt(VX))}.`,
+        part({ label: "Std dev of X", cell: a13.s, tone: "blue", answer: Math.sqrt(VX), formula: `=SQRT(${a13.v})`, explain: `Standard deviation = √Var[X] = ${r4(Math.sqrt(VX))}.`,
           traps: [{ value: VX, why: "That is the variance; the standard deviation is its square root." }] }),
       ] },
       { n: 14, points: 1, lesson: 9, title: "What E[X] means", parts: [
@@ -557,21 +557,21 @@ const prob: DSection = (() => {
           explain: "Lesson 9: the simulated average of many trials gets close to E[X] (his 1000 dice rolls averaged 3.574 against 3.5)." },
       ] },
       { n: 15, points: 3, lesson: 9, title: "Not, or, given and independence", parts: [
-        part({ label: "Pr(N)", cell: a15.n, tone: "blue", answer: pN, formula: `=SUM(L${rS}:L${rSh})`, explain: `Add the Night column: ${JOINT.map((r) => r[1]).join(" + ")} = ${r4(pN)}.`,
+        part({ label: "Pr(Night)", cell: a15.n, tone: "blue", answer: pN, formula: `=SUM(L${rS}:L${rSh})`, explain: `Add the Night column: ${JOINT.map((r) => r[1]).join(" + ")} = ${r4(pN)}.`,
           traps: [{ value: JOINT[0][1], why: "That is only Standard rides at night; add the whole Night column." }] }),
-        part({ label: "Pr(XL or N)", cell: a15.or, tone: "blue", answer: pXLorN, formula: `=K${rXL}+L${rXL}+${a15.n}-L${rXL}`, explain: `Pr(XL) + Pr(N) − Pr(XL and N) = ${r4(pXL)} + ${r4(pN)} − ${JOINT[1][1]} = ${r4(pXLorN)}.`,
-          traps: [{ value: pXL + pN, why: "Counted XL rides at night twice: subtract Pr(XL and N)." }, { value: JOINT[1][1], why: "That is Pr(XL and N), not 'or'." }] }),
-        part({ label: "Pr(N given S)", cell: a15.g, tone: "blue", answer: pNgS, formula: `=L${rSh}/(K${rSh}+L${rSh})`, explain: `Pr(S and N)/Pr(S) = ${JOINT[2][1]}/${r4(pS)} = ${r4(pNgS)}.`,
-          traps: [{ value: JOINT[2][1], why: "That is Pr(S and N); divide by Pr(S)." }, { value: JOINT[2][1] / pN, why: "That is Pr(S given N): divide by Pr(S), the event you are given." }] }),
+        part({ label: "Pr(XL or Night)", cell: a15.or, tone: "blue", answer: pXLorN, formula: `=K${rXL}+L${rXL}+${a15.n}-L${rXL}`, explain: `Pr(XL) + Pr(Night) − Pr(XL and Night) = ${r4(pXL)} + ${r4(pN)} − ${JOINT[1][1]} = ${r4(pXLorN)}.`,
+          traps: [{ value: pXL + pN, why: "Counted XL rides at night twice: subtract Pr(XL and Night)." }, { value: JOINT[1][1], why: "That is Pr(XL and Night), not 'or'." }] }),
+        part({ label: "Pr(Night given Shared)", cell: a15.g, tone: "blue", answer: pNgS, formula: `=L${rSh}/(K${rSh}+L${rSh})`, explain: `Pr(Shared and Night)/Pr(Shared) = ${JOINT[2][1]}/${r4(pS)} = ${r4(pNgS)}.`,
+          traps: [{ value: JOINT[2][1], why: "That is Pr(Shared and Night); divide by Pr(Shared)." }, { value: JOINT[2][1] / pN, why: "That is Pr(Shared given Night): divide by Pr(Shared), the event you are given." }] }),
         { label: "Independent?", cell: a15.ind, tone: "pink", options: YN, answer: indep ? "Yes" : "No", formula: indep ? "\"Yes\"" : "\"No\"",
-          explain: `Pr(XL and N) = ${JOINT[1][1]} and Pr(XL)·Pr(N) = ${r4(pXL)} × ${r4(pN)} = ${r4(pXL * pN)}: ${indep ? "equal, so independent (Pr(N given XL) = 0.4 = Pr(N))" : "not equal, so not independent"}.` },
+          explain: `Pr(XL and Night) = ${JOINT[1][1]} and Pr(XL)·Pr(Night) = ${r4(pXL)} × ${r4(pN)} = ${r4(pXL * pN)}: ${indep ? `equal, so independent (Pr(Night given XL) = ${r4(JOINT[1][1] / pXL)} = Pr(Night))` : "not equal, so not independent"}.` },
       ] },
       { n: 16, points: 2, lesson: 9, title: "Mutually exclusive vs independent", parts: [
         { label: "Mutually exclusive vs independent", cell: a16.cell, box: a16.box, tone: "pink", formula: "",
-          answer: `Both claims are wrong. Mutually exclusive means Pr(S and N) = 0, but Pr(S and N) = ${JOINT[2][1]}: rare is not impossible. Independent means Pr(N given S) = Pr(N), but Pr(N given S) = ${r2(pNgS)} while Pr(N) = ${r2(pN)}, so S and N are dependent: a shared ride is less likely to be at night. The two ideas are different (mutually exclusive events with positive probabilities are never independent).`,
+          answer: `Both claims are wrong. Mutually exclusive means Pr(Shared and Night) = 0, but Pr(Shared and Night) = ${JOINT[2][1]}: rare is not impossible. Independent means Pr(Night given Shared) = Pr(Night), but Pr(Night given Shared) = ${r2(pNgS)} while Pr(Night) = ${r2(pN)}, so Shared and Night are dependent: a shared ride is less likely to be at night. The two ideas are different (mutually exclusive events with positive probabilities are never independent).`,
           written: [
-            `Not mutually exclusive: Pr(S and N) = ${JOINT[2][1]} ≠ 0 (rare is not impossible)`,
-            `Not independent: Pr(N given S) = ${r2(pNgS)} ≠ Pr(N) = ${r2(pN)} (or Pr(S)·Pr(N) = ${r4(pS * pN)} ≠ ${JOINT[2][1]})`,
+            `Not mutually exclusive: Pr(Shared and Night) = ${JOINT[2][1]} ≠ 0 (rare is not impossible)`,
+            `Not independent: Pr(Night given Shared) = ${r2(pNgS)} ≠ Pr(Night) = ${r2(pN)} (or Pr(Shared)·Pr(Night) = ${r4(pS * pN)} ≠ ${JOINT[2][1]})`,
             "The two ideas are different: mutually exclusive is Pr(A and B) = 0, independent is Pr(A given B) = Pr(A)",
           ],
           explain: "Lesson 9: mutually exclusive if Pr(A and B) = 0; independent if Pr(A given B) = Pr(A)." },
@@ -604,9 +604,9 @@ const normal: DSection = (() => {
 
   // ---- Q18 ----
   w.say(
-    "From a year of records, the pharmacy in Table 8 (Probability tab) knows that the time a customer",
-    `waits for a prescription is normally distributed with mean ${WMU} minutes and standard deviation ${WSD}`,
-    "minutes. The mean and standard deviation are in K3 and K4.",
+    "From a year of records, the pharmacy in Table 8 (Probability tab) knows that the time X, in",
+    `minutes, that a customer waits for a prescription is normally distributed with mean ${WMU} minutes`,
+    `and standard deviation ${WSD} minutes. The mean and standard deviation are in K3 and K4.`,
   );
   w.skip();
   w.ask(18,
@@ -652,7 +652,7 @@ const normal: DSection = (() => {
   return {
     tab: "Normal distribution", title: "Normal distribution",
     items: [
-      { kind: "lead", text: `From a year of records, the pharmacy in Table 8 knows that the time a customer waits for a prescription is normally distributed with mean ${WMU} minutes and standard deviation ${WSD} minutes.` },
+      { kind: "lead", text: `From a year of records, the pharmacy in Table 8 knows that the time X, in minutes, that a customer waits for a prescription is normally distributed with mean ${WMU} minutes and standard deviation ${WSD} minutes.` },
       { kind: "q", n: 18, text: `What is the probability that a customer waits less than ${LO} minutes? More than ${WCUT} minutes? Between ${LO} and ${WCUT} minutes? If ${K} customers' waits are independent, what is the probability that all ${K} wait less than ${WCUT} minutes?`, points: 3 },
       { kind: "q", n: 19, text: `A customer waited ${ZW} minutes. What is the Z-score of this wait? The pharmacy gives a voucher to the 5% of customers who wait the longest. How long must a customer wait to get one?`, points: 2 },
       { kind: "q", n: 20, text: `Without Excel: about what percentage of customers wait between ${WMU - 2 * WSD} and ${WMU + 2 * WSD} minutes? A. About 50%. B. About 68%. C. About 95%. D. About 99.7%.`, points: 1 },

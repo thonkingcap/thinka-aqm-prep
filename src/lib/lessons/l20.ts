@@ -95,8 +95,8 @@ const penalty: BlockMaker = {
     const P = T.cols["prediction (ŷ)"].c, E = T.cols["residual (ε)"].c, X = T.cols[ctx.x].c, Y = T.cols[ctx.y].c;
     const L = "H", A = "K";
     S.header(`${L}${top}`, "Question").header(`${A}${top}`, "Your answer");
-    S.label(`${L}${top + 1}`, "Your guess: y-intercept β₀").given(`${A}${top + 1}`, g0);
-    S.label(`${L}${top + 2}`, "Your guess: slope β₁").given(`${A}${top + 2}`, g1);
+    S.label(`${L}${top + 1}`, "Guessed line: y-intercept β₀").given(`${A}${top + 1}`, g0);
+    S.label(`${L}${top + 2}`, "Guessed line: slope β₁").given(`${A}${top + 2}`, g1);
     for (let i = 0; i < n; i++) {
       const r = T.first + i;
       put(S, null, {
@@ -113,7 +113,7 @@ const penalty: BlockMaker = {
     const er = `${E}${T.first}:${E}${T.last}`;
     const rSSE = top + 4, rB0 = top + 6, rB1 = top + 7, rBest = top + 8, rDiff = top + 9, rX0 = top + 11, rP = top + 12;
     put(S, `${L}${rSSE}`, {
-      label: "Penalty score of your guess: SSE", cell: `${A}${rSSE}`, answer: gSSE, formula: `=SUMPRODUCT(${er},${er})`,
+      label: "Penalty score of the guessed line: SSE", cell: `${A}${rSSE}`, answer: gSSE, formula: `=SUMPRODUCT(${er},${er})`,
       explain: "SSE = Σ(yᵢ − ŷᵢ)², the squared sum of the residuals. His way: SUMPRODUCT with the residual column highlighted twice (=SUMSQ of the column gives the same).",
       traps: [{ value: gRes.reduce((s, e) => s + e, 0), why: "That is the plain sum of the residuals; SSE squares each one first." }, { value: devsq(y), why: "That is SST, the total variation of y." }],
     });
@@ -127,7 +127,7 @@ const penalty: BlockMaker = {
     });
     S.label(`${L}${rBest}`, "SSE of the least squares line (Toolpak: ANOVA Residual SS)").given(`${A}${rBest}`, o.sse);
     put(S, `${L}${rDiff}`, {
-      label: "How much bigger is your guess's SSE than the least squares SSE?", cell: `${A}${rDiff}`, answer: gSSE - o.sse, formula: `=${A}${rSSE}-${A}${rBest}`,
+      label: "How much bigger is the guessed line's SSE than the least squares SSE?", cell: `${A}${rDiff}`, answer: gSSE - o.sse, formula: `=${A}${rSSE}-${A}${rBest}`,
       explain: "Always zero or more: the least squares line minimizes the penalty score SSE, so any other line scores worse.",
     });
     const x0 = pickX0(rng, x, ctx.xd);
@@ -142,7 +142,7 @@ const penalty: BlockMaker = {
       text: [
         `${ctx.who} ${n} ${UNITS[ctx.xs]}: ${ctx.x} (x) and ${ctx.y} (y), in B${top}:D${T.last}. Someone guessed a line: the y-intercept and slope in ${A}${top + 1}:${A}${top + 2}.`,
         `Complete the prediction and residual columns (${P}${T.first}:${E}${T.last}) for the guessed line, then its penalty score SSE.`,
-        "Then find the least squares line and compare its SSE (given) with your guess's. Formulas only, no rounding.",
+        `Then find the least squares line and compare its SSE (given in ${A}${rBest}) with the guessed line's. Formulas only, no rounding.`,
       ],
       cells: S.cells, parts: S.parts,
       manual: [

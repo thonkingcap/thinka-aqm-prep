@@ -15,7 +15,7 @@
 //                               16 T test, σ unknown, left tail (L17)  17 Type I and II errors in context (L16, written)
 //   Two-sample tests [12]       18 Toolpak z test, variances known, one tail (L18)  19 pooled T test (L18)
 //                               20 why 18 and 19 differ (L18, written)  21 the D column (L18)
-//                               22 paired T test on D with H0 : μ ≤ 4 and partial credit (L18)  23 x̄ > 4 is not enough (L18, written)
+//                               22 paired T test on D with H₀ : μ ≤ 4 and partial credit (L18)  23 x̄ > 4 is not enough (L18, written)
 // About 32 points of Excel work, 12 of written explanation and 1 multiple choice; 24 of the 45 points on Lessons 16–18.
 // Settings: a hospital lab's turnaround times, a vending-machine operator's fill volumes, a gig-delivery app's courier
 // earnings, a language-learning app's before/after test scores. Every number is fixed by a mulberry32 seed
@@ -98,7 +98,7 @@ const T1 = (() => {
   throw new Error("genu2: no turnaround data");
 })();
 // Table 2: fill volumes (ml) of 16 cups from one vending machine. Maker's σ = 5, nominal fill 300. The 95% interval
-// (σ known) contains 300, but the right-tailed Z test of H0 : μ ≤ 300 rejects; the χ² test of H0 : σ² ≤ 25 does not.
+// (σ known) contains 300, but the right-tailed Z test of H₀ : μ ≤ 300 rejects; the χ² test of H₀ : σ² ≤ 25 does not.
 const MU2 = 300, SIG2 = 5, V2 = SIG2 * SIG2, N2 = 16;
 const T2 = (() => {
   const rng = mulberry32(202691021);
@@ -114,7 +114,7 @@ const T2 = (() => {
   throw new Error("genu2: no fill data");
 })();
 // Table 3: hourly earnings ($) of 18 couriers. The app claims $24. The 90% t interval lies wholly below 24 and the
-// left-tailed T test of H0 : μ ≥ 24 rejects at 5% (the two must agree).
+// left-tailed T test of H₀ : μ ≥ 24 rejects at 5% (the two must agree).
 const CLAIM = 24, N3 = 18;
 const T3 = (() => {
   const rng = mulberry32(202691022);
@@ -129,7 +129,7 @@ const T3 = (() => {
   throw new Error("genu2: no earnings data");
 })();
 // Table 4: turnaround times (min) of urgent potassium tests, 14 on the old analyser and 12 on the new one. Records
-// say σ = 7 for both. The Toolpak z test of H0 : μ_Old ≤ μ_New rejects; the pooled T test (S_p > 7) does not.
+// say σ = 7 for both. The Toolpak z test of H₀ : μ_Old ≤ μ_New rejects; the pooled T test (S_p > 7) does not.
 const SIG4 = 7, VAR4 = SIG4 * SIG4, NO = 14, NN = 12;
 const T4 = (() => {
   const rng = mulberry32(202691023);
@@ -147,8 +147,8 @@ const T4 = (() => {
   throw new Error("genu2: no analyser data");
 })();
 // Table 5: placement-test scores (out of 100) of 12 learners before and after eight weeks on a language app. The app
-// claims a gain of more than 4 points: the paired T test of H0 : μ ≤ 4 does not reject, although x̄_D > 4 (and a test
-// of H0 : μ ≤ 0 would reject easily). The partial-credit values x̄ = 6, S = 10 give the same decision.
+// claims a gain of more than 4 points: the paired T test of H₀ : μ ≤ 4 does not reject, although x̄_D > 4 (and a test
+// of H₀ : μ ≤ 0 would reject easily). The partial-credit values x̄ = 6, S = 10 give the same decision.
 const N5 = 12, MU5 = 4, FB_MEAN = 6, FB_SD = 10;
 const T5 = (() => {
   const rng = mulberry32(202691024);
@@ -520,11 +520,15 @@ const ht: DSection = (() => {
 
   // ---- Q12 ----
   w.say(
-    `Table 2 again shows the fill volumes, in ml, of the ${N2} cups from the operator's machine. The operator`,
-    `suspects that the machine is overfilling, giving away drink, but continues to trust σ = ${SIG2} ml.`,
+    `Table 2 again shows the fill volumes, in ml, of the ${N2} cups from the operator's machine. The`,
+    `operator suspects that the machine is overfilling, giving away drink, but continues to trust`,
+    `σ = ${SIG2} ml.`,
   );
   w.skip();
-  w.ask(12, `Test the null hypothesis H0 : μ ≤ ${MU2} with α = 0.05. [3]`);
+  w.ask(12,
+    `Test the null hypothesis H₀ : μ ≤ ${MU2} with α = 0.05, where μ is the machine's true mean fill`,
+    "volume in ml. [3]",
+  );
   const q12 = { n: w.ans("n"), a: w.ans("alpha"), st: w.ans("Test statistic"), cv: w.ans("Critical value"), p: w.ans("p-value"), d: w.ans("Decision", RDR) };
   w.skip();
   // ---- Q13 ----
@@ -540,7 +544,10 @@ const ht: DSection = (() => {
     "make the fill volumes more variable. Assume the fill volumes are normally distributed.",
   );
   w.skip();
-  w.ask(14, `Use Table 2 to test the null hypothesis H0 : σ² ≤ ${V2} with α = 0.05. [3]`);
+  w.ask(14,
+    `Use Table 2 to test the null hypothesis H₀ : σ² ≤ ${V2} with α = 0.05, where σ² is the true`,
+    "variance of the machine's fill volumes. [3]",
+  );
   const q14 = { n: w.ans("n"), a: w.ans("alpha"), v: w.ans("Sample variance"), st: w.ans("Test statistic"), cv: w.ans("Critical value"), p: w.ans("p-value"), d: w.ans("Decision", RDR) };
   w.skip();
   // ---- Q15 ----
@@ -558,7 +565,10 @@ const ht: DSection = (() => {
     "about the true mean or the true standard deviation of couriers' hourly earnings.",
   );
   w.skip();
-  w.ask(16, `Test the null hypothesis H0 : μ ≥ ${CLAIM} with α = 0.05. [3]`);
+  w.ask(16,
+    `Test the null hypothesis H₀ : μ ≥ ${CLAIM} with α = 0.05, where μ is the true mean hourly earnings`,
+    "of the app's couriers. [3]",
+  );
   const q16 = { n: w.ans("n"), a: w.ans("alpha"), st: w.ans("Test statistic"), cv: w.ans("Critical value"), p: w.ans("p-value"), d: w.ans("Decision", RDR) };
   w.skip();
   // ---- Q17 ----
@@ -575,13 +585,13 @@ const ht: DSection = (() => {
     tab: "Hypothesis testing", title: "Hypothesis testing",
     items: [
       { kind: "lead", text: `Table 2 again shows the fill volumes, in ml, of the ${N2} cups from the operator's machine. The operator suspects that the machine is overfilling, giving away drink, but continues to trust σ = ${SIG2} ml.` },
-      { kind: "q", n: 12, text: `Test the null hypothesis H_{0} : μ ≤ ${MU2} with α = 0.05.`, points: 3 },
+      { kind: "q", n: 12, text: `Test the null hypothesis H_{0} : μ ≤ ${MU2} with α = 0.05, where μ is the machine's true mean fill volume in ml.`, points: 3 },
       { kind: "q", n: 13, text: `Your 95% interval in Question 6 contains ${MU2} ml. Must your decision in Question 12 then be DR? Explain your answer.`, points: 1 },
       { kind: "lead", text: `The operator now wonders whether the maker's σ = ${SIG2} ml can still be trusted: a worn valve would make the fill volumes more variable. Assume the fill volumes are normally distributed.` },
-      { kind: "q", n: 14, text: `Use Table 2 to test the null hypothesis H_{0} : σ^{2} ≤ ${V2} with α = 0.05.`, points: 3 },
+      { kind: "q", n: 14, text: `Use Table 2 to test the null hypothesis H_{0} : σ^{2} ≤ ${V2} with α = 0.05, where σ^{2} is the true variance of the machine's fill volumes.`, points: 3 },
       { kind: "q", n: 15, text: `Does your decision in Question 14 prove that σ = ${SIG2} ml? Explain your answer.`, points: 1 },
       { kind: "lead", text: `Table 3 again shows the hourly earnings, in $, of the ${N3} couriers. A consumer group suspects that the app's claim that couriers "earn $${CLAIM} an hour on average" is too high. Nothing is known about the true mean or the true standard deviation of couriers' hourly earnings.` },
-      { kind: "q", n: 16, text: `Test the null hypothesis H_{0} : μ ≥ ${CLAIM} with α = 0.05.`, points: 3 },
+      { kind: "q", n: 16, text: `Test the null hypothesis H_{0} : μ ≥ ${CLAIM} with α = 0.05, where μ is the true mean hourly earnings of the app's couriers.`, points: 3 },
       { kind: "q", n: 17, text: "(a) In the context of Question 16, what would a Type I error be? And a Type II error? (b) Given your decision in Question 16, which of these two errors could you have made? Explain.", points: 2 },
     ],
     cells: c, widths: WIDTHS,
@@ -593,13 +603,13 @@ const ht: DSection = (() => {
           explain: `σ = ${SIG2} is trusted, so Z = (x̄ − ${MU2})/(σ/√n) = (${r4(m2)} − ${MU2})/(${SIG2}/√${N2}) = ${r4(z)}.`,
           traps: [{ value: (m2 - MU2) / SIG2, why: "Divided by σ instead of the standard error σ/√n." }, { value: (m2 - MU2) / (s2 / Math.sqrt(N2)), why: "Used the sample's S: σ = 5 is trusted, so divide by σ/√n." }] }),
         part({ label: "Critical value", cell: q12.cv, tone: "blue", answer: zc, formula: `=NORM.S.INV(1-${q12.a})`,
-          explain: `H0 : μ ≤ ${MU2} is rejected only by large Z: right tail, NORM.S.INV(1 − α) = NORM.S.INV(0.95) = ${r4(zc)}.`,
+          explain: `H₀ : μ ≤ ${MU2} is rejected only by large Z: right tail, NORM.S.INV(1 − α) = NORM.S.INV(0.95) = ${r4(zc)}.`,
           traps: [{ value: -zc, why: "Wrong sign: a right-tail critical value is positive." }, { value: normInv(0.975), why: "Used α/2, but this test is one-tailed." }, { value: tinv(0.95, N2 - 1), why: "Used T.INV: σ is known, so use NORM.S.INV." }] }),
         part({ label: "p-value", cell: q12.p, tone: "blue", format: "prob", answer: pz, formula: `=1-NORM.S.DIST(${q12.st},TRUE)`,
           explain: `Right tail: 1 − NORM.S.DIST(Z, TRUE) = ${r4(pz)}.`,
-          traps: [{ value: 1 - pz, why: "Took the left tail: H0 : μ ≤ 300 is a right-tail test." }, { value: 2 * pz, why: "Doubled it, but this test is one-tailed." }, { value: 1 - tcdf(z, N2 - 1), why: "Used T.DIST: σ is known, so use NORM.S.DIST." }] }),
+          traps: [{ value: 1 - pz, why: "Took the left tail: H₀ : μ ≤ 300 is a right-tail test." }, { value: 2 * pz, why: "Doubled it, but this test is one-tailed." }, { value: 1 - tcdf(z, N2 - 1), why: "Used T.DIST: σ is known, so use NORM.S.DIST." }] }),
         { label: "Decision", cell: q12.d, tone: "pink", options: DECISIONS, answer: decide(rz), formula: DEC(rz),
-          explain: `p = ${r4(pz)} < 0.05 (Z = ${r4(z)} > ${r4(zc)}): reject H0; evidence the machine fills more than ${MU2} ml on average.` },
+          explain: `p = ${r4(pz)} < 0.05 (Z = ${r4(z)} > ${r4(zc)}): reject H₀; evidence the machine fills more than ${MU2} ml on average.` },
       ] },
       { n: 13, points: 1, lesson: 17, title: "Must the test agree with the 95% interval?", parts: [
         { label: "Must the decision be DR", cell: q13.cell, box: q13.box, tone: "pink", formula: "",
@@ -618,26 +628,26 @@ const ht: DSection = (() => {
         part({ label: "Sample variance", cell: q14.v, tone: "blue", answer: v2, formula: `=VAR.S(${R2})`, explain: `VAR.S: the sample variance S² (divides by n − 1) = ${r4(v2)}.`,
           traps: [{ value: Math.sqrt(v2), why: "That is S; the test uses the variance S²." }, { value: v2 * (N2 - 1) / N2, why: "VAR.P divides by n; use VAR.S." }] }),
         part({ label: "Test statistic", cell: q14.st, tone: "blue", answer: chi, formula: `=(${q14.n}-1)*${q14.v}/${V2}`,
-          explain: `χ² = ((n − 1)/σ0²)·S² = ${N2 - 1} × ${r4(v2)}/${V2} = ${r4(chi)}.`,
-          traps: [{ value: N2 * v2 / V2, why: "Used n instead of n − 1." }, { value: (N2 - 1) * v2 / SIG2, why: "Divided by σ0 = 5 instead of σ0² = 25." }, { value: (N2 - 1) * Math.sqrt(v2) / SIG2, why: "Used S and σ; the statistic uses the variances S² and σ0²." }] }),
+          explain: `χ² = ((n − 1)/σ₀²)·S² = ${N2 - 1} × ${r4(v2)}/${V2} = ${r4(chi)}.`,
+          traps: [{ value: N2 * v2 / V2, why: "Used n instead of n − 1." }, { value: (N2 - 1) * v2 / SIG2, why: "Divided by σ₀ = 5 instead of σ₀² = 25." }, { value: (N2 - 1) * Math.sqrt(v2) / SIG2, why: "Used S and σ; the statistic uses the variances S² and σ₀²." }] }),
         part({ label: "Critical value", cell: q14.cv, tone: "blue", answer: cc, formula: `=CHISQ.INV(1-${q14.a},${q14.n}-1)`,
-          explain: `H0 : σ² ≤ ${V2} is rejected only by a large statistic: right tail, CHISQ.INV(1 − α, n − 1) = CHISQ.INV(0.95, ${N2 - 1}) = ${r4(cc)}.`,
-          traps: [{ value: chisqInv(0.05, N2 - 1), why: "Used the left tail: H0 : σ² ≤ 25 is a right-tail test." }, { value: chisqInv(0.95, N2), why: "Used n degrees of freedom; it is n − 1." }, { value: chisqInv(0.975, N2 - 1), why: "Used α/2, but this test is one-tailed." }] }),
+          explain: `H₀ : σ² ≤ ${V2} is rejected only by a large statistic: right tail, CHISQ.INV(1 − α, n − 1) = CHISQ.INV(0.95, ${N2 - 1}) = ${r4(cc)}.`,
+          traps: [{ value: chisqInv(0.05, N2 - 1), why: "Used the left tail: H₀ : σ² ≤ 25 is a right-tail test." }, { value: chisqInv(0.95, N2), why: "Used n degrees of freedom; it is n − 1." }, { value: chisqInv(0.975, N2 - 1), why: "Used α/2, but this test is one-tailed." }] }),
         part({ label: "p-value", cell: q14.p, tone: "blue", format: "prob", answer: pc, formula: `=1-CHISQ.DIST(${q14.st},${q14.n}-1,TRUE)`,
           explain: `Right tail: 1 − CHISQ.DIST(χ², ${N2 - 1}, TRUE) = ${r4(pc)}.`,
-          traps: [{ value: 1 - pc, why: "Took the left tail: H0 : σ² ≤ 25 is a right-tail test." }, { value: 1 - chisqCdf(chi, N2), why: "Used n degrees of freedom; it is n − 1." }, { value: 2 * pc, why: "Doubled it, but this test is one-tailed." }] }),
+          traps: [{ value: 1 - pc, why: "Took the left tail: H₀ : σ² ≤ 25 is a right-tail test." }, { value: 1 - chisqCdf(chi, N2), why: "Used n degrees of freedom; it is n − 1." }, { value: 2 * pc, why: "Doubled it, but this test is one-tailed." }] }),
         { label: "Decision", cell: q14.d, tone: "pink", options: DECISIONS, answer: decide(rc), formula: DEC(rc),
-          explain: `p = ${r4(pc)} > 0.05 (χ² = ${r4(chi)} < ${r4(cc)}): do not reject H0; no evidence the fills have become more variable.` },
+          explain: `p = ${r4(pc)} > 0.05 (χ² = ${r4(chi)} < ${r4(cc)}): do not reject H₀; no evidence the fills have become more variable.` },
       ] },
       { n: 15, points: 1, lesson: 18, title: "Does DR prove σ = 5?", parts: [
         { label: "Does DR prove σ = 5", cell: q15.cell, box: q15.box, tone: "pink", formula: "",
           answer: `No. DR only means that a sample variance of ${r2(v2)} (S = ${r2(s2)}) is not unusually large if σ² = ${V2}: there is a ${pct(pc)} chance of a statistic this big or bigger. The true σ could still be somewhat above ${SIG2} ml and the test missed it (a Type II error). We have no evidence against σ = ${SIG2}, which is not the same as proof.`,
           written: [
-            "No: not rejecting H0 does not prove it",
+            "No: not rejecting H₀ does not prove it",
             `DR means S² = ${r2(v2)} is not unusual if σ² = ${V2} (p = ${r3(pc)} > 0.05): there is no evidence against σ = ${SIG2}`,
             `σ could still be above ${SIG2} and the test missed it: that would be a Type II error`,
           ],
-          explain: "His Lesson 16: we either reject or do not reject H0; we never accept it. Not rejecting a false H0 is a Type II error." },
+          explain: "His Lesson 16: we either reject or do not reject H₀; we never accept it. Not rejecting a false H₀ is a Type II error." },
       ] },
       { n: 16, points: 3, lesson: 17, title: "T test, σ unknown, left tail", parts: [
         part({ label: "n", cell: q16.n, tone: "pink", answer: N3, tol: 0, formula: `=COUNT(${R3})`, explain: `${N3} couriers in Table 3.` }),
@@ -646,27 +656,27 @@ const ht: DSection = (() => {
           explain: `σ is unknown, so T = (x̄ − ${CLAIM})/(S/√n) with S = STDEV.S = ${r4(s3)}: T = (${r4(m3)} − ${CLAIM})/(${r4(s3)}/√${N3}) = ${r4(t)}.`,
           traps: [{ value: (m3 - CLAIM) / s3, why: "Divided by S instead of S/√n." }, { value: (m3 - CLAIM) / (s3 * Math.sqrt((N3 - 1) / N3) / Math.sqrt(N3)), why: "Used STDEV.P; the sample standard deviation is STDEV.S." }, { value: -t, why: "Subtracted the wrong way: x̄ − 24." }] }),
         part({ label: "Critical value", cell: q16.cv, tone: "blue", answer: tc, formula: `=T.INV(${q16.a},${q16.n}-1)`,
-          explain: `H0 : μ ≥ ${CLAIM} is rejected only by small (negative) T: left tail, T.INV(α, n − 1) = T.INV(0.05, ${N3 - 1}) = ${r4(tc)}.`,
+          explain: `H₀ : μ ≥ ${CLAIM} is rejected only by small (negative) T: left tail, T.INV(α, n − 1) = T.INV(0.05, ${N3 - 1}) = ${r4(tc)}.`,
           traps: [{ value: -tc, why: "Wrong sign: a left-tail critical value is negative." }, { value: tinv(0.025, N3 - 1), why: "Used α/2, but this test is one-tailed." }, { value: normInv(0.05), why: "Used NORM.S.INV: σ is unknown, so T.INV with n − 1 degrees of freedom." }, { value: tinv(0.05, N3), why: "Used n degrees of freedom; it is n − 1." }] }),
         part({ label: "p-value", cell: q16.p, tone: "blue", format: "prob", answer: pt, formula: `=T.DIST(${q16.st},${q16.n}-1,TRUE)`,
           explain: `Left tail: T.DIST(T, ${N3 - 1}, TRUE) = ${r4(pt)}.`,
-          traps: [{ value: 1 - pt, why: "Took the right tail: H0 : μ ≥ 24 is a left-tail test." }, { value: 2 * pt, why: "Doubled it, but this test is one-tailed." }, { value: normCdf(t), why: "Used NORM.S.DIST: σ is unknown, so T.DIST." }] }),
+          traps: [{ value: 1 - pt, why: "Took the right tail: H₀ : μ ≥ 24 is a left-tail test." }, { value: 2 * pt, why: "Doubled it, but this test is one-tailed." }, { value: normCdf(t), why: "Used NORM.S.DIST: σ is unknown, so T.DIST." }] }),
         { label: "Decision", cell: q16.d, tone: "pink", options: DECISIONS, answer: decide(rt), formula: DEC(rt),
-          explain: `p = ${r4(pt)} < 0.05 (T = ${r4(t)} < ${r4(tc)}): reject H0; evidence couriers earn less than $${CLAIM} an hour on average.` },
+          explain: `p = ${r4(pt)} < 0.05 (T = ${r4(t)} < ${r4(tc)}): reject H₀; evidence couriers earn less than $${CLAIM} an hour on average.` },
       ] },
       { n: 17, points: 2, lesson: 16, title: "Type I and Type II errors in context", parts: [
         { label: "(a) Type I and Type II", cell: q17a.cell, box: q17a.box, tone: "pink", formula: "",
-          answer: `A Type I error is rejecting H0 when it is true: concluding the app overstates earnings when couriers really do average $${CLAIM} or more (its chance is at most α = 5%). A Type II error is not rejecting H0 when it is false: couriers really average less than $${CLAIM}, but the test finds no evidence, so the misleading claim stands.`,
+          answer: `A Type I error is rejecting H₀ when it is true: concluding the app overstates earnings when couriers really do average $${CLAIM} or more (its chance is at most α = 5%). A Type II error is not rejecting H₀ when it is false: couriers really average less than $${CLAIM}, but the test finds no evidence, so the misleading claim stands.`,
           written: [
-            `Type I: rejecting H0 : μ ≥ ${CLAIM} when it is true, i.e. saying the claim is too high when couriers really average $${CLAIM} or more`,
-            `Type II: not rejecting H0 when it is false, i.e. couriers really average less than $${CLAIM} but the test misses it`,
-            "The chance of a Type I error (when H0 is true) is α = 0.05",
+            `Type I: rejecting H₀ : μ ≥ ${CLAIM} when it is true, i.e. saying the claim is too high when couriers really average $${CLAIM} or more`,
+            `Type II: not rejecting H₀ when it is false, i.e. couriers really average less than $${CLAIM} but the test misses it`,
+            "The chance of a Type I error (when H₀ is true) is α = 0.05",
           ],
           explain: "A Type I error is rejecting a true null hypothesis; a Type II error is not rejecting a false one." },
         { label: "(b) Which one here", cell: q17b.cell, box: q17b.box, tone: "pink", formula: "",
-          answer: `Only a Type I error. We rejected H0 (p = ${r4(pt)}), and a Type II error can only happen when we do not reject. If couriers really do average $${CLAIM} or more, our rejection would be a Type I error.`,
+          answer: `Only a Type I error. We rejected H₀ (p = ${r4(pt)}), and a Type II error can only happen when we do not reject. If couriers really do average $${CLAIM} or more, our rejection would be a Type I error.`,
           written: [
-            `Type I only: we rejected H0 in Question 16 (p = ${r4(pt)} < 0.05)`,
+            `Type I only: we rejected H₀ in Question 16 (p = ${r4(pt)} < 0.05)`,
             "A Type II error needs a DR decision, so it cannot have happened here",
           ],
           explain: "Which error is possible depends only on the decision: R → only Type I, DR → only Type II." },
@@ -708,8 +718,12 @@ const two: DSection = (() => {
   );
   w.skip();
   w.ask(18,
-    "Use the Toolpak's z-Test: Two Sample for Means, with Old as Variable 1, to test the null",
-    "hypothesis H0 : μ_Old ≤ μ_New with α = 0.05. [2]",
+    "Use the Data Analysis Toolpak's z-Test: Two Sample for Means to test the null hypothesis",
+    "H₀ : μ_Old ≤ μ_New with α = 0.05, where μ_Old and μ_New are the true mean turnaround times",
+    "on the old and new analysers. In the Toolpak box set:",
+    `   Variable 1 Range = K4:K${4 + NO} (Old) and Variable 2 Range = L4:L${4 + NN} (New), with Labels ticked`,
+    `   Hypothesized Mean Difference = 0, and both Variance (known) boxes = ${VAR4}`,
+    "   Alpha = 0.05, and Output Range = cell N3. [2]",
   );
   const q18 = { st: w.ans("Test statistic z"), cv: w.ans("Critical value"), p: w.ans("p-value"), d: w.ans("Decision", RDR) };
   w.skip();
@@ -748,7 +762,7 @@ const two: DSection = (() => {
   w.skip();
   // ---- Q22 ----
   w.ask(22,
-    `Test the null hypothesis H0 : μ ≤ ${MU5} with α = 0.05, where μ is the true mean of D. [4]`,
+    `Test the null hypothesis H₀ : μ ≤ ${MU5} with α = 0.05, where μ is the true mean of D. [4]`,
     "Note: if you could not complete the D column you can obtain partial credit for this question",
     `by using x̄ = ${FB_MEAN} and S = ${FB_SD} for the differences.`,
   );
@@ -770,7 +784,7 @@ const two: DSection = (() => {
     tab: "Two-sample tests", title: "Two-sample tests",
     items: [
       { kind: "lead", text: `A hospital lab is trialling a new analyser for urgent potassium tests. Table 4 shows the turnaround times, in minutes, of ${NO} urgent tests on the old analyser and ${NN} on the new one, all chosen at random. From years of records the standard deviation of these times is σ = ${SIG4} minutes on either analyser, so both known variances are σ^{2} = ${VAR4}. The lab hopes the new one is faster.` },
-      { kind: "q", n: 18, text: "Use the Toolpak's z-Test: Two Sample for Means, with Old as Variable 1, to test the null hypothesis H_{0} : μ_{Old} ≤ μ_{New} with α = 0.05.", points: 2 },
+      { kind: "q", n: 18, text: `Use the Data Analysis Toolpak's z-Test: Two Sample for Means to test the null hypothesis H_{0} : μ_{Old} ≤ μ_{New} with α = 0.05, where μ_{Old} and μ_{New} are the true mean turnaround times on the old and new analysers. In the Toolpak box set Variable 1 Range = K4:K${4 + NO} (Old), Variable 2 Range = L4:L${4 + NN} (New), tick Labels, Hypothesized Mean Difference = 0, both Variance (known) boxes = ${VAR4}, Alpha = 0.05, and Output Range = cell N3.`, points: 2 },
       { kind: "lead", text: "The lab's manager doubts the records still apply. Assume instead that the turnaround times on the two analysers have the same, unknown, variance." },
       { kind: "q", n: 19, text: "Test the same null hypothesis with a two-sample T test assuming equal variances, α = 0.05. You may use S_{p}^{2} = ((n_{Old} − 1)S_{Old}^{2} + (n_{New} − 1)S_{New}^{2})/(n_{Old} + n_{New} − 2) and T = (x̄_{Old} − x̄_{New})/√(S_{p}^{2}(1/n_{Old} + 1/n_{New})), with n_{Old} + n_{New} − 2 degrees of freedom.", points: 3 },
       { kind: "q", n: 20, text: "Questions 18 and 19 test the same null hypothesis on the same data. Why do they give different p-values?", points: 1 },
@@ -786,13 +800,13 @@ const two: DSection = (() => {
           explain: `The Toolpak's "z" (Variable 1 Variance (known) ${VAR4}, Variable 2 Variance (known) ${VAR4}, Hypothesized Mean Difference 0): z = (x̄_Old − x̄_New)/√(σ²/n_Old + σ²/n_New) = (${r2(mO)} − ${r2(mN)})/√(${VAR4}/${NO} + ${VAR4}/${NN}) = ${r4(z)}.`,
           traps: [{ value: -z, why: "Swapped the variables: Old is Variable 1." }, { value: (mO - mN) / Math.sqrt(SIG4 / NO + SIG4 / NN), why: `Entered σ = ${SIG4} where the Toolpak wants the variance σ² = ${VAR4}.` }, { value: tp, why: "That is the pooled T statistic (Question 19); here the variances are known." }] }),
         part({ label: "Critical value", cell: q18.cv, tone: "blue", answer: zc, formula: "=NORM.S.INV(1-0.05)",
-          explain: `H0 : μ_Old ≤ μ_New is rejected only by large z (old slower than new): right tail, NORM.S.INV(0.95) = ${r4(zc)}, the Toolpak's "z Critical one-tail".`,
+          explain: `H₀ : μ_Old ≤ μ_New is rejected only by large z (old slower than new): right tail, NORM.S.INV(0.95) = ${r4(zc)}, the Toolpak's "z Critical one-tail".`,
           traps: [{ value: normInv(0.975), why: "That is z Critical two-tail; this test is one-tailed." }, { value: -zc, why: "Wrong sign: a right-tail critical value is positive." }] }),
         part({ label: "p-value", cell: q18.p, tone: "blue", format: "prob", answer: pz, formula: `=1-NORM.S.DIST(${q18.st},TRUE)`,
           explain: `Right tail: 1 − NORM.S.DIST(z, TRUE) = ${r4(pz)} (the Toolpak's "P(Z<=z) one-tail", since z is positive).`,
-          traps: [{ value: 2 * pz, why: "That is the two-tail p-value; this H0 is one-tailed." }, { value: 1 - pz, why: "Took the left tail: H0 : μ_Old ≤ μ_New is rejected on the right." }] }),
+          traps: [{ value: 2 * pz, why: "That is the two-tail p-value; this H₀ is one-tailed." }, { value: 1 - pz, why: "Took the left tail: H₀ : μ_Old ≤ μ_New is rejected on the right." }] }),
         { label: "Decision", cell: q18.d, tone: "pink", options: DECISIONS, answer: decide(rz), formula: DEC(rz),
-          explain: `p = ${r4(pz)} < 0.05 (z = ${r4(z)} > ${r4(zc)}): reject H0; with σ = ${SIG4} known, evidence the new analyser is faster.` },
+          explain: `p = ${r4(pz)} < 0.05 (z = ${r4(z)} > ${r4(zc)}): reject H₀; with σ = ${SIG4} known, evidence the new analyser is faster.` },
       ] },
       { n: 19, points: 3, lesson: 18, title: "Pooled two-sample T test, one tail", parts: [
         part({ label: "Variance (Old)", cell: q19.vO, tone: "blue", answer: vO, formula: `=VAR.S(${RO})`, explain: `S_Old² = VAR.S of the old analyser's times = ${r4(vO)}.`,
@@ -812,9 +826,9 @@ const two: DSection = (() => {
           traps: [{ value: zc, why: "Used NORM.S.INV: the variance is estimated, so T.INV." }, { value: tinv(0.975, df), why: "Used α/2, but this test is one-tailed." }, { value: tinv(0.95, NN - 1), why: `Used ${NN - 1} degrees of freedom; the pooled test has ${df}.` }] }),
         part({ label: "p-value", cell: q19.p, tone: "blue", format: "prob", answer: pp, formula: `=1-T.DIST(${q19.st},${q19.df},TRUE)`,
           explain: `Right tail: 1 − T.DIST(T, ${df}, TRUE) = ${r4(pp)}.`,
-          traps: [{ value: 2 * pp, why: "Doubled it, but this test is one-tailed." }, { value: 1 - normCdf(tp), why: "Used NORM.S.DIST: the variance is estimated, so T.DIST." }, { value: 1 - pp, why: "Took the left tail: H0 : μ_Old ≤ μ_New is rejected on the right." }] }),
+          traps: [{ value: 2 * pp, why: "Doubled it, but this test is one-tailed." }, { value: 1 - normCdf(tp), why: "Used NORM.S.DIST: the variance is estimated, so T.DIST." }, { value: 1 - pp, why: "Took the left tail: H₀ : μ_Old ≤ μ_New is rejected on the right." }] }),
         { label: "Decision", cell: q19.d, tone: "pink", options: DECISIONS, answer: decide(rp), formula: DEC(rp),
-          explain: `p = ${r4(pp)} > 0.05 (T = ${r4(tp)} < ${r4(tpc)}): do not reject H0; without the known σ the evidence is not strong enough.` },
+          explain: `p = ${r4(pp)} > 0.05 (T = ${r4(tp)} < ${r4(tpc)}): do not reject H₀; without the known σ the evidence is not strong enough.` },
       ] },
       { n: 20, points: 1, lesson: 18, title: "Why the z and pooled T tests differ", parts: [
         { label: "Why different p-values", cell: q20.cell, box: q20.box, tone: "pink", formula: "",
@@ -837,19 +851,19 @@ const two: DSection = (() => {
         part({ label: "alpha", cell: q22.a, tone: "pink", answer: 0.05, tol: 0, formula: "=0.05", explain: "Given: α = 0.05." }),
         part({ label: "Test statistic", cell: q22.st, tone: "blue", answer: t, alts: [tFb], formula: `=(${q22.m}-${MU5})/(${q22.s}/SQRT(${q22.n}))`,
           explain: `T = (x̄ − ${MU5})/(S/√n) = (${r4(md)} − ${MU5})/(${r4(sd)}/√${N5}) = ${r4(t)} (with the partial-credit x̄ = ${FB_MEAN}, S = ${FB_SD}: ${r4(tFb)}, also accepted).`,
-          traps: [{ value: t0, why: `Tested against 0: H0 says the mean gain is at most ${MU5}, so subtract ${MU5}.` }, { value: (md - MU5) / sd, why: "Divided by S instead of S/√n." }] }),
+          traps: [{ value: t0, why: `Tested against 0: H₀ says the mean gain is at most ${MU5}, so subtract ${MU5}.` }, { value: (md - MU5) / sd, why: "Divided by S instead of S/√n." }] }),
         part({ label: "Critical value", cell: q22.cv, tone: "blue", answer: tc, formula: `=T.INV(1-${q22.a},${q22.n}-1)`,
-          explain: `H0 : μ ≤ ${MU5} is a right-tail test: T.INV(1 − α, n − 1) = T.INV(0.95, ${N5 - 1}) = ${r4(tc)}.`,
+          explain: `H₀ : μ ≤ ${MU5} is a right-tail test: T.INV(1 − α, n − 1) = T.INV(0.95, ${N5 - 1}) = ${r4(tc)}.`,
           traps: [{ value: -tc, why: "Wrong sign: a right-tail critical value is positive." }, { value: tinv(0.975, N5 - 1), why: "Used α/2, but this test is one-tailed." }, { value: tinv(0.95, 2 * N5 - 2), why: `Used ${2 * N5 - 2} degrees of freedom (pooled); paired data has n − 1 = ${N5 - 1}.` }, { value: normInv(0.95), why: "Used NORM.S.INV: σ is unknown, so T.INV." }] }),
         part({ label: "p-value", cell: q22.p, tone: "blue", format: "prob", answer: p, alts: [pFb], formula: `=1-T.DIST(${q22.st},${q22.n}-1,TRUE)`,
           explain: `Right tail: 1 − T.DIST(T, ${N5 - 1}, TRUE) = ${r4(p)} (partial-credit values give ${r4(pFb)}, also accepted).`,
-          traps: [{ value: 1 - p, why: `Took the left tail: H0 : μ ≤ ${MU5} is a right-tail test.` }, { value: 2 * p, why: "Doubled it, but this test is one-tailed." }, { value: p0, why: `That tests H0 : μ ≤ 0; the claim is about gains of more than ${MU5}.` }] }),
+          traps: [{ value: 1 - p, why: `Took the left tail: H₀ : μ ≤ ${MU5} is a right-tail test.` }, { value: 2 * p, why: "Doubled it, but this test is one-tailed." }, { value: p0, why: `That tests H₀ : μ ≤ 0; the claim is about gains of more than ${MU5}.` }] }),
         { label: "Decision", cell: q22.d, tone: "pink", options: DECISIONS, answer: decide(rej), formula: DEC(rej),
-          explain: `p = ${r4(p)} > 0.05 (T = ${r4(t)} < ${r4(tc)}): do not reject H0; no strong evidence that the mean gain is more than ${MU5} points.` },
+          explain: `p = ${r4(p)} > 0.05 (T = ${r4(t)} < ${r4(tc)}): do not reject H₀; no strong evidence that the mean gain is more than ${MU5} points.` },
       ] },
       { n: 23, points: 1, lesson: 18, title: "x̄ above 4 is not enough", parts: [
         { label: "Is x̄ > 4 enough", cell: q23.cell, box: q23.box, tone: "pink", formula: "",
-          answer: `No. x̄ = ${r2(md)} is only ${r2(md - MU5)} above the claimed ${MU5}, while its standard error S/√n = ${r2(sd / Math.sqrt(N5))} is bigger than that. If the true mean gain were exactly ${MU5}, a sample of ${N5} learners would give a mean this high or higher with probability ${r3(p)}, more than 5%, so we do not reject H0 in Question 22. The data back a gain (a test of H0 : μ ≤ 0 rejects easily), but not a gain of more than ${MU5}.`,
+          answer: `No. x̄ = ${r2(md)} is only ${r2(md - MU5)} above the claimed ${MU5}, while its standard error S/√n = ${r2(sd / Math.sqrt(N5))} is bigger than that. If the true mean gain were exactly ${MU5}, a sample of ${N5} learners would give a mean this high or higher with probability ${r3(p)}, more than 5%, so we do not reject H₀ in Question 22. The data back a gain (a test of H₀ : μ ≤ 0 rejects easily), but not a gain of more than ${MU5}.`,
           written: [
             "No: a sample mean above 4 can happen by chance even if the true mean gain is 4 or less",
             `x̄ − ${MU5} = ${r2(md - MU5)} is less than one standard error S/√n = ${r2(sd / Math.sqrt(N5))} (T = ${r3(t)})`,

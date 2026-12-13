@@ -134,7 +134,7 @@ const survey: BlockMaker = {
       explain: "COUNTIF(range, criterion) counts the cells in the range that match; text criteria go in quotes.",
     });
     ask(2, {
-      label: `Number whose favorite sport is ${sport}`, cell: "", answer: cnt((r) => r[4] === sport), tol: 0,
+      label: `Number of students whose favorite sport is ${sport}`, cell: "", answer: cnt((r) => r[4] === sport), tol: 0,
       formula: `=COUNTIF(${R("Favorite sport")},"${sport}")`,
       explain: "Count the matching names with COUNTIF.",
     });
@@ -153,7 +153,7 @@ const survey: BlockMaker = {
     });
     const far = cnt((r) => r[2] > M);
     ask(5, {
-      label: `Number living more than ${M} miles from home`, cell: "", answer: far, tol: 0,
+      label: `Number of students living more than ${M} miles from home`, cell: "", answer: far, tol: 0,
       formula: `=COUNTIF(${R("Miles from home")},">${M}")`,
       explain: `Criterion ">${M}" counts the cells holding a number bigger than ${M}.`,
       traps: keep(far, [{ value: n - far, why: `Counted the students within ${M} miles instead.` }]),
@@ -174,7 +174,7 @@ const survey: BlockMaker = {
       tab: "Class survey", title: "A class survey",
       text: [
         `${n} students answered a short survey on the first day of class. Each column is a variable; each row holds one student's data.`,
-        "Answer the yellow cells with Excel formulas that point at the table (COUNTA, COUNTIF), and type the type of data for the last three.",
+        "Answer the yellow cells with Excel formulas that point at the table (COUNTA, COUNTIF). For the last three, type the data type as one word (for example Numeric).",
       ],
       cells: S.cells, parts: S.parts,
       manual: ["Try Excel as a calculator in an empty cell: =2+2, =2*2 and =2^2 all show 4. Every formula starts with =."],
