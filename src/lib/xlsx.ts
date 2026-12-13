@@ -298,4 +298,5 @@ export function downloadXlsx(bytes: Uint8Array, filename: string): void {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  try { window.dispatchEvent(new CustomEvent("aqm:download")); } catch { /* ignore */ }
 }

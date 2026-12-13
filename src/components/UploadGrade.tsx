@@ -46,6 +46,7 @@ export function UploadBox({ onGraded }: { onGraded: (g: WorkbookGrade) => void }
       if (file.size > 15 * 1024 * 1024) throw new Error("That file is over 15 MB, which is too big for a practice workbook.");
       const bytes = new Uint8Array(await file.arrayBuffer());
       const wb = readXlsx(bytes);
+      window.dispatchEvent(new CustomEvent("aqm:upload")); // ends the Excel stretch (lib/usage.ts)
       if (isLessonWorkbookId(wb.thinkaId)) setLessonGrader((await import("../lib/lessons/grader.ts")).gradeAny);
       const g = gradeWorkbook(wb);
       g.book = wb; // kept in memory for Claude's check and the review snapshots

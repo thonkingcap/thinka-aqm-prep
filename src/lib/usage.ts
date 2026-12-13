@@ -151,6 +151,37 @@ const IDLE = 10 * 60_000;     // no input for 10 min: stop counting (a forgotten
 const FLUSH = 5 * 60;         // send a row every 5 active minutes
 let started = false;
 
+// ---------- time in Excel ----------
+// The class is done in Excel, so after a workbook is downloaded the student is usually in Excel, not
+// on this tab. While an "Excel stretch" is open (from a download until an upload, at most EXCEL_WINDOW),
+// time away from the tab is counted too, up to EXCEL_CAP per stretch away, and logged with page "excel".
+// The away moment is kept in localStorage, so closing the tab and coming back to upload still counts.
+const EXCEL_KEY = "aqm.excel";      // ms of the last workbook download, while the stretch is open
+const AWAY_KEY = "aqm.away";        // ms the tab was last hidden or closed
+export const EXCEL_WINDOW = 4 * 3600_000;   // a stretch closes 4 h after the last download
+export const EXCEL_CAP = 90 * 60_000;       // at most 90 min counted per time away
+const EXCEL_MIN = 30_000;                   // shorter trips away aren't worth a row
+
+const num = (k: string) => { const n = Number(store.get(k)); return Number.isFinite(n) && n > 0 ? n : 0; };
+const drop = (k: string) => { try { localStorage.removeItem(k); } catch { /* ignore */ } };
+/** True while a downloaded workbook is (probably) open in Excel. */
+export function excelOpen(now = Date.now()): boolean { const s = num(EXCEL_KEY); return s > 0 && now - s < EXCEL_WINDOW; }
+/** Milliseconds of time away to count: only inside the stretch, at most EXCEL_CAP. Exported for the test. */
+export function excelCredit(since: number, away: number, back: number): number {
+  if (!since || !away || back <= away || away < since) return 0;
+  const end = Math.min(back, since + EXCEL_WINDOW);
+  return Math.max(0, Math.min(end - away, EXCEL_CAP));
+}
+function creditExcel() {
+  const away = num(AWAY_KEY);
+  drop(AWAY_KEY);
+  const ms = excelCredit(num(EXCEL_KEY), away, Date.now());
+  if (ms < EXCEL_MIN) return;
+  let s = Math.round(ms / 1000);
+  store.set(ACTIVE_KEY, String(activeSeconds() + s));
+  while (s > 0) { const part = Math.min(3600, s); s -= part; send(payload("time", { p_seconds: part, p_page: "excel" })); }
+}
+
 /** Counts time while the tab is visible and the student has touched it in the last 10 minutes. */
 export function startUsageClock() {
   if (started || typeof window === "undefined") return;
@@ -165,7 +196,8 @@ export function startUsageClock() {
     const now = Date.now();
     const dt = Math.min(now - last, TICK * 2); // a sleeping laptop doesn't count
     last = now;
-    if (wasVisible && now - lastInput < IDLE) pending += dt / 1000;
+    // With a workbook open in Excel beside the tab, the mouse is in Excel: allow a longer quiet spell.
+    if (wasVisible && now - lastInput < (excelOpen(now) ? EXCEL_CAP : IDLE)) pending += dt / 1000;
     wasVisible = visible();
   };
   const flush = (min = 5) => {
@@ -182,8 +214,14 @@ export function startUsageClock() {
     window.addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true });
   }
   setInterval(() => { sample(); if (pending >= FLUSH) flush(); }, TICK);
+  const leave = () => { flush(); if (excelOpen()) store.set(AWAY_KEY, String(Date.now())); };
   document.addEventListener("visibilitychange", () => {
-    if (visible()) { last = Date.now(); lastInput = Date.now(); wasVisible = true; } else flush();
+    if (visible()) { last = Date.now(); lastInput = Date.now(); wasVisible = true; creditExcel(); } else leave();
   });
-  window.addEventListener("pagehide", () => flush());
+  window.addEventListener("pagehide", leave);
+  // Any .xlsx download opens (or refreshes) the stretch; an upload closes it.
+  window.addEventListener("aqm:download", () => store.set(EXCEL_KEY, String(Date.now())));
+  window.addEventListener("aqm:upload", () => { creditExcel(); drop(EXCEL_KEY); });
+  if (!excelOpen()) drop(EXCEL_KEY);
+  if (visible()) creditExcel();     // came back in a new tab after closing the old one
 }

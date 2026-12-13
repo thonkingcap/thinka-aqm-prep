@@ -69,5 +69,15 @@ ok(sent.length === before, "nothing sent offline");
 threw = "";
 try { await u.sendIdea("Offline idea", "button"); } catch (e) { threw = String(e); }
 ok(/offline/.test(threw), "offline idea refused");
+// Time in Excel: away time counts only inside the stretch, capped per trip away.
+{
+  const M = 60_000, t0 = 1_000_000_000_000;
+  ok(u.excelCredit(t0, t0 + 5 * M, t0 + 50 * M) === 45 * M, "Excel: 45 min away after a download counts");
+  ok(u.excelCredit(t0, t0 + M, t0 + 300 * M) === u.EXCEL_CAP, "Excel: a long trip away is capped");
+  ok(u.excelCredit(0, t0, t0 + 10 * M) === 0, "Excel: nothing without a download");
+  ok(u.excelCredit(t0, t0 - M, t0 + 10 * M) === 0, "Excel: away before the download doesn't count");
+  ok(u.excelCredit(t0, t0 + u.EXCEL_WINDOW - 10 * M, t0 + u.EXCEL_WINDOW + 60 * M) === 10 * M, "Excel: stops when the stretch closes");
+  ok(u.excelCredit(t0, t0 + u.EXCEL_WINDOW + M, t0 + u.EXCEL_WINDOW + 20 * M) === 0, "Excel: nothing after the stretch");
+}
 console.log(`${fails === 0 ? "PASS" : "FAILED"}: usage logging, ${fails} failures`);
 if (fails) process.exit(1);
