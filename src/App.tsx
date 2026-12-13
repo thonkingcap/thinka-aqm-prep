@@ -30,16 +30,17 @@ import NamePrompt, { useNeedsName } from "./components/NamePrompt.tsx";
 import CapDialog from "./components/CapDialog.tsx";
 import { IdeaDialog, IdeaNudge, openIdeas } from "./components/Ideas.tsx";
 import { startUsageClock } from "./lib/usage.ts";
+import { finalMode } from "./lib/lessons/dates.ts";
 
 startUsageClock();
 
 /** Nav: Home, the four ways in (lessons, units, final, regression), the tutor. `tiny` is the phone label. */
 type NavIcon = typeof House | ((p: { size?: number; strokeWidth?: number }) => JSX.Element);
 const NAV: { href: string; label: string; tiny: string; match: (r: string[]) => boolean; icon: NavIcon }[] = [
-  { href: "#/home", label: "Home", tiny: "Home", icon: House, match: (r) => !r[0] || r[0] === "home" },
+  { href: "#/home", label: "Home", tiny: "Home", icon: House, match: (r) => r[0] === "home" || (!r[0] && !finalMode()) },
   { href: "#/lessons", label: "Lesson by lesson", tiny: "Lessons", icon: BookOpen, match: (r) => r[0] === "lessons" || r[0] === "lesson" || r[0] === "learn" },
   { href: "#/units", label: "Unit by unit", tiny: "Units", icon: Layers, match: (r) => r[0] === "units" || r[0] === "unit" || r[0] === "exam3" || r[0] === "area" },
-  { href: "#/final", label: "Final review", tiny: "Final", icon: CalendarClock, match: (r) => r[0] === "final" },
+  { href: "#/final", label: "Final review", tiny: "Final", icon: CalendarClock, match: (r) => r[0] === "final" || (!r[0] && finalMode()) },
   { href: "#/ahead", label: "Regression", tiny: "Regression", icon: TrendingUp, match: (r) => r[0] === "ahead" },
   { href: "#/tutor", label: "Dr Phil (AI tutor)", tiny: "Dr Phil", icon: DrPhilIcon, match: (r) => r[0] === "tutor" },
 ];
@@ -51,7 +52,8 @@ export function Mark({ size = 32 }: { size?: number }) {
 export default function App() {
   const { apiKey, browsing, ready } = useSession();
   const route = useRoute();
-  const screen = route[0] ?? "home";
+  // In final prep mode an address with no page (thonkingcap.dev/aqm itself) opens Final review; #/home is still Home.
+  const screen = route[0] ?? (finalMode() ? "final" : "home");
   const [problem, setProblem] = useState(false);
   const online = useOnline();
   const needsName = useNeedsName();
@@ -137,7 +139,7 @@ export default function App() {
       <ProblemDialog open={problem} onClose={() => setProblem(false)} />
       {needsName ? <NamePrompt /> : <Walkthrough />}
       <StudyGroup allowed={!needsName} />
-      <StartDialog allowed={!needsName} landing={screen === "home" && !route[1]} />
+      <StartDialog allowed={!needsName} landing={!finalMode() && screen === "home" && !route[1]} />
       <CapDialog />
       <IdeaDialog />
       <IdeaNudge allowed={!needsName && screen !== "tutor" && screen !== "key"} />
