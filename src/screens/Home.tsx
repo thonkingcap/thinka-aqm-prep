@@ -11,7 +11,7 @@ import "./hub.css";
 const WAYS = [
   { href: "#/lessons", icon: BookOpen, title: "Lesson by lesson", body: "His definitions, a worked example, a quick check and marked Excel practice for every class." },
   { href: "#/units", icon: Layers, title: "Unit by unit", body: "A diagnostic for each unit, laid out like the real exam, then the lessons it says to review." },
-  { href: "#/final", icon: CalendarClock, title: "Final review", body: "A two-hour practice test laid out like last spring's final, and every definition in one place." },
+  { href: "#/final", icon: CalendarClock, title: "Final review", body: "A two-hour practice test, a 1-hour diagnostic, and every definition in one place." },
   { href: "#/ahead", icon: TrendingUp, title: "Regression", body: "Lessons 20–23: the line of best fit, SST/SSE/SSR and R², the slope test, residual analysis and multiple regression." },
 ];
 

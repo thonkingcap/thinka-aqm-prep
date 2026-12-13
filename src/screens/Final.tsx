@@ -1,6 +1,6 @@
-// Final review: #/final[/papers|/check|/defs]. The final is cumulative (Wed 16 Dec 2026, LGRAC).
+// Final review: #/final[/hour|/test|/papers|/check|/defs]. The final is cumulative (Wed 16 Dec 2026, LGRAC).
 import { useMemo, useState, type ReactNode } from "react";
-import { BookMarked, CalendarClock, ClipboardCheck, FileSpreadsheet, Gauge, Printer, Route } from "lucide-react";
+import { BookMarked, CalendarClock, ClipboardCheck, FileSpreadsheet, Gauge, Printer, Route, Timer } from "lucide-react";
 import Diagnostic from "../components/Diagnostic.tsx";
 import { LESSONS, lessonsInUnit } from "../lib/lessons/index.ts";
 import { finalBookId, VERSIONS } from "../lib/lessons/books.ts";
@@ -16,6 +16,7 @@ import "./hub.css";
 
 const TABS = [
   { id: "", label: "How to prepare", icon: Route },
+  { id: "hour", label: "1-hour diagnostic", icon: Timer },
   { id: "test", label: "Practice test", icon: Gauge },
   { id: "papers", label: "Review papers", icon: FileSpreadsheet },
   { id: "check", label: "Mixed check", icon: ClipboardCheck },
@@ -75,7 +76,7 @@ function Prepare() {
         <ol className="final-steps">
           <li><b>Start with the notes.</b> <span>Definitions are in red, representative exam tasks in orange. <a href="#/final/defs">Every definition</a> can show only the red ones; each lesson's Active recall tests you on them.</span></li>
           <li><b>Master the homeworks.</b> <span>Solutions are on Canvas. A question almost identical to a homework is good news. Each lesson's Excel practice is in the homework style.</span></li>
-          <li><b>Work through every past exam, timed, in exam conditions.</b> <span>They're in Canvas › Files › Past Exams. Some older questions differ a little from this term's content. Then sit the <a href="#/final/test">practice test</a> here: two hours, a third each, marked when you upload it.</span></li>
+          <li><b>Work through every past exam, timed, in exam conditions.</b> <span>They're in Canvas › Files › Past Exams. Some older questions differ a little from this term's content. Then sit the <a href="#/final/test">practice test</a> here: two hours, a third each, marked when you upload it. Short on time? The <a href="#/final/hour">1-hour diagnostic</a> is half the length, same balance, and its report lists the lessons to go back to.</span></li>
           <li><b>Use AI.</b> <span>He suggests a study guide from the notes, and new exams made by varying past questions. Dr Phil (the AI tutor) can make practice sets on any topic, and the <a href="#/final/papers">review papers</a> mix every area.</span></li>
           {Date.now() < SESSION_END.getTime() && <li><b>Come to his study session.</b> <span>Monday 14 December, 1–5pm, Gerber Hall, Classroom 213.</span></li>}
         </ol>
@@ -129,7 +130,8 @@ export default function Final({ tab }: { tab?: string }) {
   const t = TABS.find((x) => x.id === (tab ?? ""))?.id ?? "";
   const days = daysTo(finalDate());
   let body: ReactNode;
-  if (t === "test") body = <Diagnostic id="dx:final2" like="a third each: Exam 1, Exam 2 and regression" />;
+  if (t === "hour") body = <Diagnostic id="dx:final60" like="a third each: Exam 1, Exam 2 and regression · half a final" />;
+  else if (t === "test") body = <Diagnostic id="dx:final2" like="a third each: Exam 1, Exam 2 and regression" />;
   else if (t === "papers") body = <PracticePanel headId="fp-h" title="Final review papers" ids={Array.from({ length: VERSIONS }, (_, k) => finalBookId(k + 1))} />;
   else if (t === "check") body = (
     <section className="panel" aria-labelledby="fc-h">

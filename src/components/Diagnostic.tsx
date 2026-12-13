@@ -10,7 +10,7 @@ import { downloadPaperDocx, downloadPaperWorkbook, downloadPaperKey } from "../l
 import { UploadBox, GradeReport, readScores } from "./UploadGrade.tsx";
 import type { WorkbookGrade } from "../lib/grade.ts";
 
-/** A diagnostic by id: "dx:u1", "dx:u3", "dx:final", or "paper:7" (the Unit 2 diagnostic, Exam 3's layout). */
+/** A diagnostic by id: "dx:u1", "dx:u3", "dx:final", "dx:final60", or "paper:7" (the Unit 2 diagnostic, Exam 3's layout). */
 function info(id: string) {
   if (id === paperId(DIAG_PAPER)) {
     const P = paper(DIAG_PAPER)!;

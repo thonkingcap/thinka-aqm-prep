@@ -23,7 +23,7 @@ const STEPS = [
   {
     icon: Layers,
     title: "Units and the final",
-    body: "Each unit starts with a diagnostic in the real exam's format (Word paper + workbook). Upload it and it tells you which lessons to review. Final review has a full two-hour practice test and every definition in one place.",
+    body: "Each unit starts with a diagnostic in the real exam's format (Word paper + workbook). Upload it and it tells you which lessons to review. Final review has a full two-hour practice test, a 1-hour diagnostic and every definition in one place.",
     cta: { label: "See the units", href: "#/units" },
   },
   {
