@@ -800,7 +800,7 @@ export const GEN_0105: DPaper = {
   inSheet: true,
   instructions: [
     "This exam is 60 minutes long.",
-    "There was no Lesson 5: this exam covers Lessons 1–4.",
+    "Lesson 5 (the trivia quiz) has no lesson page here; its topics (means, SDs, frequency tables, Z-scores) are in this exam under Lesson 4.",
     "Your answers are to be inputted in the Excel file provided.",
     "Answers should be inputted into the designated cells.",
     "Do not move the location of an answer cell in the spreadsheet.",

@@ -12,13 +12,16 @@ import { paperPoints } from "../lib/diag/kit.ts";
 import "./screens.css";
 import "./hub.css";
 
-type Range = { a: number; b: number; label: string };
+type Range = { a: number; b: number; label: string; code?: string };
 const pad = (n: number) => String(n).padStart(2, "0");
-export const genId = (r: Range) => `dx:gen${pad(r.a)}${pad(r.b)}`;
+const codeOf = (r: Range) => r.code ?? `${pad(r.a)}${pad(r.b)}`;
+export const genId = (r: Range) => `dx:gen${codeOf(r)}`;
 const R = (a: number, b: number, label = `Lessons ${a}–${b}`): Range => ({ a, b, label });
 
-/** The pre-made exams. There was no Lesson 5 or 19, and regression runs to Lesson 23, so the last range of each size ends there. */
+/** The pre-made exams. There was no Lesson 19, and regression runs to Lesson 23, so the last range of each size ends there. Lesson 5 (the trivia quiz) has no lesson page here; its topics sit in Lessons 4 and 6. */
 export const GROUPS: { title: string; blurb: string; minutes: number; ranges: Range[] }[] = [
+  { title: "By unit", blurb: "About an hour each, laid out like that unit's midterm.", minutes: 60,
+    ranges: [{ a: 1, b: 11, label: "Unit 1 · Lessons 1–11", code: "u1" }, { a: 12, b: 18, label: "Unit 2 · Lessons 12–18", code: "u2" }, { a: 20, b: 23, label: "Unit 3 · Lessons 20–23 (regression)", code: "u3" }] },
   { title: "Three lessons", blurb: "About 30 minutes. One small chunk at a time.", minutes: 30,
     ranges: [R(1, 3), R(4, 6), R(7, 9), R(10, 12), R(13, 15), R(16, 18), R(20, 23)] },
   { title: "Five lessons", blurb: "About an hour, the length of a midterm.", minutes: 60,
@@ -43,7 +46,7 @@ function RangeCard({ r, minutes }: { r: Range; minutes: number }) {
     </>
   );
   return P
-    ? <a className="unit-card gen-card" href={`#/generate/${pad(r.a)}${pad(r.b)}`}>{body}</a>
+    ? <a className="unit-card gen-card" href={`#/generate/${codeOf(r)}`}>{body}</a>
     : <div className="unit-card gen-card gen-soon" aria-disabled="true">{body}</div>;
 }
 
@@ -77,7 +80,7 @@ function MyExam({ code }: { code: string }) {
 
 function Exam({ code }: { code: string }) {
   if (code.startsWith("my")) return <MyExam code={code} />;
-  const r = ALL_RANGES.find((x) => `${pad(x.a)}${pad(x.b)}` === code);
+  const r = ALL_RANGES.find((x) => codeOf(x) === code);
   if (!r) return <p className="notice">That practice exam doesn't exist. <a href="#/generate">See them all</a></p>;
   const Ls = lessonsIn(r);
   return (
@@ -98,10 +101,10 @@ function Exam({ code }: { code: string }) {
 
 const ALL_LESSONS = LESSONS.map((L) => L.n);
 const QUICK: { label: string; ns: number[] }[] = [
-  { label: "Exam 1 material", ns: ALL_LESSONS.filter((n) => n <= 10) },
-  { label: "Exam 2 material", ns: ALL_LESSONS.filter((n) => n >= 11 && n <= 15) },
+  { label: "Unit 1", ns: ALL_LESSONS.filter((n) => n <= 11) },
+  { label: "Unit 2", ns: ALL_LESSONS.filter((n) => n >= 12 && n <= 18) },
+  { label: "Unit 3 (regression)", ns: ALL_LESSONS.filter((n) => n >= 20) },
   { label: "Hypothesis tests", ns: [16, 17, 18] },
-  { label: "Regression", ns: ALL_LESSONS.filter((n) => n >= 20) },
   { label: "Everything", ns: ALL_LESSONS },
 ];
 
@@ -148,7 +151,7 @@ function MakeOwn() {
             <button key={L.n} type="button" className="gen-chip" aria-pressed={picked.includes(L.n)} title={L.title} onClick={() => toggle(L.n)}>{L.n}</button>
           ))}
         </div>
-        <p className="hint">{picked.length ? `${lessonsLabel(picked)}.` : "No lessons picked yet."} There was no Lesson 5 or 19.</p>
+        <p className="hint">{picked.length ? `${lessonsLabel(picked)}.` : "No lessons picked yet."} There was no Lesson 19. Lesson 5 (the trivia quiz: means, SDs, frequency tables, Z-scores) is covered under Lessons 4 and 6.</p>
         <div className="seg" role="group" aria-label="Length">
           {LENGTHS.map((l) => <button key={l.minutes} type="button" aria-pressed={minutes === l.minutes} onClick={() => setMinutes(l.minutes)}>{l.label}</button>)}
         </div>
@@ -193,14 +196,14 @@ export default function Generate({ code }: { code?: string }) {
       </header>
       {code ? <Exam code={code} /> : (
         <>
-          {GROUPS.map((g) => (
-            <section key={g.title} className="hub-sec" aria-labelledby={`gg-${g.minutes}`}>
-              <div className="hub-sec-head"><h2 id={`gg-${g.minutes}`}>{g.title}</h2><span className="hint">{g.blurb}</span></div>
+          {GROUPS.map((g, gi) => (
+            <section key={g.title} className="hub-sec" aria-labelledby={`gg-${gi}`}>
+              <div className="hub-sec-head"><h2 id={`gg-${gi}`}>{g.title}</h2><span className="hint">{g.blurb}</span></div>
               <div className="unit-cards gen-cards">{g.ranges.map((r) => <RangeCard key={r.label} r={r} minutes={g.minutes} />)}</div>
             </section>
           ))}
           <MakeOwn />
-          <p className="hint">There was no Lesson 5 or Lesson 19, and regression runs to Lesson 23, so the last exam in each row goes to Lesson 23.</p>
+          <p className="hint">There was no Lesson 19, and regression runs to Lesson 23, so the last exam in each row goes to Lesson 23.</p>
         </>
       )}
     </div>

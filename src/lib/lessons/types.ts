@@ -31,7 +31,7 @@ export type Example = {
 export type QuizQ = { q: string; options: string[]; answer: number; why: string };
 
 export type Lesson = {
-  /** The professor's lesson number (the notes file's number). There is no Lesson 5 or 19 (no notes file). */
+  /** The professor's lesson number (the notes file's number). There is no Lesson 19. Lesson 5 (trivia_results: section means/SDs, COUNTIF frequency tables, stick charts, Z-scores, an outlier in age guesses) has no page; its topics are in Lessons 4 and 6. */
   n: number;
   title: string;
   unit: UnitId;
