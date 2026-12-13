@@ -30,7 +30,7 @@ const SCHEDULE: { day: string; slots: Slot[]; what?: string }[] = [
   { day: "Thu Dec 10", slots: [{ time: "5–7 PM", where: "Olin Hall, Classroom 120" }], what: "Full course overview" },
   { day: "Fri Dec 11", slots: [{ time: "No session" }] },
   { day: "Sat Dec 12", slots: [{ time: "11 AM–1 PM", where: "Olin Hall, Classroom 202" }, { time: "6–8 PM", where: TBD }], what: "Course review" },
-  { day: "Sun Dec 13", slots: [{ time: "11 AM–1 PM", where: TBD }, { time: "3:30–5:30 PM", where: "The Foundry" }, { time: "6–8 PM", where: TBD }], what: "Course review" },
+  { day: "Sun Dec 13", slots: [{ time: "3:30–5:30 PM", where: "The Foundry" }, { time: "7–9 PM", where: TBD }], what: "Course review" },
   { day: "Mon Dec 14", slots: [{ time: "No session" }], what: "Dr. Phil holds his course review" },
   { day: "Tue Dec 15", slots: [{ time: "11 AM–1 PM", where: TBD }], what: "Light review and short quiz" },
 ];
