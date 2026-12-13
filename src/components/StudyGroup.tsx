@@ -5,10 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { AtSign, Phone, X } from "lucide-react";
 import "./studygroup.css";
 
-const SEEN = "aqm.studygroup.seen";
+// Bumped with each schedule update so everyone sees the pop-up once more.
+const SEEN = "aqm.studygroup.seen.dec13";
 /** The day after the last session (Tue 15 Dec): from then on it no longer opens by itself. */
 const ENDS = new Date(2026, 11, 16);
 export const studyGroupLive = () => new Date() < ENDS;
+/** The latest change, shown at the top of the pop-up until it is over. */
+const UPDATE = { text: "Today (Sun Dec 13) I'll be in the Foundry from 3:30 to 5:30 PM running a study group. Come through!", until: new Date(2026, 11, 13, 17, 30) };
 export const openStudyGroup = () => window.dispatchEvent(new CustomEvent("aqm:studygroup"));
 
 function seen(): boolean {
@@ -27,7 +30,7 @@ const SCHEDULE: { day: string; slots: Slot[]; what?: string }[] = [
   { day: "Thu Dec 10", slots: [{ time: "5–7 PM", where: "Olin Hall, Classroom 120" }], what: "Full course overview" },
   { day: "Fri Dec 11", slots: [{ time: "No session" }] },
   { day: "Sat Dec 12", slots: [{ time: "11 AM–1 PM", where: "Olin Hall, Classroom 202" }, { time: "6–8 PM", where: TBD }], what: "Course review" },
-  { day: "Sun Dec 13", slots: [{ time: "11 AM–1 PM", where: TBD }, { time: "6–8 PM", where: TBD }], what: "Course review" },
+  { day: "Sun Dec 13", slots: [{ time: "11 AM–1 PM", where: TBD }, { time: "3:30–5:30 PM", where: "The Foundry" }, { time: "6–8 PM", where: TBD }], what: "Course review" },
   { day: "Mon Dec 14", slots: [{ time: "No session" }], what: "Dr. Phil holds his course review" },
   { day: "Tue Dec 15", slots: [{ time: "11 AM–1 PM", where: TBD }], what: "Light review and short quiz" },
 ];
@@ -72,6 +75,7 @@ export default function StudyGroup({ allowed }: { allowed: boolean }) {
         <button className="start-x" onClick={close} aria-label="Close"><X size={16} aria-hidden="true" /></button>
         <p className="sg-kicker">AQM final · Wed Dec 16</p>
         <h2 id="sg-title">Study group for the final</h2>
+        {new Date() < UPDATE.until && <p className="sg-update" role="status"><b>Update:</b> {UPDATE.text}</p>}
 
         <div className="sg-body">
           <div className="sg-letter">
