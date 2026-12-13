@@ -18,32 +18,53 @@ export type { WrittenItem, WrittenMark, CoachAdvice };
 
 type Tool = { name: string; description: string; input_schema: Anthropic.Messages.Tool.InputSchema };
 
+/** Models that refused a forced tool_choice this visit. */
+const AUTO_ONLY = new Set<string>();
+/** A 400 saying this model doesn't support tool_choice "tool"/"any" (it may arrive through this site's proxy as text). */
+export function isToolChoiceError(e: unknown): boolean {
+  const status = (e as { status?: number })?.status;
+  const text = e instanceof Error ? e.message : String(e);
+  return (status === 400 || /\b400\b/.test(text)) && /tool_choice/i.test(text) && /not supported/i.test(text);
+}
+
 /** One request that must answer with `tool`; returns the tool's input object. */
 async function forcedToolCall(feature: ClaudeFeature, apiKey: string, keyFp: string, system: string, user: string, tool: Tool, maxTokens: number, signal?: AbortSignal): Promise<unknown> {
   let p = providerFor(apiKey);
   logClaude(feature);
   const client = makeClient(apiKey);
   let msg: Anthropic.Messages.Message;
-  const send = () => client.messages.create(
-    {
-      model: p.model,
-      max_tokens: maxTokens,
-      system,
-      tools: [tool],
-      tool_choice: { type: "tool", name: tool.name },
-      messages: [{ role: "user", content: user }],
-    },
-    { signal },
-  );
+  // Newer models (and some gateways) refuse a forced tool_choice with a 400. Then the tool is offered with
+  // tool_choice "auto" and the prompt says to call it, which those models follow.
+  const send = () => {
+    const forced = !AUTO_ONLY.has(p.model);
+    return client.messages.create(
+      {
+        model: p.model,
+        max_tokens: maxTokens,
+        system: forced ? system : `${system}\n\nAnswer only by calling the ${tool.name} tool, once, with no text before or after it.`,
+        tools: [tool],
+        tool_choice: forced ? { type: "tool", name: tool.name } : { type: "auto" },
+        messages: [{ role: "user", content: user }],
+      },
+      { signal },
+    );
+  };
+  const sendOrAuto = async () => {
+    try { return await send(); } catch (e) {
+      if (signal?.aborted || !isToolChoiceError(e) || AUTO_ONLY.has(p.model)) throw e;
+      AUTO_ONLY.add(p.model);
+      return await send();
+    }
+  };
   try {
     try {
-      msg = await send();
+      msg = await sendOrAuto();
     } catch (e) {
       // The key can't use this model: pick one it can and try once more.
       if (signal?.aborted || !isModelError(e)) throw e;
       await resolveModel(apiKey);
       p = providerFor(apiKey);
-      msg = await send();
+      msg = await sendOrAuto();
     }
   } catch (e) {
     if (signal?.aborted) throw new Error("Stopped.");
