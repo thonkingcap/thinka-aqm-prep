@@ -30,6 +30,30 @@ export function isToolChoiceError(e: unknown): boolean {
   return (status === 400 || /\b400\b/.test(text)) && /tool_choice/i.test(text) && /not supported/i.test(text);
 }
 
+/** How each model takes "thinking off": Sonnet 5.5 refuses "disabled" and wants "between_tools"; Opus 5.5, Fable
+ * and Mythos can't turn it off at all (leave the field out); the rest take "disabled". Learned per model this visit. */
+type NoThink = "disabled" | "between_tools" | "omit";
+const NO_THINK = new Map<string, NoThink>();
+export function noThinkFor(model: string): NoThink {
+  const known = NO_THINK.get(model);
+  if (known) return known;
+  if (/^claude-sonnet-5-5/.test(model)) return "between_tools";
+  if (/^claude-(opus-5-5|fable|mythos)/.test(model)) return "omit";
+  return "disabled";
+}
+/** A 400 about the thinking setting (e.g. "To turn thinking off on this model, send between_tools…"). */
+export function isThinkingError(e: unknown): boolean {
+  const status = (e as { status?: number })?.status;
+  const text = e instanceof Error ? e.message : String(e);
+  return (status === 400 || /\b400\b/.test(text)) && /thinking/i.test(text);
+}
+/** After a thinking 400, the form to try next: the one the error names, else leave thinking out. */
+export function nextNoThink(e: unknown, tried: NoThink): NoThink | null {
+  if (tried === "omit") return null;
+  const text = e instanceof Error ? e.message : String(e);
+  return tried !== "between_tools" && /between_tools/.test(text) ? "between_tools" : "omit";
+}
+
 /** One request that must answer with `tool`; returns the tool's input object. */
 async function forcedToolCall(feature: ClaudeFeature, apiKey: string, keyFp: string, system: string, user: string, tool: Tool, maxTokens: number, signal?: AbortSignal, opts: { noThinking?: boolean } = {}): Promise<unknown> {
   let p = providerFor(apiKey);
@@ -40,25 +64,38 @@ async function forcedToolCall(feature: ClaudeFeature, apiKey: string, keyFp: str
   // tool_choice "auto" and the prompt says to call it, which those models follow.
   const send = () => {
     const forced = !AUTO_ONLY.has(p.model);
+    // The shared key's model thinks by default; on a long input that can spend the whole budget before the tool
+    // call. Turn it off in the form this model takes; where it can't be turned off, give thinking its own room.
+    const nt = opts.noThinking ? noThinkFor(p.model) : null;
+    const thinking = nt === "disabled" ? { thinking: { type: "disabled" as const } }
+      : nt === "between_tools" ? { thinking: { type: "between_tools" } as unknown as Anthropic.Messages.ThinkingConfigParam }
+      : {};
     return client.messages.create(
       {
         model: p.model,
-        max_tokens: maxTokens,
+        max_tokens: nt === "omit" ? maxTokens + 6000 : maxTokens,
         system: forced ? system : `${system}\n\nAnswer only by calling the ${tool.name} tool, once, with no text before or after it.`,
         tools: [tool],
         tool_choice: forced ? { type: "tool", name: tool.name } : { type: "auto" },
-        // The shared key's model thinks by default; on a long input that can spend the whole budget before the tool call.
-        ...(opts.noThinking ? { thinking: { type: "disabled" as const } } : {}),
+        ...thinking,
         messages: [{ role: "user", content: user }],
       },
       { signal },
     );
   };
+  // Up to three tries: a refused forced tool_choice switches to "auto"; a refused thinking setting switches
+  // to the form the model takes. Each is remembered for this model, so later calls get it right first time.
   const sendOrAuto = async () => {
-    try { return await send(); } catch (e) {
-      if (signal?.aborted || !isToolChoiceError(e) || AUTO_ONLY.has(p.model)) throw e;
-      AUTO_ONLY.add(p.model);
-      return await send();
+    for (let tries = 0; ; tries++) {
+      try { return await send(); } catch (e) {
+        if (signal?.aborted || tries >= 2) throw e;
+        if (isToolChoiceError(e) && !AUTO_ONLY.has(p.model)) { AUTO_ONLY.add(p.model); continue; }
+        if (opts.noThinking && isThinkingError(e)) {
+          const next = nextNoThink(e, noThinkFor(p.model));
+          if (next) { NO_THINK.set(p.model, next); continue; }
+        }
+        throw e;
+      }
     }
   };
   try {
