@@ -101,7 +101,8 @@ const partKey = (q: QuestionGrade, p: PartGrade) => `${q.index}:${p.part.id}`;
 /** A topic's name and where to reread / practise it (older Exam 2 topics, or a lesson for Lessons workbooks). */
 function topicLinks(t: string): { name: string; learn: string; practise: string } {
   const m = /^lesson:(\d+)(?::(.+))?$/.exec(t);
-  if (m) return { name: m[2] ?? `Lesson ${m[1]}`, learn: `#/lesson/${m[1]}`, practise: `#/lesson/${m[1]}/practice` };
+  // Lesson 5 (the trivia quiz: means, SDs, Z-scores) has no page here; Lesson 6 teaches the same tools.
+  if (m) { const n = m[1] === "5" ? "6" : m[1]; return { name: m[2] ?? (m[1] === "5" ? "Lesson 5 (trivia quiz: means, SDs, Z-scores)" : `Lesson ${m[1]}`), learn: `#/lesson/${n}`, practise: `#/lesson/${n}/practice` }; }
   const i = TOPIC_INFO[t];
   return { name: i?.name ?? t, learn: `#/learn/${i?.learn ?? ""}`, practise: `#/area/${i?.area ?? "ci"}` };
 }
