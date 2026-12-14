@@ -30,7 +30,7 @@ export type PartGrade = {
   ai?: { kind: string; note: string; cell?: string; credited?: boolean };
 };
 export type QuestionGrade = { q: Question; index: number; section?: string; sheetFound: boolean; parts: PartGrade[]; got: number; total: number };
-export type WorkbookKind = "mock" | "set" | "diag" | "topic" | "mix" | "exam" | "spec" | "area" | "exam3" | "chi" | "paper" | "l18" | "lesson";
+export type WorkbookKind = "mock" | "set" | "diag" | "topic" | "mix" | "exam" | "spec" | "area" | "exam3" | "chi" | "paper" | "l18" | "lesson" | "tan";
 export type WorkbookGrade = { kind: WorkbookKind; n: number; id: string; title: string; questions: QuestionGrade[]; got: number; total: number; notes: string[];
   /** The uploaded workbook itself (set by UploadBox), for the review snapshots and Claude's check. Not saved. */
   book?: ReadWorkbook };
@@ -90,8 +90,14 @@ let lessonGrader: ((wb: ReadWorkbook) => WorkbookGrade) | null = null;
 export function setLessonGrader(g: (wb: ReadWorkbook) => WorkbookGrade) { lessonGrader = g; }
 export const isLessonWorkbookId = (id: string | null | undefined) => /^(les:\d+:\d+|unit:[123]:\d+|final:\d+|dx:[a-z0-9]+)$/.test((id ?? "").trim());
 
+/** Tan-task workbooks (id tan:NN) are marked by tan/grade.ts, loaded on demand (it carries every answer). */
+let tanGrader: ((wb: ReadWorkbook) => WorkbookGrade) | null = null;
+export function setTanGrader(g: (wb: ReadWorkbook) => WorkbookGrade) { tanGrader = g; }
+export const isTanWorkbookId = (id: string | null | undefined) => /^tan:\d\d$/.test((id ?? "").trim());
+
 export function gradeWorkbook(wb: ReadWorkbook): WorkbookGrade {
   if (isExam3(wb)) return gradeExam3(wb);
+  if (tanGrader && isTanWorkbookId(wb.thinkaId)) return tanGrader(wb);
   if (isPaperId(wb.thinkaId)) return gradePaper(wb, Number(wb.thinkaId!.trim().split(":")[1]));
   if (isL18Id(wb.thinkaId)) return gradeL18(wb, Number(wb.thinkaId!.trim().split(":")[1]));
   if (lessonGrader && isLessonWorkbookId(wb.thinkaId)) return lessonGrader(wb);

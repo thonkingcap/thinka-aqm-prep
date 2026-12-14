@@ -10,6 +10,7 @@ import { LESSONS } from "../lib/lessons/index.ts";
 import { diagById } from "../lib/diag/index.ts";
 import { paperPoints } from "../lib/diag/kit.ts";
 import { ALL_RANGES, GROUPS, codeOf, genId, type Range } from "../lib/diag/ranges.ts";
+import { TanCards, TanSet } from "./Tan.tsx";
 import "./screens.css";
 import "./hub.css";
 
@@ -63,6 +64,7 @@ function MyExam({ code }: { code: string }) {
 
 function Exam({ code }: { code: string }) {
   if (code.startsWith("my")) return <MyExam code={code} />;
+  if (code.startsWith("tan")) return <TanSet code={code} />;
   const r = ALL_RANGES.find((x) => codeOf(x) === code);
   if (!r) return <p className="notice">That practice exam doesn't exist. <a href="#/generate">See them all</a></p>;
   const Ls = lessonsIn(r);
@@ -173,12 +175,13 @@ export default function Generate({ code }: { code?: string }) {
   return (
     <div className="page hub">
       <header className="hub-head stagger">
-        <p className="hub-eyebrow"><Wand2 size={14} aria-hidden="true" /> {code ? <><a href="#/generate" className="linkish">Practice Generation</a> <span aria-hidden="true">/</span> Exam</> : "Practice Generation"}</p>
-        <h1>{code ? (code.startsWith("my") ? "Your practice exam" : "Practice exam") : "Extra practice: exams for any run of lessons"}</h1>
+        <p className="hub-eyebrow"><Wand2 size={14} aria-hidden="true" /> {code ? <><a href="#/generate" className="linkish">Practice Generation</a> <span aria-hidden="true">/</span> {code.startsWith("tan") ? "Tan tasks" : "Exam"}</> : "Practice Generation"}</p>
+        <h1>{code ? (code.startsWith("my") ? "Your practice exam" : code.startsWith("tan") ? "Tan tasks" : "Practice exam") : "Extra practice: exams for any run of lessons"}</h1>
         {!code && <p className="hub-lede">Each one is written like his exams: a few Excel questions that need the whole procedure with the right formula, and written questions that ask you to explain. Pick the lessons you want to test.</p>}
       </header>
       {code ? <Exam code={code} /> : (
         <>
+          <TanCards />
           {GROUPS.map((g, gi) => (
             <section key={g.title} className="hub-sec" aria-labelledby={`gg-${gi}`}>
               <div className="hub-sec-head"><h2 id={`gg-${gi}`}>{g.title}</h2><span className="hint">{g.blurb}</span></div>

@@ -4,7 +4,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { Check, ClipboardList, FileSpreadsheet, LoaderCircle, MessageSquare, ScanSearch, Sparkles, Upload, X } from "lucide-react";
 import { readXlsx } from "../lib/xlsxRead.ts";
-import { gradeWorkbook, setLessonGrader, isLessonWorkbookId, type PartGrade, type QuestionGrade, type WorkbookGrade } from "../lib/grade.ts";
+import { gradeWorkbook, setLessonGrader, isLessonWorkbookId, setTanGrader, isTanWorkbookId, type PartGrade, type QuestionGrade, type WorkbookGrade } from "../lib/grade.ts";
 import { addAttempt } from "../lib/progress.ts";
 import { saveResult, scoreDiagnostic, exam3Result } from "../lib/plan.ts";
 import { markWritten, checkGrading } from "../lib/ai.ts";
@@ -48,10 +48,11 @@ export function UploadBox({ onGraded }: { onGraded: (g: WorkbookGrade) => void }
       const wb = readXlsx(bytes);
       window.dispatchEvent(new CustomEvent("aqm:upload")); // ends the Excel stretch (lib/usage.ts)
       if (isLessonWorkbookId(wb.thinkaId)) setLessonGrader((await import("../lib/lessons/grader.ts")).gradeAny);
+      if (isTanWorkbookId(wb.thinkaId)) setTanGrader((await import("../lib/tan/grade.ts")).gradeTan);
       const g = gradeWorkbook(wb);
       g.book = wb; // kept in memory for Claude's check and the review snapshots
       saveScore(g.id || `${g.kind}:${g.n}`, g.got, g.total);
-      for (const qg of g.kind === "lesson" ? [] : g.questions) {
+      for (const qg of g.kind === "lesson" || g.kind === "tan" ? [] : g.questions) {
         const marked = qg.parts.filter((p) => p.status !== "written");
         if (!marked.length) continue;
         addAttempt({ kind: qg.q.kind, topic: qg.q.topic, caseKey: qg.q.caseKey, correct: marked.filter((p) => p.ok).length, total: marked.length, ts: Date.now() });

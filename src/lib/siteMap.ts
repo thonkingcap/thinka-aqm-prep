@@ -3,6 +3,7 @@
 // stays in step with the site. Deterministic text: it sits in the cached system prompt.
 import { LESSONS } from "./lessons/index.ts";
 import { GROUPS, codeOf } from "./diag/ranges.ts";
+import { TAN_GROUPS } from "./tan/meta.ts";
 
 const UNIT_NAME = { 1: "Unit 1 (Exam 1)", 2: "Unit 2 (Exam 2)", 3: "Regression (since Exam 2, on the final only)" } as const;
 
@@ -12,6 +13,10 @@ function lessonLines(): string {
     const pr = L.makers.map((m) => m.title).join("; ");
     return `- Lesson ${L.n}: ${L.title}. #/lesson/${L.n} · ${UNIT_NAME[L.unit]}\n  Worked examples: ${ex}\n  Excel practice tabs: ${pr}`;
   }).join("\n");
+}
+
+function tanLines(): string {
+  return TAN_GROUPS.map((g) => `${g.title} (Lesson${g.lessons.length > 1 ? "s" : ""} ${g.lessons.join(", ")}) #/generate/tan${g.code}`).join(" · ");
 }
 
 function examLines(): string {
@@ -35,6 +40,7 @@ Main pages (the menu):
 - Final review #/final: How to prepare (the page itself: his announcement, what's on it, his study order, progress by unit), 1-hour diagnostic #/final/hour (45 points, a third each Exam 1 / Exam 2 / regression), Practice test #/final/test (full length, in the final's layout), Review papers #/final/papers, Mixed check #/final/check (15-question quiz across the course), Every definition #/final/defs (all his definitions in one list, good for the two pages of handwritten notes).
 - Practice (Practice Generation) #/generate: ready-made practice exams in his exam format, marked on upload, with written answers marked by Dr Phil; and "Make your own" on the same page, where the student picks lessons and a length and the site builds a fresh exam. The ready-made exams:
 ${examLines()}
+- His tan tasks (on the same Practice page, first row): the cells he fills tan in his notes are tasks students are expected to be able to do on the exam. Each set redoes a group of them with new numbers (Set A / Set B), marked on upload, with an answer key: ${tanLines()}
 - Regression #/ahead: Lessons 20–23 together, with a Diagnostic #/ahead/diagnostic, a Quick check #/ahead/check and a Practice paper #/ahead/papers.
 - Dr Phil #/tutor: this chat (it can also build custom Unit 2 practice sets).
 - API key and balance #/key: the shared credit left, or switching to their own Claude key.

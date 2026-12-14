@@ -184,3 +184,8 @@
 .gen-mine ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .gen-mine li { display: flex; align-items: center; gap: 4px; }
 .gen-own .seg { align-self: flex-start; }
+
+/* His tan tasks: the professor's own task colour (accent2 at 80% tint), so students recognise them from his notes. */
+.tan-tasks { list-style: none; padding: 0; margin: 8px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.tan-tasks li { display: flex; flex-direction: column; gap: 2px; }
+.tan-task { background: #fbe2d5; color: #1f1f1f; padding: 6px 10px; border-radius: 6px; line-height: 1.45; }

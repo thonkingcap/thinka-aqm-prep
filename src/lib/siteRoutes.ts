@@ -12,7 +12,9 @@ export const UNIT_TABS = ["lessons", "check", "papers"] as const; // Unit 2 adds
 export const FINAL_TABS = ["hour", "test", "papers", "check", "defs"] as const;
 export const AHEAD_TABS = ["diagnostic", "check", "papers"] as const;
 export const AREA_IDS = ["ci", "ht1", "ht2", "two"] as const;
-export const GENERATE_CODES = ALL_RANGES.map(codeOf);
+/** The tan-task sets (#/generate/tan01 … tan12): his tan "Task" cells redone with new numbers (screens/Tan.tsx). */
+export const TAN_CODES = Array.from({ length: 12 }, (_, i) => `tan${String(i + 1).padStart(2, "0")}`);
+export const GENERATE_CODES = [...ALL_RANGES.map(codeOf), ...TAN_CODES];
 
 const has = (list: readonly (string | number)[], x: string | number | undefined) => x !== undefined && list.includes(x as never);
 
