@@ -111,6 +111,27 @@
   overflow-wrap: anywhere;
 }
 
+/* A page of this site that Dr Phil sends the student to. */
+.md .md-site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--control);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.md .md-site-link:hover { background: var(--raised); border-color: var(--text); }
+.md .md-site-link:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.md .md-site-link svg { flex: none; transition: transform 120ms ease; }
+.md .md-site-link:hover svg { transform: translateX(2px); }
+@media (max-width: 520px) { .md .md-site-link { white-space: normal; } }
+
 .md .md-formula {
   background: var(--surface);
   border: 1px solid var(--border);

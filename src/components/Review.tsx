@@ -20,6 +20,7 @@ import { useOnline } from "../lib/online.ts";
 import { KEY_IN_TEXT } from "../lib/vault.ts";
 import Markdown from "./Markdown.tsx";
 import TutorGraphic from "./TutorGraphic.tsx";
+import { useStickToBottom } from "./useStickToBottom.ts";
 import DrPhil from "./DrPhil.tsx";
 import { Formula } from "./ui.tsx";
 import { ToolLedger, SetCard } from "../screens/Tutor.tsx";
@@ -123,8 +124,9 @@ function ReviewTutor({ g, it, reason, threads }: { g: WorkbookGrade; it: Item; r
   const [busy, setBusy] = useState(false);
   const [warn, setWarn] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
-  const end = useRef<HTMLDivElement>(null);
-  useEffect(() => { thread.turns = turns; end.current?.scrollIntoView({ block: "end" }); }, [turns]); // eslint-disable-line react-hooks/exhaustive-deps
+  const scrollBox = useRef<HTMLDivElement>(null);
+  useEffect(() => { thread.turns = turns; }, [turns]); // eslint-disable-line react-hooks/exhaustive-deps
+  const followChat = useStickToBottom(scrollBox, [turns]);
   useEffect(() => () => abort.current?.abort(), []);
 
   async function send(text: string, label?: string) {
@@ -139,6 +141,7 @@ function ReviewTutor({ g, it, reason, threads }: { g: WorkbookGrade; it: Item; r
       role: "user",
       content: shot ? [{ type: "image" as const, source: { type: "base64" as const, media_type: shot.mediaType, data: shot.data } }, { type: "text" as const, text: body }] : body,
     });
+    followChat();
     setTurns((ts) => [...ts, { role: "user", text: label ?? t, ...(shot ? { shot: shot.url } : {}) }, { role: "assistant", parts: [] }]);
     const update = (fn: (a: Extract<Turn, { role: "assistant" }>) => void) => setTurns((ts) => {
       const copy = ts.slice();
@@ -167,7 +170,13 @@ function ReviewTutor({ g, it, reason, threads }: { g: WorkbookGrade; it: Item; r
   return (
     <aside className="rv-tutor" aria-label="Dr Phil on this mistake">
       <div className="rv-tutor-head"><DrPhil size={30} title="Dr Phil" /><div><b>Dr Phil</b><span className="hint">AI tutor · sees your sheet for this mistake</span></div></div>
-      <div className="rv-tutor-scroll">
+      {/* A page link from Dr Phil opens in a new tab here, so following it doesn't close the review. */}
+      <div className="rv-tutor-scroll" ref={scrollBox} onClick={(e) => {
+        const a = (e.target as HTMLElement).closest("a[data-site-link]");
+        if (!a) return;
+        e.preventDefault();
+        window.open(a.getAttribute("href") ?? "#/home", "_blank", "noopener");
+      }}>
         {turns.length === 0 && (
           <div className="rv-asks">
             {ASKS.map((a) => <button key={a.label} className="starter rv-ask" onClick={() => send(a.text, a.label)} disabled={!online || !apiKey}><a.icon size={14} aria-hidden="true" />{a.label}</button>)}
@@ -183,7 +192,6 @@ function ReviewTutor({ g, it, reason, threads }: { g: WorkbookGrade; it: Item; r
             {t.error && <p className="notice" role="alert">{t.error}</p>}
           </div>
         ))}
-        <div ref={end} />
       </div>
       {warn && <p className="notice" role="alert" data-noreport>{warn}</p>}
       <form className="rv-composer" onSubmit={submit}>

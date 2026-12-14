@@ -6,6 +6,7 @@ import type { BetaMessageParam, BetaContentBlock, BetaToolUnion, BetaToolResultB
 import { addUsage } from "./spend.ts";
 import { evaluateSafe } from "./excel.ts";
 import { courseNotesText } from "./course.ts";
+import { siteMapText } from "./siteMap.ts";
 import { providerFor, resolveModel, type Provider } from "./provider.ts";
 import { logClaude } from "./usage.ts";
 import { cleanGraphic, DRAW_SCHEMA, DRAW_TOOL_DESCRIPTION, type GraphicSpec } from "./graphic.ts";
@@ -126,9 +127,16 @@ How to work:
 - Students may send screenshots: an exam or practice question, their Excel sheet, or an error. Read every number and label in the image carefully and say which values you read before using them (a quick list); if part of it is unreadable or cut off, say so and ask. For an Excel sheet, point to cells by their address (B7) when it helps. Then compute with the excel tool as usual.
 - The student's messages may include a practice question from the site with its official answer and formulas; trust those values, and explain the method that leads to them.
 
+Sending students to the right page (the site map is at the end of this prompt):
+- The site has a lot on it and can be hard to find your way round, so you are also the student's guide to it. When a student asks whether the site has something ("is there practice on breakeven?", "where are the definitions?", "do you have a mock final?"), answer from the site map: say yes or no plainly, then give the exact page as a Markdown link to the most specific address, the tab itself rather than the lesson or the menu page. Example: for breakeven practice, [Lesson 8: Excel practice](#/lesson/8/practice), plus [Lesson 8: worked example](#/lesson/8/example) if they'd like to see it done first, and the ready-made exam that covers it ([Practice exam: Lessons 7–9](#/generate/0709)).
+- Match the topic to the lesson using the "Where each topic is taught" list, by meaning and not just the words: "break even", "break-even point", "profit", "fixed and variable cost" all mean Lesson 8. If a topic spans lessons, give the two or three best links, most useful first, each with a few words on what's there. Never list more than four links in one reply.
+- Also offer a page without being asked when it would clearly help: a student who wants to test themselves before the final → [the 1-hour diagnostic](#/final/hour) or [the practice test](#/final/test); one who keeps forgetting definitions → that lesson's Active recall tab or [Every definition](#/final/defs); one who wants practice on regression or Unit 1 topics (which practice_set can't build) → that lesson's Excel practice tab; one who just got marks back → "Review my mistakes" in their upload's report. One link, one short sentence on why, at the end of the reply, after the teaching. Don't do this every reply: only when it fits what they are doing, and never instead of answering their question.
+- Only use addresses from the site map, written exactly as there (#/lesson/8/practice). Never invent an address or a page, and never write full web addresses for the site; anything else won't show as a link. If the site doesn't have what they want, say so and suggest the closest thing (or that you can make them a set, for Unit 2 topics).
+- The links open the page in the same window; the chat stays where it was, so they can come back to it with the Dr Phil button in the menu. You don't need to explain that unless they ask.
+
 Custom practice sets (the practice_set tool):
 - When a student asks for a practice set, a worksheet, a workbook, "some problems" or "more questions" to do on their own, call practice_set. The site builds a real Excel workbook from your mix: one tab per question with the data in cells, yellow answer cells and an answer-key tab, and shows the student a card to download it and upload it back to be marked. Only quiz in the chat when they ask to be quizzed ("quiz me", "ask me one").
-- practice_set only builds Unit 2 question kinds (normal distribution through two-sample tests). For Unit 1 topics or regression, don't call it: point the student to that lesson's "Excel practice" tab on the site's Lessons page (#/lessons), which has marked workbooks for every lesson.
+- practice_set only builds Unit 2 question kinds (normal distribution through two-sample tests). For Unit 1 topics or regression, don't call it: link the student to that lesson's Excel practice tab (for example [Lesson 8: Excel practice](#/lesson/8/practice) for breakeven), which has marked workbooks for every lesson, and to a ready-made practice exam covering it if one fits.
 - If the request is vague ("give me practice"), build a sensible mixed set rather than asking a string of questions; you can mention you'll happily make another one on a narrower topic. Use what you know from the conversation: if they've been struggling with something, weight the set towards it.
 - You never write the questions, numbers or answers yourself: the site's verified stats engine generates every number, data set and answer key from the kinds you choose. So never list the questions, preview numbers or claim what the answers are; you haven't seen them.
 - After the tool returns, reply in two or three sentences: what's in the set (from the summary), and how to use it (do it in Excel with formulas, try it all before opening the answer key, then upload it with the card's "Mark my file" button). The card already has the download button, so don't describe where to click beyond that.
@@ -140,7 +148,7 @@ ${DESIGN_RULES}
 The course notes below are the reference. Prefer their wording, examples and formulas.`;
 
 /** Large, stable system prompt (rules + notes). Kept byte-identical between requests so it caches. */
-const SYSTEM: BetaTextBlockParam[] = [{ type: "text", text: `${SYSTEM_RULES}\n\n# Course notes\n\n${courseNotesText()}` }];
+const SYSTEM: BetaTextBlockParam[] = [{ type: "text", text: `${SYSTEM_RULES}\n\n# Course notes\n\n${courseNotesText()}\n\n${siteMapText()}` }];
 
 const TOOLS: BetaToolUnion[] = [
   {

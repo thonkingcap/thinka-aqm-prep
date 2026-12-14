@@ -1,6 +1,8 @@
 import type { JSX, ReactNode } from "react";
 import "./components.css";
+import { ArrowRight } from "lucide-react";
 import { prettyMath } from "../lib/symbols.ts";
+import { isSiteRoute } from "../lib/siteRoutes.ts";
 
 /*
  * Small, safe Markdown renderer for chat replies.
@@ -124,6 +126,14 @@ function parseInline(src: string, keyBase = "i"): ReactNode[] {
           out.push(
             <a key={key()} href={url} target="_blank" rel="noopener noreferrer">
               {label}
+            </a>,
+          );
+        } else if (isSiteRoute(url)) {
+          // A page of this site (Dr Phil sending the student somewhere): opens in this window; the chat is kept.
+          out.push(
+            <a key={key()} href={url.trim()} className="md-site-link" data-site-link="">
+              {label}
+              <ArrowRight size={13} aria-hidden="true" />
             </a>,
           );
         } else {
