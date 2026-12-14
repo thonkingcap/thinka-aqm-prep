@@ -16,6 +16,7 @@ import { toShot, MAX_SHOTS, type Shot } from "../lib/screenshot.ts";
 import { fmt } from "../components/ui.tsx";
 import { SignIn } from "./Gate.tsx";
 import DrPhil from "../components/DrPhil.tsx";
+import { useStickToBottom } from "../components/useStickToBottom.ts";
 import { logRating, type RateReason } from "../lib/usage.ts";
 import "./screens.css";
 import "./tutor.css";
@@ -118,12 +119,12 @@ export default function Tutor() {
   const [status, setStatus] = useState<"thinking" | "writing" | "calculating" | "idle">("idle");
   const [chatCost, setChatCost] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const startSpent = useRef<number | null>(null);
   const busy = status !== "idle";
 
   useEffect(() => { store.turns = turns; }, [turns]);
-  useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [turns, status]);
+  const followChat = useStickToBottom(scrollRef, [turns, status]);
   useEffect(() => {
     if (spend && startSpent.current !== null) setChatCost(spend.spent - startSpent.current);
   }, [spend]);
@@ -174,6 +175,7 @@ export default function Tutor() {
         : ask,
     });
     const assistant: Turn = { role: "assistant", parts: [] };
+    followChat();
     setTurns((ts) => [...ts, { role: "user", text: t, ...(attached.length ? { shots: attached.map((s) => s.url) } : {}) }, assistant]);
     const update = (fn: (a: Extract<Turn, { role: "assistant" }>) => void) =>
       setTurns((ts) => {
@@ -261,7 +263,7 @@ export default function Tutor() {
         </div>
       </header>
 
-      <div className="tutor-scroll">
+      <div className="tutor-scroll" ref={scrollRef}>
         <div className="tutor-col">
           {turns.length === 0 && (
             <div className="starters">
@@ -291,7 +293,6 @@ export default function Tutor() {
               </div>
             ),
           )}
-          <div ref={endRef} />
         </div>
       </div>
 
