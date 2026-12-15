@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
 import { useOnline } from "../lib/online.ts";
-import { ArrowUp, Calculator, Download, FileSpreadsheet, ImagePlus, LoaderCircle, Plus, Square, ThumbsDown, ThumbsUp, Upload, X } from "lucide-react";
+import { ArrowUp, Calculator, Download, FileSpreadsheet, FileText, LoaderCircle, Paperclip, Plus, Square, ThumbsDown, ThumbsUp, Upload, X } from "lucide-react";
 import type { BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { useSession } from "../session.tsx";
 import { KEY_IN_TEXT } from "../lib/vault.ts";
@@ -13,6 +13,7 @@ import Markdown from "../components/Markdown.tsx";
 import TutorGraphic from "../components/TutorGraphic.tsx";
 import type { GraphicSpec } from "../lib/graphic.ts";
 import { toShot, MAX_SHOTS, type Shot } from "../lib/screenshot.ts";
+import { readDoc, docBlock, isDocName, DOC_ACCEPT, MAX_DOCS, type DocFile } from "../lib/docRead.ts";
 import { fmt } from "../components/ui.tsx";
 import { SignIn } from "./Gate.tsx";
 import DrPhil from "../components/DrPhil.tsx";
@@ -22,7 +23,7 @@ import "./screens.css";
 import "./tutor.css";
 
 type Part = { type: "text"; text: string } | { type: "tool"; runs: ToolRun[] } | { type: "graphic"; spec: GraphicSpec } | { type: "set"; set: TutorSet };
-type Turn = { role: "user"; text: string; shots?: string[] } | { role: "assistant"; parts: Part[]; error?: string; note?: string };
+type Turn = { role: "user"; text: string; shots?: string[]; files?: { name: string; kind: DocFile["kind"] }[] } | { role: "assistant"; parts: Part[]; error?: string; note?: string };
 
 type Rated = { r: -1 | 1; reason?: RateReason };
 const newChatId = () => Math.random().toString(36).slice(2, 10) || "chat";
@@ -135,10 +136,30 @@ export default function Tutor() {
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  async function addShots(files: Iterable<File>) {
+  const [docs, setDocs] = useState<DocFile[]>([]);
+
+  async function addFiles(files: Iterable<File>) {
     setShotError(null);
-    const imgs = [...files].filter((f) => f.type.startsWith("image/"));
-    if (!imgs.length) { setShotError("Only images can be attached (PNG, JPG, GIF or WebP screenshots)."); return; }
+    const all = [...files];
+    const imgs = all.filter((f) => f.type.startsWith("image/"));
+    const rest = all.filter((f) => !f.type.startsWith("image/"));
+    const docFiles = rest.filter((f) => isDocName(f.name));
+    if (rest.length > docFiles.length) setShotError("Dr Phil can read screenshots, Excel (.xlsx), Word (.docx), CSV and text files.");
+    if (docFiles.length) await addDocs(docFiles);
+    if (imgs.length) await addShots(imgs);
+  }
+  async function addDocs(files: File[]) {
+    const room = MAX_DOCS - docs.length;
+    if (room <= 0 || files.length > room) setShotError(`Up to ${MAX_DOCS} files per message.`);
+    const made: DocFile[] = [];
+    for (const f of files.slice(0, Math.max(0, room))) {
+      try { made.push(readDoc(f.name, new Uint8Array(await f.arrayBuffer()))); }
+      catch (e) { setShotError(e instanceof Error ? e.message : String(e)); }
+    }
+    if (made.length) setDocs((prev) => [...prev, ...made].slice(0, MAX_DOCS));
+  }
+  async function addShots(files: Iterable<File>) {
+    const imgs = [...files];
     const room = MAX_SHOTS - shots.length;
     if (room <= 0 || imgs.length > room) setShotError(`Up to ${MAX_SHOTS} screenshots per message.`);
     try {
@@ -149,34 +170,41 @@ export default function Tutor() {
     }
   }
   function onPaste(e: ClipboardEvent<HTMLTextAreaElement>) {
-    const files = [...e.clipboardData.files].filter((f) => f.type.startsWith("image/"));
-    if (files.length) { e.preventDefault(); addShots(files); }
+    const files = [...e.clipboardData.files].filter((f) => f.type.startsWith("image/") || isDocName(f.name));
+    if (files.length) { e.preventDefault(); addFiles(files); }
   }
   function onDrop(e: DragEvent<HTMLDivElement>) {
     e.preventDefault(); setDragging(false);
-    if (e.dataTransfer.files?.length) addShots(e.dataTransfer.files);
+    if (e.dataTransfer.files?.length) addFiles(e.dataTransfer.files);
   }
 
   async function send(text: string) {
     const t = text.trim();
     const attached = shots;
-    if ((!t && !attached.length) || busy || !apiKey || !fp) return;
+    const files = docs;
+    if ((!t && !attached.length && !files.length) || busy || !apiKey || !fp) return;
     // Never send an API key as chat text: it would end up in the conversation history.
     if (KEY_IN_TEXT.test(t)) { setKeyWarn(true); return; }
     setKeyWarn(false);
     if (startSpent.current === null) startSpent.current = spend?.spent ?? 0;
     setDraft("");
-    setShots([]); setShotError(null);
-    const ask = t || `Here's a screenshot. What is it asking, and how do I do it in Excel?`;
+    setShots([]); setDocs([]); setShotError(null);
+    const ask = t || (files.length
+      ? `Here's my file${files.length > 1 ? "s" : ""}. Have a look: tell me briefly what's in it, then what it's asking or what I should fix, and how to do it in Excel.`
+      : `Here's a screenshot. What is it asking, and how do I do it in Excel?`);
     store.history.push({
       role: "user",
-      content: attached.length
-        ? [...attached.map((s) => ({ type: "image" as const, source: { type: "base64" as const, media_type: s.mediaType, data: s.data } })), { type: "text" as const, text: ask }]
+      content: attached.length || files.length
+        ? [
+            ...files.map((d) => ({ type: "text" as const, text: docBlock(d) })),
+            ...attached.map((s) => ({ type: "image" as const, source: { type: "base64" as const, media_type: s.mediaType, data: s.data } })),
+            { type: "text" as const, text: ask },
+          ]
         : ask,
     });
     const assistant: Turn = { role: "assistant", parts: [] };
     followChat();
-    setTurns((ts) => [...ts, { role: "user", text: t, ...(attached.length ? { shots: attached.map((s) => s.url) } : {}) }, assistant]);
+    setTurns((ts) => [...ts, { role: "user", text: t, ...(attached.length ? { shots: attached.map((s) => s.url) } : {}), ...(files.length ? { files: files.map((d) => ({ name: d.name, kind: d.kind })) } : {}) }, assistant]);
     const update = (fn: (a: Extract<Turn, { role: "assistant" }>) => void) =>
       setTurns((ts) => {
         const copy = ts.slice();
@@ -277,6 +305,7 @@ export default function Tutor() {
           {turns.map((t, i) =>
             t.role === "user" ? (
               <div key={i} className="msg msg-user">
+                {t.files && <div className="msg-files">{t.files.map((f, k) => <span key={k} className="file-chip">{f.kind === "excel" ? <FileSpreadsheet size={14} aria-hidden="true" /> : <FileText size={14} aria-hidden="true" />}{f.name}</span>)}</div>}
                 {t.shots && <div className="msg-shots">{t.shots.map((u, k) => <img key={k} src={u} alt={`Screenshot ${k + 1}`} />)}</div>}
                 {t.text && <p>{t.text}</p>}
               </div>
@@ -299,6 +328,17 @@ export default function Tutor() {
       {keyWarn && <p className="notice" role="alert" data-noreport>That message has an API key in it, so it wasn't sent. Remove the key: Dr Phil never needs it in the chat.</p>}
       {shotError && <p className="notice" role="alert">{shotError}</p>}
       <form className="composer" onSubmit={submit}>
+        {docs.length > 0 && (
+          <div className="composer-files">
+            {docs.map((d, k) => (
+              <span key={k} className="file-chip" title={d.truncated ? "Long file: Dr Phil gets the first part" : undefined}>
+                {d.kind === "excel" ? <FileSpreadsheet size={14} aria-hidden="true" /> : <FileText size={14} aria-hidden="true" />}
+                {d.name}{d.truncated ? " (first part)" : ""}
+                <button type="button" className="file-chip-x" onClick={() => setDocs((prev) => prev.filter((_, j) => j !== k))} aria-label={`Remove ${d.name}`}><X size={12} aria-hidden="true" /></button>
+              </span>
+            ))}
+          </div>
+        )}
         {shots.length > 0 && (
           <div className="composer-shots">
             {shots.map((s, k) => (
@@ -310,17 +350,17 @@ export default function Tutor() {
           </div>
         )}
         <div className={`composer-box${dragging ? " dragging" : ""}`} onDragOver={(e) => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); setDragging(true); } }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
-          <input ref={fileRef} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} onChange={(e) => { if (e.target.files) addShots(e.target.files); e.target.value = ""; }} />
-          <button type="button" className="btn btn-ghost btn-icon composer-attach" onClick={() => fileRef.current?.click()} disabled={shots.length >= MAX_SHOTS} aria-label="Attach a screenshot" title="Attach a screenshot (or paste one)"><ImagePlus size={17} aria-hidden="true" /></button>
+          <input ref={fileRef} type="file" accept={`image/*,${DOC_ACCEPT}`} multiple className="sr-only" tabIndex={-1} onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ""; }} />
+          <button type="button" className="btn btn-ghost btn-icon composer-attach" onClick={() => fileRef.current?.click()} disabled={shots.length >= MAX_SHOTS && docs.length >= MAX_DOCS} aria-label="Attach a file or screenshot" title="Attach an Excel or Word file, or a screenshot"><Paperclip size={17} aria-hidden="true" /></button>
           <label htmlFor="composer" className="sr-only">Message Dr Phil</label>
           <textarea id="composer" rows={1} placeholder="Ask Dr Phil anything, ask for a practice set, or paste a screenshot" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKey} onPaste={onPaste} />
           {busy ? (
             <button type="button" className="btn btn-primary btn-icon" onClick={() => abortRef.current?.abort()} aria-label="Stop"><Square size={14} aria-hidden="true" /></button>
           ) : (
-            <button type="submit" className="btn btn-primary btn-icon" disabled={(!draft.trim() && !shots.length) || !online} aria-label={online ? "Send" : "Send (needs internet)"}><ArrowUp size={16} aria-hidden="true" /></button>
+            <button type="submit" className="btn btn-primary btn-icon" disabled={(!draft.trim() && !shots.length && !docs.length) || !online} aria-label={online ? "Send" : "Send (needs internet)"}><ArrowUp size={16} aria-hidden="true" /></button>
           )}
         </div>
-        <p className="hint composer-hint">Enter to send, Shift+Enter for a new line. Paste, drop or attach screenshots of a question or your Excel sheet. Claude can be wrong; the formulas show how each number was made.</p>
+        <p className="hint composer-hint">Enter to send, Shift+Enter for a new line. Attach or drop an Excel or Word file, or paste a screenshot. Claude can be wrong; the formulas show how each number was made.</p>
       </form>
     </div>
   );
